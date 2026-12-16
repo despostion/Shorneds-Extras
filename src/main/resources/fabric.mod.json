@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "shorneds_extras",
+  "version": "${version}",
+  "name": "Shorned's Extras",
+  "description": "A modular SkyBlock client mod, beginning with Diana quality-of-life features.",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.shorned.extras.ShornedsExtrasClient"] },
+  "depends": { "fabricloader": ">=0.19.0", "minecraft": "26.2", "java": ">=25", "fabric-api": "*" }
+}
