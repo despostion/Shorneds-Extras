@@ -3,7 +3,7 @@ package dev.shorned.extras;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
-import net.minecraft.client.Minecraft;
+import dev.shorned.extras.ui.ExtrasUi;
 import net.minecraft.network.chat.Component;
 
 public final class ShornedsExtrasClient implements ClientModInitializer {
@@ -22,8 +22,9 @@ public final class ShornedsExtrasClient implements ClientModInitializer {
             if (!openSettings) return;
             openSettings = false;
             if (client.player != null && client.level != null) {
-                client.gui.setScreen(new ExtrasScreen());
+                ExtrasUi.open();
             }
         });
     }
 }
+

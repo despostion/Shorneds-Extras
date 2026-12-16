@@ -20,3 +20,6 @@ Minecraft 26.2, Fabric Loader, Loom, and Fabric API versions are defined in `gra
 ## Design notes
 
 This is a client mod foundation. It does not automate gameplay, send custom badge data to other players, or claim to read live SkyBlock profile stats. Those require careful implementation and a compatible server-side or shared mod protocol. Tracker UI is opt-in.
+
+## Settings UI
+The settings screen uses SBO WeaveUI (Apache-2.0), adapted with an original Shorned's Extras category layout and theme. See the upstream project and license at https://github.com/SkyblockOverhaul/SBO-WeaveUI. The provided Evan Fong photo is used as a small theme reference in the UI header.
