@@ -53,7 +53,7 @@ const isSupporter = (uuid) => SUPPORTER_UUIDS.has(String(uuid).replaceAll("-", "
 // This fingerprint changes automatically when the owner or supporter allowlist changes.
 const SUPPORTER_REVISION = [...SUPPORTER_UUIDS].sort().join(",") + ":" + OWNER_UUID;
 
-async function takeLoginLimit(env, bucket, window, limit) {
+export async function takeLoginLimit(env, bucket, window, limit) {
   const row = await env.DB.prepare(
     "INSERT INTO login_limits (bucket, window, hits) VALUES (?, ?, 1) " +
     "ON CONFLICT(bucket, window) DO UPDATE SET hits = login_limits.hits + 1 RETURNING hits"
