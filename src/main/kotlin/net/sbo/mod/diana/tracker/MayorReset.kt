@@ -69,7 +69,7 @@ object MayorReset {
 
         // Notify the user only if the event-tracker had some non-zero data, or if notifyEvenIfAllZero was passed as true (called from /seresetmayortracker).
         if (!allZero || notifyEvenIfAllZero) {
-            Chat.chat("§6[SBO] §aDiana mayor tracker has been reset.")
+            Chat.chat("§6[SE] §aDiana mayor tracker has been reset.")
         }
     }
 }

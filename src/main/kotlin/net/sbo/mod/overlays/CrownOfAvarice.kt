@@ -48,7 +48,7 @@ object CrownOfAvarice {
         "${GOLD}Profit is calculated by taking the difference between the price of a clean CoA and a maxed CoA\n" +
             "${GOLD}multiplied by the number of coins earned and divided by 1b (the amount of coins needed to max a CoA)."
 
-    private const val MAXED_MESSAGE = "§6[SBO] §aYour CoA just reached 1B coins! §7Put on your next CoA and SBO tracks it on its own. §b[Click]"
+    private const val MAXED_MESSAGE = "§6[SE] §aYour CoA just reached 1B coins! §7Put on your next CoA and SE tracks it on its own. §b[Click]"
 
     private const val NOT_WORN = "No CoA worn. Put on a CoA to track it. Another CoA takes over the tracking on its own."
 
@@ -174,7 +174,7 @@ object CrownOfAvarice {
             ConfirmGui.confirmReset("Reset the CoA session tracker?", "The Crown of Avarice coins and time of this session start from zero.") {
                 resetCoa(DataManager.dianaTrackerSessionData, SboTimerManager.timerCoaSession)
                 DataManager.save(DataManager::dianaTrackerSessionData)
-                Chat.chat("§6[SBO] §aCoA session tracker has been reset.")
+                Chat.chat("§6[SE] §aCoA session tracker has been reset.")
             }
         }
 
@@ -182,7 +182,7 @@ object CrownOfAvarice {
             ConfirmGui.confirmReset("Reset the CoA event tracker?", "The Crown of Avarice coins and time of this Diana event start from zero.") {
                 resetCoa(DataManager.dianaTrackerMayorData, SboTimerManager.timerCoaMayor)
                 DataManager.save(DataManager::dianaTrackerMayorData)
-                Chat.chat("§6[SBO] §aCoA event tracker has been reset.")
+                Chat.chat("§6[SE] §aCoA event tracker has been reset.")
             }
         }
     }

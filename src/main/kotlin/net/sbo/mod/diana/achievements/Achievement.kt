@@ -43,13 +43,13 @@ class Achievement(
         val player = mc.player
 
         if (this.rarity == "Divine" || this.rarity == "Impossible" || this.rarity == "Celestial") {
-            Chat.chat(textComponent("§6[SBO] $unlockMessage §7>> $color§kd§r $color$name §kd§r", "$hiddenExtra§a$description"))
+            Chat.chat(textComponent("§6[SE] $unlockMessage §7>> $color§kd§r $color$name §kd§r", "$hiddenExtra§a$description"))
             if (chatOnly) return
             Chat.showTitle("§kd§r $color$name §kd§r", "$unlockMessage!", 0, 50, 20)
             mc.level?.playSound(player, player?.blockPosition()!!, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.0f, 1.0f)
 
         } else {
-            Chat.chat(textComponent("§6[SBO] $unlockMessage §7>> $color$name", "$hiddenExtra§a$description"))
+            Chat.chat(textComponent("§6[SE] $unlockMessage §7>> $color$name", "$hiddenExtra§a$description"))
             if (chatOnly) return
             Chat.showTitle("$color$name", "$unlockMessage!", 0, 50, 20)
             mc.level?.playSound(player, player?.blockPosition()!!, SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1.0f, 1.0f)

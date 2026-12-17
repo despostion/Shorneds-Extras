@@ -58,7 +58,7 @@ object PartyFinderGui {
             HudToast.show("Join Skyblock before opening Party Finder!", "error")
             return
         }
-        ScreenBack.open { WeaveUI.open(App, STYLES, title = "SBO Party Finder") }
+        ScreenBack.open { WeaveUI.open(App, STYLES, title = "SE Party Finder") }
     }
 
     /** Opens the create page of key, for example "kuudra/burning", with start filled in. Must run on the client thread. */

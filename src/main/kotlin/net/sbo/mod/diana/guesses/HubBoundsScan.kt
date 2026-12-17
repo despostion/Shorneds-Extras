@@ -91,7 +91,7 @@ object HubBoundsScan {
                 "start" -> {
                     active = true
                     solidByChunk.clear()
-                    Chat.chat("§6[SBO] §eHub scan started, fly to the arrow until nothing is missed, then /sedebughubscan stop")
+                    Chat.chat("§6[SE] §eHub scan started, fly to the arrow until nothing is missed, then /sedebughubscan stop")
                 }
                 "stop" -> {
                     active = false
@@ -319,7 +319,7 @@ object HubBoundsScan {
                 }
             }
             if (chunks.isEmpty()) {
-                Chat.chat("§6[SBO] §cNo Hub chunks loaded or cached")
+                Chat.chat("§6[SE] §cNo Hub chunks loaded or cached")
                 return
             }
             writeReport(level.minY, chunks, store.size, live)
@@ -422,7 +422,7 @@ object HubBoundsScan {
                 report += "  open sky: min Y ${pos(open.minBy { it.y })}, max Y ${pos(open.maxBy { it.y })}"
             }
         }
-        report.forEach { Chat.chat("§6[SBO] §e${it.take(300)}") }
+        report.forEach { Chat.chat("§6[SE] §e${it.take(300)}") }
 
         val details = mutableListOf<String>()
         details += report
@@ -448,9 +448,9 @@ object HubBoundsScan {
             gaps.joinToString(", ") { "${ChunkPos.getX(it) * 16 + 8} ${ChunkPos.getZ(it) * 16 + 8}" }
         val txt = File(mc.gameDirectory, "sbo_hubscan.txt")
         txt.writeText(details.joinToString("\n"))
-        Chat.chat("§6[SBO] §eHeight histogram: ${txt.absolutePath}")
+        Chat.chat("§6[SE] §eHeight histogram: ${txt.absolutePath}")
         SBO.logger.info("[HubBoundsScan]\n" + report.joinToString("\n"))
-        if (gaps.isNotEmpty()) Chat.chat("§6[SBO] §cMissed chunks next to the island, the resource files below are incomplete")
+        if (gaps.isNotEmpty()) Chat.chat("§6[SE] §cMissed chunks next to the island, the resource files below are incomplete")
         writeResourceFiles(minY, chunks, mainGrass)
     }
 
@@ -503,7 +503,7 @@ object HubBoundsScan {
             out.write(topY)
             out.write(treeTops.toByteArray().copyOf((topY.size + 7) / 8))
         }
-        Chat.chat("§6[SBO] §e${spots.size} spots and ${sizeX}x$sizeZ surface written to ${mc.gameDirectory.absolutePath}")
+        Chat.chat("§6[SE] §e${spots.size} spots and ${sizeX}x$sizeZ surface written to ${mc.gameDirectory.absolutePath}")
     }
 
     /** Writes [file] gzipped through [write]. */

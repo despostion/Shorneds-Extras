@@ -243,11 +243,11 @@ object PartyFinderManager {
         Register.command("serequeue") {
             val last = draft
             if (inQueue) {
-                Chat.chat("§6[SBO] §eYour party is already in the queue.")
+                Chat.chat("§6[SE] §eYour party is already in the queue.")
             } else if (last == null) {
-                Chat.chat("§6[SBO] §4There is no party to requeue yet.")
+                Chat.chat("§6[SE] §4There is no party to requeue yet.")
             } else {
-                Chat.chat("§6[SBO] §eRequeuing party with last used requirements...")
+                Chat.chat("§6[SE] §eRequeuing party with last used requirements...")
                 createParty(last)
             }
         }
@@ -259,26 +259,26 @@ object PartyFinderManager {
             } else if (isPaused) {
                 usedPf = false
                 paused = null
-                Chat.chat("§6[SBO] §eYour party won't be requeued.")
+                Chat.chat("§6[SE] §eYour party won't be requeued.")
             } else {
-                Chat.chat("§6[SBO] §4You are not in a party queue.")
+                Chat.chat("§6[SE] §4You are not in a party queue.")
             }
         }
 
         Register.command("seKey", "sekey", argName = "key") { args ->
             if (args.isEmpty()) {
-                Chat.chat("§6[SBO] §cPlease provide a key")
+                Chat.chat("§6[SE] §cPlease provide a key")
             } else if (args[0].startsWith("sbo").not()) {
-                Chat.chat("§6[SBO] §cInvalid key format! get one in our Discord")
+                Chat.chat("§6[SE] §cInvalid key format! get one in our Discord")
             } else {
                 SboKey.set(args[0])
-                Chat.chat("§6[SBO] §aKey has been set")
+                Chat.chat("§6[SE] §aKey has been set")
             }
         }
 
         Register.command("seClearKey") {
             SboKey.clear()
-            Chat.chat("§6[SBO] §aKey has been cleared")
+            Chat.chat("§6[SE] §aKey has been cleared")
         }
 
         Register.onChatMessageCancelable(
@@ -315,7 +315,7 @@ object PartyFinderManager {
         ) { _, matchResult ->
             val playername = TextUtil.getPlayerName(matchResult.group(1) ?: "")
             if (TextUtil.isPlayerName(playername) && playersSentRequest.containsKey(playername)) {
-                Chat.chat("§6[SBO] §eJoining party of §b$playername§e...")
+                Chat.chat("§6[SE] §eJoining party of §b$playername§e...")
                 Chat.command("p accept $playername")
                 playersSentRequest.remove(playername)
             }
@@ -387,13 +387,13 @@ object PartyFinderManager {
             val target = data?.let { PartyCategories.target(newDraft.partyType, newDraft.subType) }
             if (target == null) {
                 relisting = false
-                tell("§6[SBO] §4Could not load the party types from the SBO server. Please try again later.", false)
+                tell("§6[SE] §4Could not load the party types from the SE service. Please try again later.", false)
                 return@get
             }
             if (!target.createOpen) {
                 relisting = false
                 val text = if (target.opensAt == null) "can only be created while the event is running" else "can be queued from one hour before the event starts"
-                tell("§6[SBO] §4${target.label} parties $text.", false)
+                tell("§6[SE] §4${target.label} parties $text.", false)
                 return@get
             }
             val wanted = newDraft.deepCopy().apply {
@@ -485,15 +485,15 @@ object PartyFinderManager {
         val editing = edited != null && inQueue
         if (!editing) draft = wanted
         if (partyMember.size > wanted.partySize) {
-            tell("§6[SBO] §4Party is over the limit. ${partyMember.size}/${wanted.partySize}", false)
+            tell("§6[SE] §4Party is over the limit. ${partyMember.size}/${wanted.partySize}", false)
             return
         }
         if (inQueue && !editing) {
-            tell("§6[SBO] §4Party is already in the queue.", false)
+            tell("§6[SE] §4Party is already in the queue.", false)
             return
         }
         if (!isLeader) {
-            tell("§6[SBO] §4You must be the party leader to queue the party.", false)
+            tell("§6[SE] §4You must be the party leader to queue the party.", false)
             return
         }
 
@@ -523,14 +523,14 @@ object PartyFinderManager {
             }
 
             if (editing) {
-                tell("§6[SBO] §aParty updated successfully! Time taken: ${timeTaken}ms", true)
+                tell("§6[SE] §aParty updated successfully! Time taken: ${timeTaken}ms", true)
                 if (isInParty) Chat.pc("[SBO] Party updated.")
                 return@sendParty
             }
             if (relisted) {
-                Chat.clickableChat("§6[SBO] §aParty requeued. §eClick to remove it from queue.", "/sedequeue", "/sedequeue")
+                Chat.clickableChat("§6[SE] §aParty requeued. §eClick to remove it from queue.", "/sedequeue", "/sedequeue")
             } else {
-                tell("§6[SBO] §aParty created successfully! Time taken: ${timeTaken}ms", true)
+                tell("§6[SE] §aParty created successfully! Time taken: ${timeTaken}ms", true)
                 showDmHint()
             }
             if (isInParty) Chat.pc("[SBO] Party now in queue.")
@@ -590,7 +590,7 @@ object PartyFinderManager {
             updateRetried = false
             queuedParty = party
             val timeTaken = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startTime)
-            tell("§6[SBO] §eParty updated successfully! Time taken: ${timeTaken}ms", true)
+            tell("§6[SE] §eParty updated successfully! Time taken: ${timeTaken}ms", true)
         }
     }
 
@@ -620,7 +620,7 @@ object PartyFinderManager {
         dmHintShown = true
         // Hidden messages are saved by their text, and older versions had a longer text for this one
         if (DataManager.sboData.suppressedMessages.any { "direct message privacy" in it }) return
-        Chat.chat("§6[SBO] §eTo get all join requests, set direct messages to \"Anyone\" in /settings -> Social Settings in the Hypixel Lobby. §7Click to hide this message.", true)
+        Chat.chat("§6[SE] §eTo get all join requests, set direct messages to \"Anyone\" in /settings -> Social Settings in the Hypixel Lobby. §7Click to hide this message.", true)
     }
 
     private fun currentTarget(): PartyTarget? = draft?.let { PartyCategories.target(it.partyType, it.subType) }
@@ -711,7 +711,7 @@ object PartyFinderManager {
         }
         val first = error.problems.firstOrNull()
         if (first == null) {
-            Chat.chat("§6[SBO] §4${failure.start} ${ProblemText.error(error)}")
+            Chat.chat("§6[SE] §4${failure.start} ${ProblemText.error(error)}")
             return
         }
         val target = currentTarget()
@@ -723,7 +723,7 @@ object PartyFinderManager {
             Failure.NOT_UPDATED -> "Party not updated because $who meet the requirements. It stays queued."
             Failure.REMOVED -> "Party removed from queue because $who meet the requirements: $missed"
         }
-        Chat.chat(Chat.textComponent("§6[SBO] §e$text", ProblemText.details(error.problems, target)))
+        Chat.chat(Chat.textComponent("§6[SE] §e$text", ProblemText.details(error.problems, target)))
     }
 
     fun listParties(
@@ -734,7 +734,7 @@ object PartyFinderManager {
     ) {
         PartyFinderApi.parties(partyType, subType, onError = { error ->
             // The open GUI shows the error in the list
-            if (listener == null) Chat.chat("§6[SBO] §4Failed to get parties: ${ProblemText.error(error)}")
+            if (listener == null) Chat.chat("§6[SE] §4Failed to get parties: ${ProblemText.error(error)}")
             onError?.invoke(error)
         }) { parties -> onComplete?.invoke(parties) }
     }
@@ -760,7 +760,7 @@ object PartyFinderManager {
         val invite = "/__sbo_run_clickable_action ${ClickActionManager.registerAction(onInvite ?: { inviteByName(playerName, role) })}"
         Chat.chat(Chat.getChatBreak())
         Chat.chat(
-            Chat.textComponent("§6[SBO] §b$playerName §ewants to join your party$roleText§e.\n"),
+            Chat.textComponent("§6[SE] §b$playerName §ewants to join your party$roleText§e.\n"),
             Chat.textComponent("§7[§aInvite§7]", "/p $playerName", invite),
             Chat.textComponent(" §7[§eOpen PV§7]", "Open $playerName's profile", "/__sbo_run_clickable_action ${ClickActionManager.registerAction { mc.schedule { ProfileViewerGui.open(playerName) } }}"),
             Chat.textComponent(" §7[§cBlock§7]", "Block player", "/__sbo_run_clickable_action ${ClickActionManager.registerAction(onBlock)}"),
@@ -776,7 +776,7 @@ object PartyFinderManager {
             CheckBody(current.partyType, current.subType, names = listOf(playerName), partyId = myUuid(), role = role),
             onError = { error ->
                 if (error.code == PfError.PARTY_FULL) return@checkMembers
-                Chat.chat("§6[SBO] §eCould not check §b$playerName§e: ${ProblemText.error(error)}")
+                Chat.chat("§6[SE] §eCould not check §b$playerName§e: ${ProblemText.error(error)}")
                 showJoinRequest(playerName, role)
             }
         ) { data ->
@@ -787,19 +787,19 @@ object PartyFinderManager {
             }
             if (data.problems.isNotEmpty()) {
                 val target = currentTarget()
-                val text = "§6[SBO] §b$playerName §ewants to join but doesn't meet the requirements: §c${ProblemText.compact(data.problems, target)}"
+                val text = "§6[SE] §b$playerName §ewants to join but doesn't meet the requirements: §c${ProblemText.compact(data.problems, target)}"
                 Chat.chat(Chat.textComponent(text, ProblemText.details(data.problems, target)))
                 return@checkMembers
             }
             if (role != null && !roleOpen(role)) {
-                Chat.chat("§6[SBO] §b$playerName §ewants to join as ${currentTarget()?.roleLabel(role) ?: role}, but that role is already taken.")
+                Chat.chat("§6[SE] §b$playerName §ewants to join as ${currentTarget()?.roleLabel(role) ?: role}, but that role is already taken.")
                 return@checkMembers
             }
             if (freePlaces() > 0) {
                 if (role != null) holdRole(member.uuid, role)
                 holdPlace(playerName)
                 Chat.command("p invite $playerName")
-                Chat.chat("§6[SBO] §eInvited $playerName to the party.")
+                Chat.chat("§6[SE] §eInvited $playerName to the party.")
             }
         }
     }
@@ -850,7 +850,7 @@ object PartyFinderManager {
                 if (!stillThere) return@execute
                 // Someone else paused the listing during the check
                 if (pause == null && paused != null && error.code == PfError.PARTY_NOT_FOUND) onHypixelJoin(join)
-                else Chat.chat("§6[SBO] §eCould not check §b$playerName§e: ${ProblemText.error(error)}")
+                else Chat.chat("§6[SE] §eCould not check §b$playerName§e: ${ProblemText.error(error)}")
             }
         }) { data ->
             mc.execute { onHypixelJoinChecked(join, current, pause, data) }
@@ -914,7 +914,7 @@ object PartyFinderManager {
         val target = currentTarget()
         val stays = if (inQueue) " Your party stays queued." else ""
         Chat.chat(
-            Chat.textComponent("§6[SBO] §eKicking §b$playerName§e, they don't meet the requirements.$stays\n", ProblemText.details(problems, target)),
+            Chat.textComponent("§6[SE] §eKicking §b$playerName§e, they don't meet the requirements.$stays\n", ProblemText.details(problems, target)),
             toggleAutoKickButton(),
         )
         autoKicks++
@@ -966,7 +966,7 @@ object PartyFinderManager {
         removePartyFromQueue(announce = false)
         finishHypixelJoinCheck()
         val warning = Chat.textComponent(
-            "§6[SBO] §e$happened: §c${ProblemText.compact(problems, target)}\n", details
+            "§6[SE] §e$happened: §c${ProblemText.compact(problems, target)}\n", details
         )
         // Minecraft may ask before it runs a clicked server command, the mod sends the kick without asking
         val kickAction = ClickActionManager.registerRepeatableAction("kick:${playerName.lowercase()}") { Chat.command("p kick $playerName") }
@@ -980,8 +980,8 @@ object PartyFinderManager {
             config.autoKick = !config.autoKick
             config.save()
             Chat.chat(
-                if (config.autoKick) "§6[SBO] §aAuto Kick is now on for Kuudra parties."
-                else "§6[SBO] §cAuto Kick is now off for Kuudra parties."
+                if (config.autoKick) "§6[SE] §aAuto Kick is now on for Kuudra parties."
+                else "§6[SE] §cAuto Kick is now off for Kuudra parties."
             )
         }
         return Chat.textComponent(
@@ -996,7 +996,7 @@ object PartyFinderManager {
         if (!inQueue) return
         inQueue = false
         queuedParty = null
-        Chat.chat("§6[SBO] §4Party removed from queue: ${ProblemText.error(error)}")
+        Chat.chat("§6[SE] §4Party removed from queue: ${ProblemText.error(error)}")
     }
 
     // The backend already checked the player against the party
@@ -1012,7 +1012,7 @@ object PartyFinderManager {
         }
         if (DataManager.partyFinderConfigState.autoInvite) {
             invite()
-            Chat.chat("§6[SBO] §eInvited $playerName to the party.")
+            Chat.chat("§6[SE] §eInvited $playerName to the party.")
         } else {
             showJoinRequest(playerName, role, invite) {
                 BlockedPlayers.block(playerName, uuid)
@@ -1027,24 +1027,24 @@ object PartyFinderManager {
         val leaderName = party.leader?.name?.takeIf { TextUtil.isPlayerName(it) } ?: return
         val target = PartyCategories.target(party.partyType, party.subType)
         if (target == null) {
-            tell("§6[SBO] §4This party type is unknown. Please reopen the party finder.", false)
+            tell("§6[SE] §4This party type is unknown. Please reopen the party finder.", false)
             return
         }
         if (ReqMatcher.isFull(party)) {
-            tell("§6[SBO] §cThis party is already full.", false)
+            tell("§6[SE] §cThis party is already full.", false)
             return
         }
         if (party.roles.wanted.isNotEmpty() && role == null) {
-            tell("§6[SBO] §cThis party asks for roles. Please pick the role you want to play.", false)
+            tell("§6[SE] §cThis party asks for roles. Please pick the role you want to play.", false)
             return
         }
         val lastSent = playersSentRequest[leaderName]
         if (lastSent != null && System.nanoTime() - lastSent < JOIN_REQUEST_COOLDOWN) {
-            tell("§6[SBO] §cYou have already sent a request to this player recently.", false)
+            tell("§6[SE] §cYou have already sent a request to this player recently.", false)
             return
         }
         OwnStats.get(target, party.options, onError = { error ->
-            tell("§6[SBO] §4Could not load your stats: ${ProblemText.error(error)}", false)
+            tell("§6[SE] §4Could not load your stats: ${ProblemText.error(error)}", false)
         }) { me ->
             val problems = ReqMatcher.checkJoin(party, target, me, role)
             if (problems.isNotEmpty()) return@get showOwnProblems(problems, target)
@@ -1052,12 +1052,12 @@ object PartyFinderManager {
             // Over the socket first, by /msg when the leader is not connected or the socket fails
             PartyFinderSocket.requestJoin(party.id, role) { status, answer ->
                 when (status) {
-                    "sent" -> tell("§6[SBO] §eJoin request sent.", true)
-                    "invited" -> tell("§6[SBO] §aYou were invited.", true)
-                    "declined" -> tell("§6[SBO] §cThe leader declined.", false)
+                    "sent" -> tell("§6[SE] §eJoin request sent.", true)
+                    "invited" -> tell("§6[SE] §aYou were invited.", true)
+                    "declined" -> tell("§6[SE] §cThe leader declined.", false)
                     "failed" -> joinFailed(answer, target, leaderName)
                     else -> {
-                        tell("§6[SBO] §eSending join request to $leaderName...", true)
+                        tell("§6[SE] §eSending join request to $leaderName...", true)
                         Chat.command("msg $leaderName ${JoinRequest.message(role)}")
                     }
                 }
@@ -1075,7 +1075,7 @@ object PartyFinderManager {
             ?: PfError(PfError.BAD_RESPONSE)
         // The backend's wait between requests to the same leader stays
         if (error.code != PfError.RATE_LIMITED) playersSentRequest.remove(leaderName)
-        tell("§6[SBO] §4Failed to join party: ${ProblemText.error(error)}", false)
+        tell("§6[SE] §4Failed to join party: ${ProblemText.error(error)}", false)
     }
 
     private fun showOwnProblems(problems: List<Problem>, target: PartyTarget) {
@@ -1085,7 +1085,7 @@ object PartyFinderManager {
                 "\n${ProblemText.OWN_RELOAD_HINT}")
             return
         }
-        val text = "§6[SBO] §cYou don't meet the requirements: ${ProblemText.compact(problems, target)}"
+        val text = "§6[SE] §cYou don't meet the requirements: ${ProblemText.compact(problems, target)}"
         Chat.chat(Chat.textComponent(text, "${ProblemText.details(problems, target)}\n${ProblemText.OWN_RELOAD_HINT}"))
     }
 
@@ -1096,10 +1096,10 @@ object PartyFinderManager {
             queuedParty = null
             PartyFinderApi.removeParty(onError = { error ->
                 onComplete(false)
-                tell("§6[SBO] §4Failed to remove party from queue: ${ProblemText.error(error)}", false)
+                tell("§6[SE] §4Failed to remove party from queue: ${ProblemText.error(error)}", false)
             }) {
                 onComplete(true)
-                if (announce) tell("§6[SBO] §eParty removed from queue.", true)
+                if (announce) tell("§6[SE] §eParty removed from queue.", true)
                 if (isInParty) Chat.pc("[SBO] Party removed from queue.")
             }
         } else if (creatingParty) {
@@ -1188,7 +1188,7 @@ object PartyFinderManager {
         if (inQueue) {
             if (partyMemberCount >= partySize) {
                 sleep(100) {
-                    Chat.chat("§6[SBO] §4Party is full, removing from queue.")
+                    Chat.chat("§6[SE] §4Party is full, removing from queue.")
                     removePartyFromQueue()
                 }
             } else {
@@ -1216,7 +1216,7 @@ object PartyFinderManager {
                 relisting = true
                 createParty(last)
             } else {
-                Chat.clickableChat("§6[SBO] §eClick to requeue party with last used requirements.", "/serequeue", "/serequeue")
+                Chat.clickableChat("§6[SE] §eClick to requeue party with last used requirements.", "/serequeue", "/serequeue")
             }
         }
     }
@@ -1225,9 +1225,9 @@ object PartyFinderManager {
         val queuedAt = quietSinceNanos ?: return
         if (!inQueue || System.nanoTime() - queuedAt < QUIET_QUEUE_HINT_NANOS) return
         quietSinceNanos = null
-        HudToast.show("Nobody joined in 10 minutes. Try lowering your requirements.", "warning", "SBO Party Finder")
+        HudToast.show("Nobody joined in 10 minutes. Try lowering your requirements.", "warning", "SE Party Finder")
         Chat.chat(
-            Chat.textComponent("§6[SBO] §eNobody joined your party in the last 10 minutes. Try lowering or adjusting your requirements.\n"),
+            Chat.textComponent("§6[SE] §eNobody joined your party in the last 10 minutes. Try lowering or adjusting your requirements.\n"),
             Chat.textComponent("§7[§aOpen Party Finder§7]", "Open the Party Finder", "/sepf")
         )
     }

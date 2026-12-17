@@ -289,11 +289,11 @@ object PartyEventHints {
             val config = DataManager.partyFinderConfigState
             kind.turnOff(config)
             config.save()
-            Chat.chat("§6[SBO] §eNo more ${kind.label} reminders. You can turn them back on in the settings of /sepf.")
+            Chat.chat("§6[SE] §eNo more ${kind.label} reminders. You can turn them back on in the settings of /sepf.")
         }
         Chat.chat(Chat.getChatBreak())
         Chat.chat(
-            Chat.textComponent("§6[SBO] §e$text\n"),
+            Chat.textComponent("§6[SE] §e$text\n"),
             Chat.textComponent("§7[§aOpen Party Finder§7]", "Join one of these parties or queue your own.", "/__sbo_run_clickable_action $open"),
             Chat.textComponent(" §7[§cDon't show again§7]", "Turns off ${kind.label} party reminders. You can turn them back on in the settings of /sepf.", "/__sbo_run_clickable_action $stop"),
         )

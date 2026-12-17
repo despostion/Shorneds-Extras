@@ -121,7 +121,7 @@ internal object AttributeMenuReader {
             if (TimeUtil.currentTimeMillis() - lastSyphonLine > MORE_AFTER_SYPHON_MS) return@onChatMessage
             val before = current() ?: AttributeMenuState()
             if (!before.missed) {
-                Chat.chat("§6[SBO] §eNot every syphoned attribute was listed in chat. Press Update Attributes in the Attributes tab of /seguide so the guide has all levels.")
+                Chat.chat("§6[SE] §eNot every syphoned attribute was listed in chat. Press Update Attributes in the Attributes tab of /seguide so the guide has all levels.")
             }
             save(before.copy(missed = true, pagesRead = emptySet()))
         }

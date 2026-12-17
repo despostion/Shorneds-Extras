@@ -218,7 +218,7 @@ object HypixelPartyFinder {
         fun removeAskedListing() {
             val current = PartyFinderManager.queuedParty
             if (PartyFinderManager.inQueue && current?.partyType == "kuudra" && current.createdAt == listedAt) removeFromSbo()
-            else Chat.chat("§6[SBO] §eThat party is no longer in the SBO queue.")
+            else Chat.chat("§6[SE] §eThat party is no longer in the SE queue.")
         }
         val remove = ClickActionManager.registerAction { removeAskedListing() }
         val always = ClickActionManager.registerAction {
@@ -226,16 +226,16 @@ object HypixelPartyFinder {
             config.hypixelAutoDelist = true
             config.save()
             removeAskedListing()
-            Chat.chat("§6[SBO] §eFrom now on your party will be removed automatically. You can change this in the settings of /sepf.")
+            Chat.chat("§6[SE] §eFrom now on your party will be removed automatically. You can change this in the settings of /sepf.")
         }
         val stop = ClickActionManager.registerAction {
             val config = DataManager.partyFinderConfigState
             config.hypixelDelistQuestion = false
             config.save()
-            Chat.chat("§6[SBO] §eSBO won't ask this again. You can turn it back on in the settings of /sepf.")
+            Chat.chat("§6[SE] §eSE won't ask this again. You can turn it back on in the settings of /sepf.")
         }
         Chat.chat(
-            Chat.textComponent("§6[SBO] §eYour party was removed from Hypixel's party finder. Do you also want to remove it from the SBO queue?\n"),
+            Chat.textComponent("§6[SE] §eYour party was removed from Hypixel's party finder. Do you also want to remove it from the SE queue?\n"),
             Chat.textComponent("§7[§cRemove from SBO§7]", "Removes your party from the SBO queue.", "/__sbo_run_clickable_action $remove"),
             Chat.textComponent(
                 " §7[§eAlways remove§7]",
@@ -276,7 +276,7 @@ object HypixelPartyFinder {
             val config = DataManager.partyFinderConfigState
             config.hypixelOffer = false
             config.save()
-            Chat.chat("§6[SBO] §eSBO won't ask again. You can turn this back on in the settings of /sepf.")
+            Chat.chat("§6[SE] §eSE won't ask again. You can turn this back on in the settings of /sepf.")
         }
         Chat.chat(Chat.getChatBreak())
         Chat.chat(
@@ -299,9 +299,9 @@ object HypixelPartyFinder {
         val title = "${ProblemText.title(tier)} Tier"
         // Without a tier from Hypixel it can only suggest the last one, so it doesn't say that one is queued
         return if (listing.tier == null) {
-            "§6[SBO] §eYour party is queued on Hypixel. Do you also want to queue it on SBO as §b$title§e?"
+            "§6[SE] §eYour party is queued on Hypixel. Do you also want to queue it on SE as §b$title§e?"
         } else {
-            "§6[SBO] §eYour §b$title §eparty is queued on Hypixel. Do you also want to queue it in the SBO Party Finder?"
+            "§6[SE] §eYour §b$title §eparty is queued on Hypixel. Do you also want to queue it in the SE Party Finder?"
         }
     }
 
@@ -336,7 +336,7 @@ object HypixelPartyFinder {
     private fun queueNow(shown: PartyDraft) {
         // The offer stays clickable in chat, an old one must not replace the party that is listed by now
         if (PartyFinderManager.inQueue) {
-            Chat.chat("§6[SBO] §eYour party is already in the queue.")
+            Chat.chat("§6[SE] §eYour party is already in the queue.")
             return
         }
         val config = DataManager.partyFinderConfigState

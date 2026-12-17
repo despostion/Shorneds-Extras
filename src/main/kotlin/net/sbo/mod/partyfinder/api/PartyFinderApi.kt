@@ -20,7 +20,7 @@ object BanNotice {
     fun check(error: PfError) {
         if (shown || error.code != PfError.INVALID_KEY || !error.message.startsWith("Key is banned")) return
         shown = true
-        Chat.chat("§6[SBO] §c${ProblemText.error(error)}")
+        Chat.chat("§6[SE] §c${ProblemText.error(error)}")
     }
 }
 

@@ -95,7 +95,7 @@ object ArchfiendTracker : DianaOverlay<ArchfiendTracker.View>(
         }
         ConfirmGui.confirmReset("Reset the Archfiend Helmet ${mode.label.lowercase()}?", "What the Archfiend Helmet did in $part starts from zero. The Diana trackers stay.") {
             reset(mode)
-            Chat.chat("§6[SBO] §aArchfiend Helmet ${mode.label.lowercase()} tracker has been reset.")
+            Chat.chat("§6[SE] §aArchfiend Helmet ${mode.label.lowercase()} tracker has been reset.")
         }
     }
 

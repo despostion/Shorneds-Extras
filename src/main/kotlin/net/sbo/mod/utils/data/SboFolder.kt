@@ -97,7 +97,7 @@ object SboFolder {
         switchNoticeShown = true
         // Right at the world change there is no player yet to show the message to
         TickScheduler.sleep(NOTICE_DELAY_MS) {
-            Chat.chat("§6[SBO] §eYou switched Minecraft accounts in a world. Go back to the main menu to load the SBO settings and data of this account. Until then SBO does not send your Diana stats or sync with the cloud.")
+            Chat.chat("§6[SE] §eYou switched Minecraft accounts in a world. Go back to the main menu to load the SE settings and data for this account. Until then SE does not send your Diana stats or sync with the cloud.")
         }
     }
 

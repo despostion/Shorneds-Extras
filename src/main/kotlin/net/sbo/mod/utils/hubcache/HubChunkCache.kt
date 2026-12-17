@@ -346,7 +346,7 @@ object HubChunkCache {
         fun notifyOnce() {
             if (notified) return
             notified = true
-            Chat.chat("§6[SBO] §eBobby is active, so the SBO Chunk Cache is paused. §7Turn Bobby off if you want to use the SBO Chunk Cache instead, it starts from your next lobby.")
+            Chat.chat("§6[SE] §eBobby is active, so the SE chunk cache is paused. §7Turn Bobby off if you want to use the SE chunk cache instead; it starts from your next lobby.")
         }
     }
 }

@@ -5,7 +5,7 @@ import net.sbo.mod.config.ObservableEntry
 import net.sbo.mod.utils.data.AlphaData
 
 object Debug : Category("Debug") {
-    override val section = "SBO"
+    override val section = "SE"
     override val sharedByDefault = false
 
     var alwaysInSkyblock by boolean(false) {

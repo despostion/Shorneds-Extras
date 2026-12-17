@@ -147,7 +147,7 @@ object RareMobKillTime {
         val hatch = timer.hatchMs?.let { " (cocoon hatch: ${TimeUtil.formatTime(it, decimalSeconds = true)})" }
             ?: if (timer.cocoon) " (cocoon hatch time unavailable)" else ""
         val personalBest = personalBestSuffix(mob, elapsedNs, elapsed)
-        if (RareMobs.showKillTimeMessage) Chat.chat("§6[SBO] §e$mob killed in §6$elapsed§e$hatch$personalBest")
+        if (RareMobs.showKillTimeMessage) Chat.chat("§6[SE] §e$mob killed in §6$elapsed§e$hatch$personalBest")
         val shareType = when (mob) {
             RareMob.INQ.display -> RareMob.INQ
             RareMob.MANTICORE.display -> RareMob.MANTICORE

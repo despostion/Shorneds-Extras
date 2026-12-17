@@ -100,7 +100,7 @@ object GuideGui {
             startScroll = scrollTop
             open(tab)
         }
-        if (!opened) Chat.chat("§6[SBO] §cThat setting is not in this SBO version.")
+        if (!opened) Chat.chat("§6[SE] §cThat setting is not in this SE version.")
     }
 
     /**
@@ -109,7 +109,7 @@ object GuideGui {
      */
     fun open(tab: String = "loadout") {
         if (!GearScan.onSkyblock()) {
-            Chat.chat("§6[SBO] §cThe Diana Guide only opens on SkyBlock.")
+            Chat.chat("§6[SE] §cThe Diana Guide only opens on SkyBlock.")
             return
         }
         startTab = tab

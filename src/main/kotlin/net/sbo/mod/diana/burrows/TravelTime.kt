@@ -95,13 +95,13 @@ object TravelTime {
             if (args.firstOrNull().equals("reset", ignoreCase = true)) {
                 data.travelFlyScale = 1.0
                 data.travelWarpSeconds.clear()
-                Chat.chat("§6[SBO] §eTravel times reset to the defaults.")
+                Chat.chat("§6[SE] §eTravel times reset to the defaults.")
                 return@command
             }
             val warps = (DEFAULT_WARP_SECONDS.keys + data.travelWarpSeconds.keys).joinToString(" ") {
                 "§b$it §f${"%.2f".format(Locale.ROOT, warpCost(it))}s"
             }
-            Chat.chat("§6[SBO] §eFlying takes you §f${"%.2f".format(Locale.ROOT, data.travelFlyScale)}x §ethe default time. Warps cost over flying from where they land: $warps §7(/setravel reset)")
+            Chat.chat("§6[SE] §eFlying takes you §f${"%.2f".format(Locale.ROOT, data.travelFlyScale)}x §ethe default time. Warps cost over flying from where they land: $warps §7(/setravel reset)")
         }
     }
 

@@ -211,22 +211,22 @@ object ModConflicts {
     }
 
     private fun show(byHand: Boolean) {
-        val report = report?.let(::withSettings) ?: return Chat.chat("§6[SBO] §eThe mod conflict report is unavailable.")
+        val report = report?.let(::withSettings) ?: return Chat.chat("§6[SE] §eThe mod conflict report is unavailable.")
         save(report)
         if (report.failed.isEmpty()) {
             if (!byHand) return
-            Chat.chat("§6[SBO] §aNo SBO feature is broken by another mod.")
+            Chat.chat("§6[SE] §aNo Shorned's Extras feature is broken by another mod.")
         } else {
             val features = report.failed.asSequence().map { it.feature }.distinct().joinToString("§c, §e")
             val likely = report.suspects.asSequence().flatMap { it.mods }.distinct()
                 .joinToString("§c, §e") { "${it.id} ${it.version}" }
                 .ifEmpty { "unknown" }
-            Chat.chat("§6[SBO] §cAnother mod breaks: §e$features§c. Likely: §e$likely§c.")
+            Chat.chat("§6[SE] §cAnother mod breaks: §e$features§c. Likely: §e$likely§c.")
         }
-        if (sent) return Chat.chat("§6[SBO] §7Report already sent this session, saved in config/${DataManager.dataDir}/$FILE_NAME.")
+        if (sent) return Chat.chat("§6[SE] §7Report already sent this session, saved in config/${DataManager.dataDir}/$FILE_NAME.")
         Chat.clickableChat(
-            "§6[SBO] §7Saved in config/${DataManager.dataDir}/$FILE_NAME. §e§l[Send report]",
-            "Sends this report to the SBO Discord so we can fix it: SBO's versions, your SBO settings and the mods changing the same game code",
+            "§6[SE] §7Saved in config/${DataManager.dataDir}/$FILE_NAME. §e§l[Send report]",
+            "Sends this report to the project support team so we can fix it: SE's version, your settings and the mods changing the same game code",
         ) { send() }
     }
 
@@ -236,15 +236,15 @@ object ModConflicts {
         sent = true
         SboApi.infoReport(compactJson.encodeToString(report.copy(player = Player.getName())))
             .toJsonObject {
-                if (it.getBoolean("Success")) Chat.chat("§6[SBO] §aReport sent, thanks!")
+                if (it.getBoolean("Success")) Chat.chat("§6[SE] §aReport sent, thanks!")
                 else {
                     sent = false
-                    Chat.chat("§6[SBO] §cThe report could not be sent, try again later with /$COMMAND.")
+                    Chat.chat("§6[SE] §cThe report could not be sent, try again later with /$COMMAND.")
                 }
             }
             .error {
                 sent = false
-                Chat.chat("§6[SBO] §cThe report could not be sent, try again later with /$COMMAND.")
+                Chat.chat("§6[SE] §cThe report could not be sent, try again later with /$COMMAND.")
             }
     }
 }

@@ -54,7 +54,7 @@ internal object HypixelMenus {
     ) {
         if (!DataManager.partyFinderConfigState.menuButtons) return
         corner(screen) ?: return
-        val button = Button.builder(Component.literal("SBO Party Finder")) {
+        val button = Button.builder(Component.literal("SE Party Finder")) {
             onUse()
             mc.player?.closeContainer()
             mc.schedule { PartyFinderGui.openParties(key) }
@@ -145,7 +145,7 @@ internal object HypixelMenus {
         val config = DataManager.partyFinderConfigState
         config.menuButtons = false
         config.save()
-        Chat.chat("§6[SBO] §eSBO buttons in Hypixel menus are hidden. You can turn them back on in the settings of /sepf.")
+        Chat.chat("§6[SE] §eSE buttons in Hypixel menus are hidden. You can turn them back on in the settings of /sepf.")
     }
 
     private fun items(screen: AbstractContainerScreen<*>): List<Slot> {

@@ -128,8 +128,8 @@ object SettingsChanges {
         if (count == 0 || data.whatsNewOpenedVersion == SBO.version) return
         val settings = if (count == 1) "1 new setting" else "$count new settings"
         Chat.clickableChat(
-            "§6[SBO] §e$settings in §a${SBO.version}§e, see what they do and switch them off if you like. §b[Click]",
-            "§eOpen What's New in the SBO settings"
+            "§6[SE] §e$settings in §a${SBO.version}§e, see what they do and switch them off if you like. §b[Click]",
+            "§eOpen What's New in the SE settings"
         ) { mc.schedule { HubGui.openSettings(whatsNew = true) } }
     }
 }

@@ -50,7 +50,7 @@ object AlphaData {
         DianaLoot.updateLines()
         CrownOfAvarice.updateLines()
 
-        if (alpha) Chat.chat("§6[SBO] §eAlpha Network: using separate tracker data, your main data stays untouched.")
-        else Chat.chat("§6[SBO] §eSwitched back to your main tracker data.")
+        if (alpha) Chat.chat("§6[SE] §eAlpha Network: using separate tracker data, your main data stays untouched.")
+        else Chat.chat("§6[SE] §eSwitched back to your main tracker data.")
     }
 }

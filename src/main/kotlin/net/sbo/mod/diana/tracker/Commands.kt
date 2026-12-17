@@ -23,7 +23,7 @@ internal object Commands {
                 "yes" -> true
                 "no" -> false
                 else -> {
-                    Chat.chat("§6[SBO] §7Use §e/selegacylook yes §7for the old tracker look or §e/selegacylook no §7to keep the new one.")
+                    Chat.chat("§6[SE] §7Use §e/selegacylook yes §7for the old tracker look or §e/selegacylook no §7to keep the new one.")
                     return@command
                 }
             }
@@ -32,9 +32,9 @@ internal object Commands {
             if (legacy) {
                 Trackers.legacyTrackers = Trackers.TrackerLook.entries.toSet()
                 Settings.save()
-                Chat.chat("§6[SBO] §aAll trackers use the legacy look now. §7Change it per tracker in Trackers > Tracker Look > Legacy Look.")
+                Chat.chat("§6[SE] §aAll trackers use the legacy look now. §7Change it per tracker in Trackers > Tracker Look > Legacy Look.")
             } else {
-                Chat.chat("§6[SBO] §aKeeping the new tracker look. §7You can still switch in Trackers > Tracker Look > Legacy Look.")
+                Chat.chat("§6[SE] §aKeeping the new tracker look. §7You can still switch in Trackers > Tracker Look > Legacy Look.")
             }
             // The notice goes away on the next refresh of the trackers
             Trackers.onTrackerLookChanged()
@@ -71,7 +71,7 @@ internal object Commands {
                 dianaStatsData.highestRelicMagicFind = 0
                 DataManager.save(DataManager::dianaStatsData)
                 MagicFind.updateLines()
-                Chat.chat("§6[SBO] §aMagic Find tracker has been reset.")
+                Chat.chat("§6[SE] §aMagic Find tracker has been reset.")
             }
         }
 

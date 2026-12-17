@@ -84,7 +84,7 @@ object PartyCommands {
     )
 
     private fun help() {
-        Chat.chat("§6[SBO] §eDiana party commands:")
+        Chat.chat("§6[SE] §eDiana party commands:")
         helpCommands.forEach {
             Chat.chat("§7> §a$it")
         }
@@ -309,7 +309,7 @@ object PartyCommands {
                 "!sessionstats", "!sessionstat" -> if (settings.dianaPartyCommands && secondArg.equals(user, ignoreCase = true)) {
                     DianaStats.sendPlayerStats(null)
                 }
-                "!version" -> sendResponse("SBO version: ${SBO.version} | Minecraft version: ${SBO.mcVersion}")
+                "!version" -> sendResponse("SE version: ${SBO.version} | Minecraft version: ${SBO.mcVersion}")
                 "!help" -> if (settings.dianaPartyCommands) {
                     help()
                     sendResponse("Available diana party commands: ${helpCommands.joinToString(",")}")

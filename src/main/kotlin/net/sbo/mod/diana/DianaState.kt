@@ -41,7 +41,7 @@ object DianaState {
 
     private fun notifyUserOfLs(mob: String) {
         if (Trackers.assumeAllLS) {
-            Chat.chat("§6[SBO] §eRegistered Lootshare $mob!", true)
+            Chat.chat("§6[SE] §eRegistered Lootshare $mob!", true)
         }
     }
 

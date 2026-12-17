@@ -65,7 +65,7 @@ object Tools : Category("Tools") {
     var cakeReminderOnJoin by boolean(true) {
         this.name = literal("On Join")
         depends(::cakeReminder)
-        this.description = literal("Reminds you when you join SkyBlock. Also when SBO does not know when you ate the cake.")
+        this.description = literal("Reminds you when you join SkyBlock. Also when SE does not know when you ate the cake.")
     }
 
     var cakeReminderHourly by boolean(true) {

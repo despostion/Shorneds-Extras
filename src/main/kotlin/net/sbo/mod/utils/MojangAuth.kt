@@ -131,6 +131,6 @@ object MojangAuth {
 
     private fun tell(text: String) {
         val gui = PartyFinderManager.listener
-        if (gui != null) gui(true, text) else Chat.chat("§6[SBO] §a$text")
+        if (gui != null) gui(true, text) else Chat.chat("§6[SE] §a$text")
     }
 }

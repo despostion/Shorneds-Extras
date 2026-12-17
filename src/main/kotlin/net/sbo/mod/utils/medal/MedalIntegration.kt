@@ -260,7 +260,7 @@ object MedalIntegration {
 
     fun testClip(clip: String?) {
         if (!Drops.medalEnabled) {
-            Chat.chat("§6[SBO] §cMedal Clips are disabled. Enable them before testing.")
+            Chat.chat("§6[SE] §cMedal Clips are disabled. Enable them before testing.")
             return
         }
 
@@ -285,7 +285,7 @@ object MedalIntegration {
             "urn", "cretanurn" -> listOf(cretanUrnEvent)
             "looting", "looting7", "lootingvii" -> listOf(lootingEvent)
             else -> {
-                Chat.chat("§6[SBO] §cUsage: /setestmedalclip [chimera|wool|brainfood|relic|core|stinger|stick|braided|dye|fish|crown|hilt|souvenir|shelmet|plushie|remedies|urn|looting|all]")
+                Chat.chat("§6[SE] §cUsage: /setestmedalclip [chimera|wool|brainfood|relic|core|stinger|stick|braided|dye|fish|crown|hilt|souvenir|shelmet|plushie|remedies|urn|looting|all]")
                 return
             }
         }
@@ -317,14 +317,14 @@ object MedalIntegration {
                     it.send(request, HttpResponse.BodyHandlers.discarding())
                 }
                 if (response.statusCode() == 200) {
-                    if (showSuccess) Chat.chat("§6[SBO] §aClipping ${event.displayName}.")
+                    if (showSuccess) Chat.chat("§6[SE] §aClipping ${event.displayName}.")
                 } else {
                     SBO.logger.warn("Medal clip failed for ${event.eventName}: HTTP ${response.statusCode()}")
-                    Chat.chat("§6[SBO] §cFailed to clip. Medal may not be running.", true)
+                    Chat.chat("§6[SE] §cFailed to clip. Medal may not be running.", true)
                 }
             } catch (error: Exception) {
                 SBO.logger.warn("Medal clip failed for ${event.eventName}", error)
-                Chat.chat("§6[SBO] §cFailed to clip. Medal may not be running.", true)
+                Chat.chat("§6[SE] §cFailed to clip. Medal may not be running.", true)
             }
         }
     }

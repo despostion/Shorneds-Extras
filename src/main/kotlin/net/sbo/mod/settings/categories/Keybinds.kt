@@ -3,8 +3,8 @@ package net.sbo.mod.settings.categories
 import net.sbo.mod.config.Category
 
 object Keybinds : Category("Keybinds") {
-    override val description = "Every SBO key. Click a key and press the new one (or a mouse button), Escape unbinds it."
-    override val section = "SBO"
+    override val description = "Every SE key. Click a key and press the new one (or a mouse button), Escape unbinds it."
+    override val section = "SE"
     override val sharedByDefault = false
 
     init {

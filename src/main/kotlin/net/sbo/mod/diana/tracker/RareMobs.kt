@@ -85,7 +85,7 @@ internal object RareMobs {
                 Tracker.trackMob(mob, pet)
             }
             in plainMobs -> Tracker.trackMob(mob, pet)
-            else -> Chat.chat("§6[SBO] §cUnknown diana mob spawned: $mob. Please report this.")
+            else -> Chat.chat("§6[SE] §cUnknown diana mob spawned: $mob. Please report this.")
         }
     }
 
@@ -109,7 +109,7 @@ internal object RareMobs {
         if (Drops.sendSinceMessage) {
             val lastDate = rare.lastDate.value
             val time = if (lastDate != 0L) " and §c${TimeUtil.formatTime(dianaTrackerTotalData.items.TIME - lastDate)} §e" else " "
-            Chat.chat("§6[SBO] §eTook §c$mobsSince §eMobs${time}to get ${rare.sinceName}!")
+            Chat.chat("§6[SE] §eTook §c$mobsSince §eMobs${time}to get ${rare.sinceName}!")
         }
         rare.lastDate.value = dianaTrackerTotalData.items.TIME
 
@@ -131,10 +131,10 @@ internal object RareMobs {
 
         // Older versions could set the flag on the very first result.
         if (b2b.value && previousCount >= 2) {
-            Chat.chat("§6[SBO] §cb2b2b $name!")
+            Chat.chat("§6[SE] §cb2b2b $name!")
             b2b2bAch?.let { unlockAchievement(it) }
         } else {
-            Chat.chat("§6[SBO] §cb2b $name!")
+            Chat.chat("§6[SE] §cb2b $name!")
             b2bAch?.let { unlockAchievement(it) }
             b2b.value = true
         }

@@ -259,7 +259,7 @@ object CloudSync {
 
     private fun notify(kind: String, message: String) {
         toaster?.let { return it(kind, TITLE, message) }
-        HudToast.show(message, kind, "SBO $TITLE")
+        HudToast.show(message, kind, "SE $TITLE")
     }
 
     // Shows the question in the window, outside of it a toast points there
@@ -378,7 +378,7 @@ object CloudSync {
                     busy = null
                     if (!response.success || response.data.isEmpty()) {
                         changed()
-                        return@schedule notify("error", "Your cloud save was not deleted, SBO could not save a copy first: ${friendly(response.error)}")
+                        return@schedule notify("error", "Your cloud save was not deleted, SE could not save a copy first: ${friendly(response.error)}")
                     }
                     val copy = runCatching {
                         val file = File(DataManager.backupDir(), "CloudSave_${LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss"))}.json")
@@ -387,7 +387,7 @@ object CloudSync {
                         file
                     }.getOrElse {
                         changed()
-                        return@schedule notify("error", "Your cloud save was not deleted, SBO could not save a copy first: ${it.message}")
+                        return@schedule notify("error", "Your cloud save was not deleted, SE could not save a copy first: ${it.message}")
                     }
                     SBO.logger.info("[CloudSync] copy of the cloud save in ${copy.path}")
                     delete()
@@ -397,7 +397,7 @@ object CloudSync {
                 SBO.mc.schedule {
                     busy = null
                     changed()
-                    notify("error", "Your cloud save was not deleted, SBO could not save a copy first: ${friendly(it.message)}")
+                    notify("error", "Your cloud save was not deleted, SE could not save a copy first: ${friendly(it.message)}")
                 }
             }
     }
@@ -433,9 +433,9 @@ object CloudSync {
                 remember(slot)
                 SBO.mc.schedule {
                     notify("info", "You have a cloud save. Click Load in chat to use it on this PC.")
-                    Chat.chat("§6[SBO] §eYou have a cloud save. Load your settings and data on this PC?")
-                    Chat.clickableChat("§6[SBO] §b[Load cloud save]", "Loads your settings and data from the cloud. A backup is made first.") { download() }
-                    Chat.clickableChat("§6[SBO] §7[Open Cloud Sync]", "Opens the Cloud Sync window") { SBO.mc.schedule { CloudSyncGui.open() } }
+                    Chat.chat("§6[SE] §eYou have a cloud save. Load your settings and data on this PC?")
+                    Chat.clickableChat("§6[SE] §b[Load cloud save]", "Loads your settings and data from the cloud. A backup is made first.") { download() }
+                    Chat.clickableChat("§6[SE] §7[Open Cloud Sync]", "Opens the Cloud Sync window") { SBO.mc.schedule { CloudSyncGui.open() } }
                 }
             }
             .error { SBO.logger.warn("[CloudSync] status after /sekey failed: ${it.message}") }
@@ -850,7 +850,7 @@ object CloudSync {
             if (pausedReason() != null) return@execute finish()
             val files = runCatching { collectFiles() }.getOrElse {
                 SBO.logger.error("Failed to collect data for the cloud upload", it)
-                notify("error", "Could not read your SBO settings and data: ${it.message}")
+                notify("error", "Could not read your SE settings and data: ${it.message}")
                 return@execute finish()
             }
             val uuid = Player.accountUuid()
@@ -1065,7 +1065,7 @@ object CloudSync {
             loaded?.let { CloudChanges.reset(uuid, it, times) }
         }
         if (keptOwnTrackers) {
-            notify("info", "Your cloud save is from an older SBO version that shared its data between all Minecraft accounts on a PC. Your settings were loaded, your Diana trackers on this account stayed as they were.")
+            notify("info", "Your cloud save is from an older SE version that shared its data between all Minecraft accounts on a PC. Your settings were loaded, your Diana trackers on this account stayed as they were.")
         }
         if (auto) {
             notify("success", "Auto Sync loaded your newer settings and data from your other PC.")
@@ -1103,7 +1103,7 @@ object CloudSync {
                             )
                             CompareResult.Ready(compared, pc, cloud, response.version, check.envelope.counter, check.unsigned, base, times)
                         },
-                        onFailure = { CompareResult.Failed("Could not read your SBO settings and data: ${it.message}") }
+                        onFailure = { CompareResult.Failed("Could not read your SE settings and data: ${it.message}") }
                     )
                     SBO.mc.schedule { callback(result) }
                 }
@@ -1132,7 +1132,7 @@ object CloudSync {
         pausedReason()?.let { reason -> return notify("error", reason) }
         worker.execute {
             val pcNow = runCatching { collectFiles() }.getOrElse {
-                notify("error", "Could not read your SBO settings and data: ${it.message}")
+                notify("error", "Could not read your SE settings and data: ${it.message}")
                 return@execute
             }
             val uuid = Player.accountUuid()

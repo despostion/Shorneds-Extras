@@ -9,7 +9,7 @@ import net.sbo.mod.utils.data.DataManager
 object Settings : Config("config") {
     override val name: String
         get() = "Shorned's Extras ${SBO.version} for MC ${SBO.mcVersion}"
-    override val description = "Diana and the SBO Party Finder for Hypixel Skyblock, plus trackers and QOL features."
+    override val description = "A modular Hypixel SkyBlock client mod with quality-of-life tools, trackers, and plugins."
     override val version: Int get() = SettingsMigration.VERSION
 
     init {

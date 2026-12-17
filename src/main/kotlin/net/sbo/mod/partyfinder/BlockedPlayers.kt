@@ -37,7 +37,7 @@ object BlockedPlayers {
         config.blockedPlayers.removeAll { it.uuid == id }
         config.blockedPlayers.add(BlockedPlayer(id, name))
         config.save()
-        PartyFinderManager.tell("§6[SBO] §eBlocked §b$name§e. They can no longer ask to join your parties.", true)
+        PartyFinderManager.tell("§6[SE] §eBlocked §b$name§e. They can no longer ask to join your parties.", true)
     }
 
     fun unblock(uuid: String) {
@@ -45,7 +45,7 @@ object BlockedPlayers {
         val player = config.blockedPlayers.firstOrNull { it.uuid == id } ?: return
         config.blockedPlayers.remove(player)
         config.save()
-        PartyFinderManager.tell("§6[SBO] §eUnblocked §b${player.name}§e.", true)
+        PartyFinderManager.tell("§6[SE] §eUnblocked §b${player.name}§e.", true)
     }
 
     @SboEvent

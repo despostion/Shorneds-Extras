@@ -157,7 +157,7 @@ object HypixelModApi {
             partyInfoRequests.request()
         } else {
             PartyFinderManager.creatingParty = false
-            Chat.chat("§6[SBO] §eYou are not on Hypixel. You can only use this feature on Hypixel. Relog or restart your game if you believe this to be in error.")
+            Chat.chat("§6[SE] §eYou are not on Hypixel. You can only use this feature on Hypixel. Relog or restart your game if you believe this to be in error.")
         }
     }
 

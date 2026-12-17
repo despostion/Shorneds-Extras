@@ -7,9 +7,9 @@ import net.sbo.mod.guis.SoundsGui
 
 object General : Category("General") {
 
-    override val description = "SBO itself: Toggle Everything Off, new settings, achievements, sounds and your data."
+    override val description = "SE itself: Toggle Everything Off, new settings, achievements, sounds and your data."
 
-    override val section = "SBO"
+    override val section = "SE"
     override val sharedByDefault = false
 
     var toggleEverythingOff by boolean(false) {

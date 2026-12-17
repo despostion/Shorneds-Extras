@@ -52,7 +52,7 @@ object SphinxSolver {
                 if (clean == null) clean = questionText.removeFormatting()
                 if (sphinxQuestion.question.equals(clean, ignoreCase = true)) {
                     TickScheduler.sleep(100) {
-                        Chat.chat("§6[SBO] §bClick anywhere on the screen to answer while the chat is open.", true)
+                        Chat.chat("§6[SE] §bClick anywhere on the screen to answer while the chat is open.", true)
                     }
                 }
             }

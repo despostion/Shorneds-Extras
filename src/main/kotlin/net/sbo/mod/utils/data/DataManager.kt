@@ -611,7 +611,7 @@ object DataManager {
             var answered = false
             fun answer(action: () -> Unit) = ClickActionManager.registerAction {
                 if (answered) return@registerAction
-                if (ProfileData.current != id) return@registerAction Chat.chat("§6[SBO] §eJoin the profile you got this message on first.")
+                if (ProfileData.current != id) return@registerAction Chat.chat("§6[SE] §eJoin the profile you got this message on first.")
                 answered = true
                 action()
             }
@@ -624,15 +624,15 @@ object DataManager {
                 var undone = false
                 val action = ClickActionManager.registerAction {
                     if (undone) return@registerAction
-                    if (ProfileData.current != id) return@registerAction Chat.chat("§6[SBO] §eSwitch back to $here to undo it.")
-                    if (!undo()) return@registerAction Chat.chat("§6[SBO] §eThat can't be undone anymore, your trackers moved on since.")
+                    if (ProfileData.current != id) return@registerAction Chat.chat("§6[SE] §eSwitch back to $here to undo it.")
+                    if (!undo()) return@registerAction Chat.chat("§6[SE] §eThat can't be undone anymore, your trackers moved on since.")
                     undone = true
                     sboData.oldDataQuestionProfile = owner
                     sboData.save()
                     askAboutOldData(id, delayMs = 0)
                 }
                 Chat.chat(
-                    Chat.textComponent("§6[SBO] §e$text "),
+                    Chat.textComponent("§6[SE] §e$text "),
                     Chat.textComponent("§7[Undo]", "Takes your answer back and asks again.", "/__sbo_run_clickable_action $action"),
                 )
             }
@@ -647,7 +647,7 @@ object DataManager {
                     done("SBO won't ask on $here again. Your old trackers wait for your other profile.") { sboData.notOldDataProfiles -= id; true }
                 }
                 Chat.chat(
-                    Chat.textComponent("§6[SBO] §eDiana trackers are now kept per SkyBlock profile. SBO found trackers from before that are on no profile yet. Do they belong to $here?\n"),
+                    Chat.textComponent("§6[SE] §eDiana trackers are now kept per SkyBlock profile. SE found trackers from before that are on no profile yet. Do they belong to $here?\n"),
                     Chat.textComponent("§7[§aAdd to $here§7]", "Adds them to the trackers of this profile.", "/__sbo_run_clickable_action $add"),
                     Chat.textComponent(
                         " §7[§cOther profile§7]",
@@ -678,7 +678,7 @@ object DataManager {
             val dontAsk = keep("Your trackers stay on ${if (onOwner) here else other}, SBO won't ask again.")
             Chat.chat(
                 // Always the profile that has them, on another profile the first button moves them there
-                Chat.textComponent("§6[SBO] §eDiana trackers are now kept per SkyBlock profile. Do your Diana trackers belong to ${profileName(owner) ?: "the profile they are on"}?\n"),
+                Chat.textComponent("§6[SE] §eDiana trackers are now kept per SkyBlock profile. Do your Diana trackers belong to ${profileName(owner) ?: "the profile they are on"}?\n"),
                 Chat.textComponent(
                     "§7[§a${if (onOwner) "Keep on $here" else "Move to $here"}§7]",
                     if (onOwner) "Your trackers from before stay on this profile." else "Moves your trackers from before here, $other starts empty.",
@@ -723,7 +723,7 @@ object DataManager {
     /** Moves the Diana data from before the profiles from profile [from] to the loaded one, which has none of its own. */
     private fun moveOldDataHere(from: String): Boolean {
         if (hasOwnData()) {
-            Chat.chat("§6[SBO] §eThis profile has Diana trackers of its own now, so nothing was moved.")
+            Chat.chat("§6[SE] §eThis profile has Diana trackers of its own now, so nothing was moved.")
             return false
         }
         sboData.oldDataQuestionProfile = ""
@@ -740,7 +740,7 @@ object DataManager {
      */
     private fun addOldDataHere(): (() -> Boolean)? {
         if (!hasOtherData(ProfileData.UNASSIGNED)) {
-            Chat.chat("§6[SBO] §eThose trackers are on another profile now, so nothing was added.")
+            Chat.chat("§6[SE] §eThose trackers are on another profile now, so nothing was added.")
             return null
         }
         val (own, old, added) = swapTrackers { fields, files ->
@@ -782,7 +782,7 @@ object DataManager {
     private fun releaseProfile(): Boolean {
         val files = profileFields().map { it.getAnnotation(DataField::class.java).fileName } - ProfileData.HELMET
         if (files.any { ProfileData.othersOf(it).containsKey(ProfileData.UNASSIGNED) }) {
-            Chat.chat("§6[SBO] §eOther trackers are still waiting for a profile. Join the profile they belong to first.")
+            Chat.chat("§6[SE] §eOther trackers are still waiting for a profile. Join the profile they belong to first.")
             return false
         }
         // This profile does not take them over again

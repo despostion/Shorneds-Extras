@@ -33,10 +33,10 @@ object PartyPlayer {
 
     fun init() {
         Register.command("sereloadstats") {
-            reloadStats(onError = { Chat.chat("§6[SBO] §cCould not reload your stats: ${ProblemText.error(it)}") }) { stats ->
+            reloadStats(onError = { Chat.chat("§6[SE] §cCould not reload your stats: ${ProblemText.error(it)}") }) { stats ->
                 val wait = reloadWait(stats)
-                if (wait != null) Chat.chat("§6[SBO] §e$wait")
-                else Chat.chat("§6[SBO] §aPlayer stats reloaded: ${stats.name} (SB Level: ${stats.general?.sbLevel ?: 0})")
+                if (wait != null) Chat.chat("§6[SE] §e$wait")
+                else Chat.chat("§6[SE] §aPlayer stats reloaded: ${stats.name} (SB Level: ${stats.general?.sbLevel ?: 0})")
             }
         }
     }
@@ -97,7 +97,7 @@ object PartyPlayer {
                     }
                     stats = response.stats ?: AchievementStats()
                     if (stats.sbLvl == -1) {
-                        Chat.chat("§6[SBO] §cYour stats are not available, please try again later.")
+                        Chat.chat("§6[SE] §cYour stats are not available, please try again later.")
                     } else {
                         trackWithCheckPlayer(stats)
                     }

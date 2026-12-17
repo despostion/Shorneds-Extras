@@ -5,9 +5,9 @@ import net.sbo.mod.config.Option
 
 object Privacy : Category("Privacy") {
 
-    override val description = "What SBO sends to the SBO API. Turn something off and it is no longer sent."
+    override val description = "What Shorned's Extras sends to its services. Turn something off and it is no longer sent."
 
-    override val section = "SBO"
+    override val section = "SE"
     override val sharedByDefault = false
 
     enum class BphSharing(override val label: String, override val description: String) : Option {

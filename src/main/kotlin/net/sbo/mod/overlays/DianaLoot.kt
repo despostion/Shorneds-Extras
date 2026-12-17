@@ -97,7 +97,7 @@ object DianaLoot : DianaOverlay<DianaLoot.View>("Diana Loot", Trackers.TrackerLo
     fun askResetSession() {
         ConfirmGui.confirmReset("Reset the session tracker?", "The loot, mobs and time of this session start from zero.") {
             resetSession()
-            Chat.chat("§6[SBO] §aDiana session tracker has been reset.")
+            Chat.chat("§6[SE] §aDiana session tracker has been reset.")
         }
     }
 

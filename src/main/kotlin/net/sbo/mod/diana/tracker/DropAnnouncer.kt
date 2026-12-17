@@ -104,7 +104,7 @@ internal object DropAnnouncer {
             if (customMsg.first) {
                 Chat.chat(customMsg.second)
             } else {
-                Chat.chat("§6[SBO] §lRARE DROP! §r${color ?: "§f"}$item${amountText(amount)}§b$mfPrefix§d$lsText§e$count${if (hidePrice) "" else "§6 (+$price)"}")
+                Chat.chat("§6[SE] §lRARE DROP! §r${color ?: "§f"}$item${amountText(amount)}§b$mfPrefix§d$lsText§e$count${if (hidePrice) "" else "§6 (+$price)"}")
             }
         }
 
@@ -113,7 +113,7 @@ internal object DropAnnouncer {
         }
 
         if (ls) {
-            if (announced) Chat.chat("§6[SBO] §cLootshared a $item!")
+            if (announced) Chat.chat("§6[SE] §cLootshared a $item!")
             when (itemId) {
                 "DAEDALUS_STICK" -> unlockAchievement(15)
                 "CHIMERA" -> unlockAchievement(13)
@@ -132,7 +132,7 @@ internal object DropAnnouncer {
         if (!Drops.lootAnnouncerChat || !isAnnounced(itemId)) return
         val price = ItemPrices.getItemPrice(itemId)
         val priceText = if (price == 0L) "" else "§c (-${ItemPrices.getItemPriceFormatted(itemId)} coins)"
-        Chat.chat("§6[SBO] §c§lDELETED! §r${dropColors[itemId] ?: "§f"}$item§b${mfText(magicFind)}$priceText")
+        Chat.chat("§6[SE] §c§lDELETED! §r${dropColors[itemId] ?: "§f"}$item§b${mfText(magicFind)}$priceText")
     }
 
     /** The party message for a drop, the custom drop message instead if there is one. */

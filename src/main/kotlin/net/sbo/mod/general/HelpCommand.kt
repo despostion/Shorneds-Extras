@@ -66,14 +66,14 @@ object HelpCommand {
     private fun spawnChances() {
         Register.command("sesc", "sespawnchances", argName = "tracking") { args ->
             if (args.isEmpty()) {
-                Chat.chat("§6[SBO] §ePlease provide a tracking value. /sesc <tracking>")
+                Chat.chat("§6[SE] §ePlease provide a tracking value. /sesc <tracking>")
                 return@command
             }
 
             val tracking = args[0].toIntOrNull()
 
             if (tracking == null) {
-                Chat.chat("§6[SBO] §ePlease provide valid numbers. /sesc 75")
+                Chat.chat("§6[SE] §ePlease provide valid numbers. /sesc 75")
                 return@command
             }
 
@@ -90,7 +90,7 @@ object HelpCommand {
 
             postTrackingChances.forEach { (mob, chance) ->
                 val formattedChance = "§b%.2f%% §7(§b1/%.0f§7)".format(Locale.ROOT, chance * 100, 1 / chance)
-                Chat.chat("§6[SBO] §e$mob $formattedChance [TRACKING:$tracking]")
+                Chat.chat("§6[SE] §e$mob $formattedChance [TRACKING:$tracking]")
             }
         }
     }
@@ -100,7 +100,7 @@ object HelpCommand {
             val mf = args.getOrNull(0)?.toIntOrNull()
             val rarity = args.getOrNull(1)?.lowercase()?.trim().orEmpty()
             if (mf == null || rarity !in RARITIES) {
-                Chat.chat("§6[SBO] §ePlease provide MF and griffin rarity. /sedc 250 <epic|legendary|mythic>")
+                Chat.chat("§6[SE] §ePlease provide MF and griffin rarity. /sedc 250 <epic|legendary|mythic>")
                 return@command
             }
 
@@ -115,7 +115,7 @@ object HelpCommand {
                 val chances = DianaDropChances.getChance(mf, rarity, lootshare)
                 val lsPrefix = if (lootshare) "§7[§bLS§7] " else ""
                 items.forEach { (name, key) ->
-                    Chat.chat("§6[SBO] $lsPrefix§e$name ${DianaDropChances.formatChances(chances[key] ?: 0.0, label)}")
+                    Chat.chat("§6[SE] $lsPrefix§e$name ${DianaDropChances.formatChances(chances[key] ?: 0.0, label)}")
                 }
             }
         }

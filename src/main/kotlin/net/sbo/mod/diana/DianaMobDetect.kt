@@ -254,7 +254,7 @@ object DianaMobDetect {
             val level = mc.level ?: return@command
 
             level.entitiesForRendering().forEach { entity ->
-                Chat.chat("§6[SBO] §e${entity.toDebugString()}")
+                Chat.chat("§6[SE] §e${entity.toDebugString()}")
             }
         }
 

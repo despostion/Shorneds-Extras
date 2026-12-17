@@ -74,7 +74,7 @@ object AchievementManager {
                 achievementsData.lastEventYear = -1
 
                 DataManager.save(DataManager::achievementsData)
-                Chat.chat("§6[SBO] §eAchievements reset")
+                Chat.chat("§6[SE] §eAchievements reset")
             }
         }
 
@@ -141,7 +141,7 @@ object AchievementManager {
     }
 
     private fun backTrackAchievements() { // todo: needs rework because of new data structure
-        Chat.chat("§6[SBO] §eBacktracking Achievements...")
+        Chat.chat("§6[SE] §eBacktracking Achievements...")
         pastDianaEventsData.events.forEach { eventData ->
             trackAchievementsItem(eventData)
         }
@@ -417,7 +417,7 @@ object AchievementManager {
 
         when {
             mf == null -> {
-                Chat.chat("§6[SBO] §cFailed to determine how much Magic Find your CoA gives for the 1B CoA achievement. Logs will have more information.", true)
+                Chat.chat("§6[SE] §cFailed to determine how much Magic Find your CoA gives for the 1B CoA achievement. Logs will have more information.", true)
 
                 logger.warn("Failed to determine how much Magic Find users CoA gives for the 1B CoA achievement - CoA lore lines:")
 

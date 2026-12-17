@@ -78,7 +78,7 @@ object HudToast {
     fun show(
         message: String,
         kind: String,
-        title: String = "SBO",
+        title: String = "SE",
         durationMs: Long = if (kind == "warning" || kind == "error") LONG_MS else SHORT_MS
     ) {
         mc.execute { queue.add(ToastMessage(message, kind, title, durationMs), now()) }

@@ -227,6 +227,6 @@ internal object StatReporter {
     private fun showOutdated() {
         if (outdatedShown) return
         outdatedShown = true
-        Chat.chat("§6[SBO] §eYour burrows per hour no longer count for requirements with this SBO version. Please update SBO.")
+        Chat.chat("§6[SE] §eYour burrows per hour no longer count for requirements with this SE version. Please update Shorned's Extras.")
     }
 }

@@ -52,10 +52,10 @@ object SboThemes {
     )
 
     private val BUILT_IN = listOf(
-        Theme(DEFAULT, "SBO Dark", "The standard SBO look: dark gray with SBO blue.", DEFAULT),
+        Theme(DEFAULT, "SE Dark", "The standard Shorned's Extras look: dark gray with teal accents.", DEFAULT),
         Theme(
             "hypixel", "Hypixel Colors",
-            "Like SBO Dark, but values use the colors you know from Hypixel: item rarities, SkyBlock level colors, Trophy Fisher titles and one color per party type.",
+            "Like SE Dark, but values use the colors you know from Hypixel: item rarities, SkyBlock level colors, Trophy Fisher titles and one color per party type.",
             DEFAULT, hypixelColors = true
         ),
         Theme(

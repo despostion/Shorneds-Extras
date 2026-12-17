@@ -194,13 +194,13 @@ object LootshareDisplay : LevelRenderEvents.CollectSubmits {
                     diagnosticsEnabled = false
                     trackedTargets().forEach { it.diagnostics = null }
                     recentDiagnostics.clear()
-                    Chat.chat("§6[SBO] §eLootshare diagnostics disabled.")
+                    Chat.chat("§6[SE] §eLootshare diagnostics disabled.")
                 }
-                args.isNotEmpty() -> Chat.chat("§6[SBO] §eUsage: /sedebuglootshare [off]")
+                args.isNotEmpty() -> Chat.chat("§6[SE] §eUsage: /sedebuglootshare [off]")
                 !diagnosticsEnabled -> {
                     diagnosticsEnabled = true
                     trackedTargets().forEach { it.diagnostics = TargetDiagnostics() }
-                    Chat.chat("§6[SBO] §eLootshare diagnostics enabled. Reproduce the issue, then run /sedebuglootshare again.")
+                    Chat.chat("§6[SE] §eLootshare diagnostics enabled. Reproduce the issue, then run /sedebuglootshare again.")
                 }
                 else -> printDiagnostics()
             }
@@ -416,10 +416,10 @@ object LootshareDisplay : LevelRenderEvents.CollectSubmits {
     }
 
     private fun printDiagnostics() {
-        Chat.chat("§6[SBO] §eLootshare diagnostics §7(overlay=${RareMobs.lootshareDisplay}, " +
+        Chat.chat("§6[SE] §eLootshare diagnostics §7(overlay=${RareMobs.lootshareDisplay}, " +
             "damageMessage=${RareMobs.lootshareDamageMessage}, inParty=${PartyFinderManager.isInParty}, inHub=${World.isInHub()})")
         if (targets.isEmpty() && removedTargets.isEmpty() && recentDiagnostics.isEmpty()) {
-            Chat.chat("§6[SBO] §eNo rare mob targets captured.")
+            Chat.chat("§6[SE] §eNo rare mob targets captured.")
         }
         recentDiagnostics.forEach { Chat.chat("§7Recent: $it") }
         removedTargets.forEach { target -> target.debugStatus()?.let { Chat.chat("§7Recent: $it") } }
@@ -470,7 +470,7 @@ object LootshareDisplay : LevelRenderEvents.CollectSubmits {
         if (!RareMobs.lootshareMessage) return
         val text = TextUtil.joinLines(RareMobs.lootshareText).ifEmpty { DEFAULT_TEXT }.replace("{mob}", type.display).replace('&', '§')
         // The debug test mode only tells you, it does not message the party
-        if (Debug.lootshareDisplayTest) Chat.chat("§6[SBO] §b$text §7$MARKER")
+        if (Debug.lootshareDisplayTest) Chat.chat("§6[SE] §b$text §7$MARKER")
         else if (PartyFinderManager.isInParty) Chat.pc("${text.removeFormatting()} $MARKER")
     }
 

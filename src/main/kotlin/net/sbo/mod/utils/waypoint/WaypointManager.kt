@@ -672,7 +672,7 @@ object WaypointManager {
             ?: return
 
         removeWaypoint(waypoint)
-        Chat.chat("§6[SBO] §eRemoved the $mobName waypoint by §r$player§e since the mob died.")
+        Chat.chat("§6[SE] §eRemoved the $mobName waypoint by §r$player§e since the mob died.")
     }
 
     /**
@@ -685,7 +685,7 @@ object WaypointManager {
         }
         for (waypoint in waypoints) {
             removeWaypoint(waypoint)
-            Chat.chat("§6[SBO] §eRemoved the ${waypoint.rareMobType?.display} waypoint by §r${waypoint.rareMobSentBy}§e since they died.")
+            Chat.chat("§6[SE] §eRemoved the ${waypoint.rareMobType?.display} waypoint by §r${waypoint.rareMobSentBy}§e since they died.")
         }
     }
 

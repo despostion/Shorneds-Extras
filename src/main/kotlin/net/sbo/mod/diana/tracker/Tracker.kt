@@ -95,7 +95,7 @@ object Tracker {
             val player = matchResult.group(1).removeFormatting().lowercase()
             if (!player.contains(Player.getName().orEmpty().lowercase())) return@onChatMessageCancelable true
             if (ChatSettings.phoenixAnnouncer) {
-                Chat.chat("§6[SBO] §cGG §eFound a §cPhoenix §epet!")
+                Chat.chat("§6[SE] §cGG §eFound a §cPhoenix §epet!")
                 Chat.showTitle("§c§lPhoenix Pet!", "", 0, 25, 35)
             }
             sleep(1000) {

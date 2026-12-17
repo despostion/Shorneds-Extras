@@ -101,7 +101,7 @@ internal object RareDrops {
                 DropAnnouncer.onRareDrop("Daedalus Stick", showMessageOrTitle = true, trackLootshare = false, magicFind = magicFind, amount = amount)
                 val customMsg = DropMessages.checkCustomDropMessage("Daedalus Stick", magicFind, false)
 
-                if (Drops.sendSinceMessage) Chat.chat("§6[SBO] §eTook §c${dianaStatsData.minotaursSinceStick} §eMinotaurs to get a Daedalus Stick!")
+                if (Drops.sendSinceMessage) Chat.chat("§6[SE] §eTook §c${dianaStatsData.minotaursSinceStick} §eMinotaurs to get a Daedalus Stick!")
                 RareMobs.announceB2b("Daedalus Stick", dianaStatsData.minotaursSinceStick, previousCount, DianaStatsData::b2bStick, b2bAch = 3, b2b2bAch = 4)
                 dianaStatsData.minotaursSinceStick = 0
 
@@ -115,13 +115,13 @@ internal object RareDrops {
                 DropAnnouncer.onRareDrop("Minos Relic", showMessageOrTitle = true, trackLootshare = false, magicFind = magicFind, amount = amount)
                 val customMsg = DropMessages.checkCustomDropMessage("Minos Relic", magicFind, isLootShare)
 
-                if (Drops.sendSinceMessage) Chat.chat("§6[SBO] §eTook §c${dianaStatsData.champsSinceRelic} §eChampions to get a Minos Relic!")
+                if (Drops.sendSinceMessage) Chat.chat("§6[SE] §eTook §c${dianaStatsData.champsSinceRelic} §eChampions to get a Minos Relic!")
                 if (dianaStatsData.champsSinceRelic == 1 && previousCount > 0) {
-                    Chat.chat("§6[SBO] §cb2b Minos Relic!")
+                    Chat.chat("§6[SE] §cb2b Minos Relic!")
                     unlockAchievement(5) // b2b relic
                 }
                 if (isLootShare) {
-                    Chat.chat("§6[SBO] §cLootshared a Minos Relic!")
+                    Chat.chat("§6[SE] §cLootshared a Minos Relic!")
                     unlockAchievement(17) // relic ls
                 }
                 dianaStatsData.champsSinceRelic = 0
@@ -167,12 +167,12 @@ internal object RareDrops {
         val customMsg = DropMessages.checkCustomDropMessage(drop.customKey, magicFind, isLootShare)
 
         if (!isLootShare) {
-            if (Drops.sendSinceMessage) Chat.chat("§6[SBO] §eTook §c${drop.since.value} §e${drop.droppedBy} to get ${drop.sinceText}!")
+            if (Drops.sendSinceMessage) Chat.chat("§6[SE] §eTook §c${drop.since.value} §e${drop.droppedBy} to get ${drop.sinceText}!")
             val continuesStreak = RareMobs.announceB2b(drop.name, drop.since.value, previousCount, drop.b2b, drop.b2bAch, drop.b2b2bAch)
             if (drop.name == "Chimera" && continuesStreak && dianaStatsData.b2bInq) unlockAchievement(75) // b2b chim from b2b inq
             drop.since.value = 0
         } else {
-            if (Drops.sendSinceMessage) Chat.chat("§6[SBO] §eTook §c${drop.lsSince.value} §e${drop.droppedBy} to lootshare ${drop.sinceText}!")
+            if (Drops.sendSinceMessage) Chat.chat("§6[SE] §eTook §c${drop.lsSince.value} §e${drop.droppedBy} to lootshare ${drop.sinceText}!")
             sleep(200) {
                 RareMobs.announceB2b("Lootshare ${drop.name}", drop.lsSince.value, previousCount, drop.lsB2b, drop.lsB2bAch, drop.lsB2b2bAch)
                 drop.lsSince.value = 0

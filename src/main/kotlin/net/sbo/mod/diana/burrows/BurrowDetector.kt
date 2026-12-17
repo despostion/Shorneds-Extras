@@ -104,18 +104,18 @@ object BurrowDetector {
             chainExpirations.clear()
             ChainTracker.clear()
             SpadeGuessOptimizer.reset()
-            Chat.chat("§6[SBO] §4Burrow Waypoints Cleared!")
+            Chat.chat("§6[SE] §4Burrow Waypoints Cleared!")
         }
 
         Register.command("seinvalidcachesize") {
-            Chat.chat("§6[SBO] §eThe following information is only meant for debugging purposes by developers; you can freely ignore it if you do not understand what it means.")
-            Chat.chat("§6[SBO] §eArrow Guess invalid cache size: ${ArrowGuessBurrow.invalidCacheSize()}")
-            Chat.chat("§6[SBO] §eEst. memory occupied by invalid cache: ${ArrowGuessBurrow.estimatedInvalidCacheMemoryBytes() / (1024.0 * 1024.0)} MiB")
+            Chat.chat("§6[SE] §eThe following information is only meant for debugging purposes by developers; you can freely ignore it if you do not understand what it means.")
+            Chat.chat("§6[SE] §eArrow Guess invalid cache size: ${ArrowGuessBurrow.invalidCacheSize()}")
+            Chat.chat("§6[SE] §eEst. memory occupied by invalid cache: ${ArrowGuessBurrow.estimatedInvalidCacheMemoryBytes() / (1024.0 * 1024.0)} MiB")
         }
 
         Register.command("seclearinvalidcache") {
             ArrowGuessBurrow.clearInvalidCache()
-            Chat.chat("§6[SBO] §aArrow Guess invalid cache cleared.")
+            Chat.chat("§6[SE] §aArrow Guess invalid cache cleared.")
         }
 
         Register.command("seaddtestwaypoint") {
@@ -295,7 +295,7 @@ object BurrowDetector {
         pendingUseSpadeTitle = "§${color}Use Spade!"
         useSpadeReason = reason
         val message = if (reason == "expired") "The spade pointed at an expired chain, use it again!" else "Use spade!"
-        Chat.chat("§6[SBO] §${color}$message", true)
+        Chat.chat("§6[SE] §${color}$message", true)
     }
 
     /** Takes the Use Spade title away if it shows for this reason. */
@@ -519,7 +519,7 @@ object BurrowDetector {
             if (removalCondition) {
                 if (death) {
                     chainFinish() // dying finishes (fails) a chain
-                    Chat.chat("§6[SBO] §eRemoved Mob burrow waypoint since you died.", true)
+                    Chat.chat("§6[SE] §eRemoved Mob burrow waypoint since you died.", true)
                 }
 
                 markRecentlyRemoved(dugWaypoint.pos)
