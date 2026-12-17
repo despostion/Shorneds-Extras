@@ -7,7 +7,7 @@ import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.serializer
 import net.fabricmc.loader.api.FabricLoader
-import net.sbo.mod.SBO
+import org.slf4j.LoggerFactory
 import net.sbo.mod.utils.time.TimeUtil
 
 /**
@@ -22,6 +22,8 @@ class LocalCache<T>(
     private val serializer: KSerializer<T>,
     private val maxAgeMillis: Long? = null,
 ) {
+    private val logger = LoggerFactory.getLogger("SE")
+
     /** Lazy, so an object that holds a cache can load before Fabric does, like in the unit tests. */
     private val file: Path by lazy {
         val current = FabricLoader.getInstance().gameDir.resolve(".se").resolve(fileName)
@@ -30,7 +32,7 @@ class LocalCache<T>(
             runCatching {
                 Files.createDirectories(current.parent)
                 Files.copy(legacy, current, StandardCopyOption.COPY_ATTRIBUTES)
-            }.onFailure { SBO.logger.warn("Could not migrate legacy local cache from $legacy", it) }
+            }.onFailure { logger.warn("Could not migrate legacy local cache from $legacy", it) }
         }
         current
     }
@@ -43,7 +45,7 @@ class LocalCache<T>(
             val tmp = file.resolveSibling("${file.fileName}.tmp")
             Files.writeString(tmp, json.encodeToString(serializer, value))
             Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
-        }.onFailure { SBO.logger.warn("Could not save $file", it) }
+        }.onFailure { logger.warn("Could not save $file", it) }
     }
 
     /** The saved value. Null when there is none, it is too old or the file can not be read. */
@@ -51,7 +53,7 @@ class LocalCache<T>(
     fun read(): T? = runCatching {
         if (!Files.exists(file) || isTooOld()) null else json.decodeFromString(serializer, Files.readString(file))
     }.getOrElse {
-        SBO.logger.warn("Could not read $file", it)
+        logger.warn("Could not read $file", it)
         null
     }
 
