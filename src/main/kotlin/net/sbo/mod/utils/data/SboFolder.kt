@@ -1,12 +1,12 @@
-package net.se.mod.utils.data
+package net.sbo.mod.utils.data
 
 import com.google.gson.JsonParser
 import net.fabricmc.loader.api.FabricLoader
-import net.se.mod.utils.Player
-import net.se.mod.utils.chat.Chat
-import net.se.mod.utils.events.TickScheduler
-import net.se.mod.utils.events.annotations.SboEvent
-import net.se.mod.utils.events.impl.game.WorldChangeEvent
+import net.sbo.mod.utils.Player
+import net.sbo.mod.utils.chat.Chat
+import net.sbo.mod.utils.events.TickScheduler
+import net.sbo.mod.utils.events.annotations.SboEvent
+import net.sbo.mod.utils.events.impl.game.WorldChangeEvent
 import org.slf4j.LoggerFactory
 import java.io.File
 import java.io.IOException
