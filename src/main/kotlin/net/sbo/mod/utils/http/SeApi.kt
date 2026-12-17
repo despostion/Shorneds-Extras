@@ -41,7 +41,7 @@ object SeApi {
     private fun authed(send: (Map<String, String>) -> HttpRequestHandle): HttpRequestHandle {
         val outer = HttpRequestHandle()
         val account = Player.accountUuid()
-        fun attempt(retried: Boolean) {
+        fun attempt() {
             ensureKey(account) { ok ->
                 if (!ok || Player.accountUuid() != account) return@ensureKey outer.complete(failure("Could not sign in with Mojang, try again in a minute."))
                 send(mapOf("x-se-key" to key(account)))
@@ -65,7 +65,7 @@ object SeApi {
                     .error { outer.fail(it) }
             }
         }
-        attempt(false)
+        attempt()
         return outer
     }
 
