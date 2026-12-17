@@ -1,4 +1,4 @@
-// SBO example theme. It sets everything a theme can change, so you can see what is possible.
+// SE example theme. It sets everything a theme can change, so you can see what is possible.
 // Copy this file, give the copy a new name (e.g. my-theme.json) and change what you like.
 // Lines starting with // are notes and are ignored. Delete any line you don't need:
 // everything you leave out comes from the "base" theme. More details are in README.txt.
@@ -82,7 +82,7 @@
     "menu-danger": "#ff5555",   // red entries in right click menus
     "tint": "#ffffff14",        // light shine on tabs and segments under the mouse
     "tint-strong": "#ffffff24", // the same for a focused segment
-    "glow": "#55ffff66",        // glow of the title in the SBO hub
+    "glow": "#55ffff66",        // glow of the title in the SE hub
     "glow-soft": "#55ffff1a",   // soft glow behind the hub banner and its tiles
     "star": "#ffff55",          // filled favorite star
 
