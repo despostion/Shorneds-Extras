@@ -243,6 +243,51 @@ object CloudSync {
         Register.command("seresetdata") {
             SBO.mc.schedule { ResetDataGui.open() }
         }
+
+        Register.command("sesessions") {
+            SeApi.sessions()
+                .result { response ->
+                    val root = runCatching { JsonParser.parseString(response.body?.string().orEmpty()).asJsonObject }.getOrNull()
+                    val sessions = root?.getAsJsonArray("sessions")
+                    if (root?.get("Success")?.asBoolean != true || sessions == null) {
+                        Chat.chat("§6[SE] §cCould not load your sign-in sessions.")
+                        return@result
+                    }
+                    Chat.chat("§6[SE] §eActive sign-in sessions: ${sessions.size()}/8")
+                    if (sessions.isEmpty) {
+                        Chat.chat("§7No active sessions.")
+                        return@result
+                    }
+                    sessions.forEach { element ->
+                        val session = element.asJsonObject
+                        val keyId = session.get("keyId").asString
+                        val current = session.get("current").asBoolean
+                        val created = java.time.Instant.ofEpochMilli(session.get("createdAt").asLong)
+                            .atZone(java.time.ZoneId.systemDefault())
+                            .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
+                        val expires = java.time.Instant.ofEpochMilli(session.get("expiresAt").asLong)
+                            .atZone(java.time.ZoneId.systemDefault())
+                            .format(DateTimeFormatter.ofPattern("yyyy-MM-dd"))
+                        val label = if (current) "This PC" else "Other PC"
+                        Chat.clickableChat(
+                            "§c[Revoke] §7$label — signed in $created, expires $expires",
+                            "Revoke this sign-in key. That installation must sign in again manually.",
+                        ) {
+                            SeApi.revokeSession(keyId)
+                                .result { result ->
+                                    val success = runCatching {
+                                        JsonParser.parseString(result.body?.string().orEmpty()).asJsonObject
+                                            .get("Success").asBoolean
+                                    }.getOrDefault(false)
+                                    if (success) Chat.chat("§6[SE] §aSign-in session revoked.")
+                                    else Chat.chat("§6[SE] §cCould not revoke that session.")
+                                }
+                                .error { Chat.chat("§6[SE] §cCould not revoke that session: ${it.message}") }
+                        }
+                    }
+                }
+                .error { Chat.chat("§6[SE] §cCould not load sign-in sessions: ${it.message}") }
+        }
     }
 
     // Older servers only send the text
