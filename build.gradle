@@ -83,7 +83,7 @@ String versionedProperty(String name, String fallbackName = null) {
 loom {
     def sourceProject = repositoryDirectory.file("versions/mainProject").asFile.getText("UTF-8").trim()
     accessWidenerPath = mcProject == sourceProject
-            ? repositoryDirectory.file("src/main/resources/sbo.classtweaker").asFile
+            ? repositoryDirectory.file("src/main/resources/se.classtweaker").asFile
             : file("src/main/resources/sbo.classtweaker")
 
     runConfigs.named("client") {
@@ -190,7 +190,7 @@ tasks.withType(KotlinJvmCompile).configureEach {
         languageVersion.set(kotlinLanguageVersion)
 
         // Kotlin uses the module name to mangle internal declarations and name the .kotlin_module file in META-INF.
-        moduleName.set("sbo-${projectVersion}-${mcVersion}")
+        moduleName.set("se-${projectVersion}-${mcVersion}")
     }
 }
 
@@ -382,24 +382,24 @@ tasks.named("jar", Jar) {
     manifest {
         attributes([
                 "Sealed": "true",
-                "Automatic-Module-Name": "sbo",
-                "Specification-Title": "SBO",
+                "Automatic-Module-Name": "se",
+                "Specification-Title": "Shorned's Extras",
                 "Specification-Version": projectVersion,
-                "Specification-Vendor": "SBO",
-                "Implementation-Title": "SBO",
+                "Specification-Vendor": "Shorned",
+                "Implementation-Title": "Shorned's Extras",
                 "Implementation-Version": projectVersion,
-                "Implementation-Vendor": "SBO"
+                "Implementation-Vendor": "Shorned"
         ])
     }
 
     from(repositoryDirectory.file("LICENSE")) {
-        rename { "LICENSE_sbo" }
+        rename { "LICENSE_se" }
     }
 }
 
 tasks.named("processResources", ProcessResources) {
     exclude("sbo-event-listeners/**", "sbo-modules/**")
-    def expandedFiles = ["fabric.mod.json", "sbo.mixins.json"]
+    def expandedFiles = ["fabric.mod.json", "se.mixins.json"]
     def mcVersionConstraint = project.findProperty("mc${mcVersion}.constraint")
     if (mcVersionConstraint == null) mcVersionConstraint = "~$mcVersion"
     inputs.properties([
@@ -470,7 +470,7 @@ dependencies {
     }
 
     runtimeOnly("me.djtheredstoner:DevAuth-fabric:${project.property('devauth.version')}")
-    // Enable the spark dev profiler with sbo.spark=true in ~/.gradle/gradle.properties or -Psbo.spark=true.
+    // Enable the spark dev profiler with se.spark=true in ~/.gradle/gradle.properties or -Psbo.spark=true.
     if (providers.gradleProperty("sbo.spark").map { "true".equalsIgnoreCase(it) }.getOrElse(false)) {
         runtimeOnly("maven.modrinth:spark:${project.property('spark.version')}")
     }
