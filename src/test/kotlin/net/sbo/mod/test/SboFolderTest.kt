@@ -170,10 +170,13 @@ class SboFolderTest {
         store.resolve("sbo-auth.json").writeText("""{"$accountA":"key"}""")
         store.resolve("bestiary.json").writeText("""{"$accountB:0123456789abcdef0123456789abcdef":"{}"}""")
         store.resolve("guide-data.json").writeText("""{"data":"{}"}""")
+        val currentStore = Files.createDirectories(gameDir.resolve(".se"))
+        val accountE = "e".repeat(32)
+        currentStore.resolve("se-auth.json").writeText("""{"$accountE":"se-key"}""")
         val c = "c".repeat(32)
         file("SboData.json", """{"cloudSync":{"$c":{}},"badgeAccess":{"dddddddd-dddd-dddd-dddd-dddddddddddd":true}}""")
 
-        assertEquals(setOf(accountA, accountB, c, "d".repeat(32)), SboFolder.knownAccounts(root, gameDir))
+        assertEquals(setOf(accountA, accountB, accountE, c, "d".repeat(32)), SboFolder.knownAccounts(root, gameDir))
     }
 
     /** Windows and macOS (by default) do not tell "SBO" and "sbo" apart, Linux does and takes the other branch. */
