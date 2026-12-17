@@ -343,6 +343,8 @@ SE-owned services go through `SeApi` in the same package. It authenticates separ
 
 `SboApi` is a compatibility client for the original SkyblockOverhaul service at `api.skyblockoverhaul.com`. It still uses the separate `x-sbo-*` protocol for legacy features that depend on that service. Do not substitute SE credentials or endpoints for those calls.
 
+The SE Worker supports up to eight active installation keys per Minecraft account so signing in on another PC does not invalidate the first PC's session. For an existing Cloudflare D1 database, apply `server/migrations/0002-multiple-device-keys.sql` before deploying the matching `server/worker.js`. Fresh databases get the same table from `server/schema.sql`.
+
 ---
 
 ## Settings
