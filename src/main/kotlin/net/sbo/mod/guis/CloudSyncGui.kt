@@ -228,7 +228,7 @@ object CloudSyncGui {
                     infoLine("• Trackers, drop counters and past events are kept per SkyBlock profile")
                     infoLine("• Not saved: login keys and sign key")
                     infoLine("• SE login keys expire after 180 days; use /sesessions to review or revoke a PC")
-                    infoLine("• After revoking this PC, use /sesignin to sign in again")
+                    infoLine("• If this PC’s session expires, is revoked or is replaced, use /sesignin to sign in again")
                 }
             }
         }
