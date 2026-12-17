@@ -1,6 +1,6 @@
-# SkyblockOverhaul Developer Documentation
+# Shorned's Extras Developer Documentation
 
-This document covers the technical details of SBO's internal systems.
+This document covers the technical details of Shorned's Extras (SE).
 
 ---
 
@@ -28,7 +28,7 @@ This document covers the technical details of SBO's internal systems.
 
 ## Modules
 
-A feature is an `object` with `@SboModule` and a function `init()`. SBO calls `init()` of every module once at startup. A new feature needs no line in `SBO.kt`.
+A feature is an `object` with `@SboModule` and a function `init()`. SE calls `init()` of every module once at startup. A new feature needs no line in `SBO.kt`.
 
 ```kotlin
 import net.sbo.mod.utils.events.annotations.SboModule
@@ -51,7 +51,7 @@ object MyFeature {
 
 ## Event System
 
-SBO uses its own event bus. Listeners are registered at compile time by a KSP processor (`event-processor/`).
+SE uses its own event bus. Listeners are registered at compile time by a KSP processor (`event-processor/`).
 
 ### @SboEvent Annotation
 
@@ -339,13 +339,13 @@ Http.sendPostRequest("https://api.example.com/post", "application/json", "{}")
     }
 ```
 
-Calls to the SBO backend go through `SboApi` in the same package.
+Calls to the SE backend go through `SboApi` in the same package.
 
 ---
 
 ## Settings
 
-Settings use SBO's own config framework in `net.sbo.mod.config`. The categories are in `net.sbo.mod.settings.categories`.
+Settings use SE's config framework in `net.sbo.mod.config`. The categories are in `net.sbo.mod.settings.categories`.
 
 ### Basic Setting
 
