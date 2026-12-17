@@ -53,7 +53,7 @@ object Http {
         followRedirects(HttpClient.Redirect.NORMAL)
     }
 
-    // The JDK keeps own headers on redirects, so requests with an SBO key or session never follow one.
+    // The JDK may forward custom headers on redirects, so requests carrying either backend's key never follow one.
     private val NO_REDIRECT_CLIENT = createRefreshingHttpClient {
         executor(EXECUTOR)
         connectTimeout(Duration.ofMillis(CONNECT_TIMEOUT))
@@ -120,7 +120,7 @@ object Http {
      * Sends an asynchronous HTTP GET request.
      *
      * @param urlString The URL to send the request to.
-     * @param headers Additional request headers, e.g. the `x-sbo-key` header for authenticated SBO endpoints.
+     * @param headers Additional request headers, e.g. the `x-sbo-key` or `x-se-key` header for authenticated backend endpoints.
      * @return An [HttpRequestHandle] to which .result() and .error() can be chained.
      */
     fun sendGetRequest(urlString: String, headers: Map<String, String> = emptyMap()): HttpRequestHandle =
@@ -185,7 +185,7 @@ object Http {
                 else -> HTTP_3_OR_2
             }
 
-            val client = if (headers.keys.any { it.startsWith("x-sbo-", ignoreCase = true) }) {
+            val client = if (headers.keys.any { it.startsWith("x-sbo-", ignoreCase = true) || it.equals("x-se-key", ignoreCase = true) }) {
                 NO_REDIRECT_CLIENT
             } else {
                 CLIENT
