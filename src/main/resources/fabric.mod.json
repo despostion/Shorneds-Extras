@@ -29,7 +29,7 @@
       }
     ],
     "oneconfig:toggle": [
-      "${mod_group}.compat.oneconfig.SBOToggle"
+      "${mod_group}.compat.oneconfig.SEToggle"
     ]
   },
   "mixins": [
