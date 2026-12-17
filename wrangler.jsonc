@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "custom-names",
+  "main": "server/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "custom-names",
+      "database_id": "6c656f3b-c558-41f7-b1fc-b2ee6df505be"
+    }
+  ]
+}
