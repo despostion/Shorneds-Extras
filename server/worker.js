@@ -154,7 +154,25 @@ export function normalizeCustomizerSettings(input, owner = false) {
 
 export function readCustomizerSettings(raw, owner = false) {
   try {
-    return normalizeCustomizerSettings(JSON.parse(raw), owner);
+    const parsed = JSON.parse(raw);
+    if (!isRecord(parsed)) return null;
+    // Older exports/records may contain symbols damaged by a previous encoding
+    // conversion. Drop only those optional decorations so the rest of the
+    // player's valid customization remains available.
+    const input = structuredClone(parsed);
+    const cleanSymbol = (object, key) => {
+      if (isRecord(object) && object[key] != null && !SYMBOLS.includes(object[key])) delete object[key];
+    };
+    cleanSymbol(input.look, "before");
+    cleanSymbol(input.look, "after");
+    if (isRecord(input.colors)) {
+      for (const part of Object.values(input.colors)) {
+        cleanSymbol(part, "before");
+        cleanSymbol(part, "after");
+      }
+    }
+    if (owner) cleanSymbol(input, "ownerIcon");
+    return normalizeCustomizerSettings(input, owner);
   } catch {
     return null;
   }
