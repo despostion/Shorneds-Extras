@@ -109,7 +109,9 @@ async function handle(request, env) {
     if (declaredLength > MAX_AUTH_BODY_BYTES) return fail("TOO_LARGE", "Login proof is too large");
     const raw = await request.text();
     if (new TextEncoder().encode(raw).length > MAX_AUTH_BODY_BYTES) return fail("TOO_LARGE", "Login proof is too large");
-    const body = JSON.parse(raw || "{}");
+    let body;
+    try { body = JSON.parse(raw || "{}"); } catch { return fail("BAD_REQUEST", "Bad login proof"); }
+    if (!body || typeof body !== "object" || Array.isArray(body)) return fail("BAD_REQUEST", "Bad login proof");
     const { serverId } = body;
     if (typeof serverId !== "string") return fail("BAD_REQUEST", "Bad request");
     const used = await env.DB.prepare("DELETE FROM logins WHERE server_id = ? AND created > ?").bind(serverId, Date.now() - 120000).run();
