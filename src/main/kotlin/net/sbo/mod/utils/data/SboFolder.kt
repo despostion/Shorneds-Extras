@@ -324,7 +324,7 @@ object SboFolder {
         |""".trimMargin()
 
     /**
-     * Accounts that used SE on this PC before the account folders: the ones in `<game dir>/.se` (SE key, cloud keys,
+     * Accounts that used SE on this PC before the account folders: the ones in `<game dir>/.se` or the legacy `.sbo` store (SE key, cloud keys,
      * saved menus per `uuid:profile`) and in the old SE Data (cloud sync state and customizer access per account).
      */
     internal fun knownAccounts(root: Path, gameDir: Path): Set<String> {
