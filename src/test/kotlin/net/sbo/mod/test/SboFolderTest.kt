@@ -186,6 +186,23 @@ class SboFolderTest {
     }
 
     @Test
+    fun `legacy SBO config folders merge into SE without overwriting existing settings`() {
+        val caseSensitive = !caseInsensitive(root)
+        file("sbo/legacy.json", """{"from":"lowercase"}""")
+        if (caseSensitive) file("SBO/older.json", """{"from":"uppercase"}""")
+        file("se/current.json", """{"from":"se"}""")
+
+        SboFolder.normalizeConfigDir("se", root, "SBO", "se", caseSensitive)
+        SboFolder.normalizeConfigDir("se", root, "sbo", "se", caseSensitive)
+
+        assertEquals("""{"from":"se"}""", root.resolve("se/current.json").readText())
+        assertEquals("""{"from":"lowercase"}""", root.resolve("se/legacy.json").readText())
+        if (caseSensitive) assertEquals("""{"from":"uppercase"}""", root.resolve("se/older.json").readText())
+        assertFalse(root.resolve("sbo").exists())
+        if (caseSensitive) assertFalse(root.resolve("SBO").exists())
+    }
+
+    @Test
     fun `an sbo folder is left alone, only a real SBO folder is renamed`(@TempDir config: Path) {
         assumeTrue(caseInsensitive(config))
         Files.createDirectories(config.resolve("sbo"))
