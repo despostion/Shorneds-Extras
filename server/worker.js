@@ -405,6 +405,8 @@ async function handle(request, env) {
     })) });
   }
 
+  if (path === "/auth/keys") return methodNotAllowed("GET");
+
   const revokeSession = path.match(/^\/auth\/keys\/([a-f0-9]{32})\/revoke$/);
   if (revokeSession && post) {
     const keyRow = await env.DB.prepare("SELECT key_hash, expires_at FROM user_keys WHERE uuid = ? AND key_id = ?")
