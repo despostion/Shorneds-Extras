@@ -176,16 +176,15 @@ async function handle(request, env) {
     "INSERT INTO saves (uuid, slot, data, version, size, updated) " +
     "SELECT ?, ?, ?, 1, ?, ? WHERE ? = 0 OR ? = 1 " +
     "ON CONFLICT(uuid, slot) DO UPDATE SET data = excluded.data, version = saves.version + 1, size = excluded.size, updated = excluded.updated " +
-    "WHERE ? = 1 OR saves.version = ?"
-  ).bind(user.uuid, slot, body.data, size, Date.now(), baseVersion, force ? 1 : 0, force ? 1 : 0, baseVersion).run();
+    "WHERE ? = 1 OR saves.version = ? RETURNING version"
+  ).bind(user.uuid, slot, body.data, size, Date.now(), baseVersion, force ? 1 : 0, force ? 1 : 0, baseVersion).first();
 
-  if (!saved.meta.changes) {
+  if (!saved) {
     const latest = await env.DB.prepare("SELECT version FROM saves WHERE uuid = ? AND slot = ?").bind(user.uuid, slot).first();
     const version = latest?.version ?? 0;
     return fail("CONFLICT", "The cloud save changed", { Conflict: true, version });
   }
-  const latest = await env.DB.prepare("SELECT version FROM saves WHERE uuid = ? AND slot = ?").bind(user.uuid, slot).first();
-  return json({ Success: true, version: latest.version });
+  return json({ Success: true, version: saved.version });
 }
 
 export default {
