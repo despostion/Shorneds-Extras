@@ -43,7 +43,15 @@ object SeApi {
         val account = Player.accountUuid()
         fun attempt() {
             ensureKey(account) { ok ->
-                if (!ok || Player.accountUuid() != account) return@ensureKey outer.complete(failure("Could not sign in with Mojang, try again in a minute."))
+                if (Player.accountUuid() != account) return@ensureKey outer.complete(failure("Could not sign in with Mojang, try again in a minute."))
+                if (!ok) {
+                    val message = if (revoked[account] == "true") {
+                        "This SE sign-in is no longer valid. Run /sesignin to sign in again."
+                    } else {
+                        "Could not sign in with Mojang, try again in a minute."
+                    }
+                    return@ensureKey outer.complete(failure(message))
+                }
                 send(mapOf("x-se-key" to key(account)))
                     .result { response ->
                         val text = response.body?.string().orEmpty()
