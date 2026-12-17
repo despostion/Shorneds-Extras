@@ -109,6 +109,7 @@ export function normalizeCustomizerSettings(input, owner = false) {
       const colors = {};
       for (const [part, value] of Object.entries(input.colors)) {
         if (!PARTS.has(part)) continue;
+        if (value === null) { colors[part] = null; continue; }
         const normalized = normalizePartColor(value, part);
         if (!normalized) return null;
         colors[part] = normalized;
