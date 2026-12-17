@@ -118,8 +118,9 @@ async function handle(request, env) {
   // Public list everyone's mod reads
   if (path === "/badges") {
     if (request.method !== "GET") return methodNotAllowed("GET");
-    const v = await env.DB.prepare("SELECT COUNT(*) AS n, MAX(updated) AS m FROM customizers").first();
-    const version = v.n + "-" + (v.m || 0);
+    // A global revision must change when any player's settings change, not only when the newest row changes.
+    const v = await env.DB.prepare("SELECT COUNT(*) AS n, CAST(COALESCE(SUM(updated), 0) AS TEXT) AS revision FROM customizers").first();
+    const version = v.n + "-" + v.revision;
     if (url.searchParams.get("v") === version) return json({ Success: true, version, unchanged: true });
     const { results } = await env.DB.prepare("SELECT c.uuid, u.name, c.settings FROM customizers c JOIN users u ON u.uuid = c.uuid ORDER BY c.updated DESC LIMIT 2000").all();
     const owner = results.find((r) => isOwner(r.uuid));
@@ -153,7 +154,7 @@ async function handle(request, env) {
       const taken = await env.DB.prepare("SELECT 1 FROM users WHERE lower(name) = lower(?) AND uuid != ?").bind(plain, user.uuid).first();
       if (taken) return fail("BAD_NAME", "That is another player's name");
     }
-    await env.DB.prepare("INSERT INTO customizers (uuid, settings, updated) VALUES (?, ?, ?) ON CONFLICT(uuid) DO UPDATE SET settings = excluded.settings, updated = excluded.updated")
+    await env.DB.prepare("INSERT INTO customizers (uuid, settings, updated) VALUES (?, ?, ?) ON CONFLICT(uuid) DO UPDATE SET settings = excluded.settings, updated = MAX(excluded.updated, customizers.updated + 1)")
       .bind(user.uuid, JSON.stringify(s), Date.now()).run();
     return json(await own(env, user));
   }
