@@ -98,6 +98,7 @@ test("accepts nullable model fields and the documented size range", () => {
   input.teamTagIn = null;
   input.in.stat = null;
   input.colors.name.to = null;
+  input.colors.tag = null;
   input.look = { size: 1 };
   assert.ok(normalizeCustomizerSettings(input));
 });
