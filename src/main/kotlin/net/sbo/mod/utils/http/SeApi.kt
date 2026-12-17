@@ -26,10 +26,10 @@ import java.nio.charset.StandardCharsets
 object SeApi {
     private const val URL = "https://custom-names.taemadethisacc.workers.dev"
     private val store = LocalStore("se-auth.json")
-    private val waiting = mutableListOf<(Boolean) -> Unit>()
+    private val waiting = mutableMapOf<String, MutableList<(Boolean) -> Unit>>()
     private val json = Json { encodeDefaults = false }
 
-    fun key(): String = store[Player.accountUuid()].orEmpty()
+    fun key(account: String = Player.accountUuid()): String = store[account].orEmpty()
 
     fun publicGet(path: String): HttpRequestHandle = Http.sendGetRequest("$URL$path")
 
@@ -39,14 +39,15 @@ object SeApi {
 
     private fun authed(send: (Map<String, String>) -> HttpRequestHandle): HttpRequestHandle {
         val outer = HttpRequestHandle()
+        val account = Player.accountUuid()
         fun attempt(retried: Boolean) {
-            ensureKey { ok ->
-                if (!ok) return@ensureKey outer.complete(failure("Could not sign in with Mojang, try again in a minute."))
-                send(mapOf("x-se-key" to key()))
+            ensureKey(account) { ok ->
+                if (!ok || Player.accountUuid() != account) return@ensureKey outer.complete(failure("Could not sign in with Mojang, try again in a minute."))
+                send(mapOf("x-se-key" to key(account)))
                     .result { response ->
                         val text = response.body?.string().orEmpty()
                         if (!retried && "INVALID_KEY" in text) {
-                            store[Player.accountUuid()] = null
+                            store[account] = null
                             attempt(true)
                         } else {
                             outer.complete(response.copy(body = ResponseBody(text.byteInputStream())))
@@ -85,17 +86,18 @@ object SeApi {
     private fun encode(value: String): String = URLEncoder.encode(value, StandardCharsets.UTF_8)
 
     /** One login at a time, everyone waiting gets its outcome. */
-    private fun ensureKey(done: (Boolean) -> Unit) {
-        if (key().isNotBlank()) return done(true)
+    private fun ensureKey(account: String, done: (Boolean) -> Unit) {
+        if (key(account).isNotBlank()) return done(true)
         val first = synchronized(waiting) {
-            waiting += done
-            waiting.size == 1
+            val callbacks = waiting.getOrPut(account) { mutableListOf() }
+            callbacks += done
+            callbacks.size == 1
         }
-        if (first) login()
+        if (first) login(account)
     }
 
-    private fun finished(ok: Boolean) {
-        val callbacks = synchronized(waiting) { waiting.toList().also { waiting.clear() } }
+    private fun finished(account: String, ok: Boolean) {
+        val callbacks = synchronized(waiting) { waiting.remove(account).orEmpty() }
         callbacks.forEach { it(ok) }
     }
 
@@ -108,12 +110,11 @@ object SeApi {
      * Asked from Mojang directly: chat privacy mods leave the game without its own key pair.
      * The login token only goes to Mojang.
      */
-    private fun login() {
-        val account = Player.accountUuid()
+    private fun login(account: String) {
         val profileId = SBO.mc.user.profileId.toString().replace("-", "").lowercase()
         val accessToken = SBO.mc.user.accessToken
         if (account != profileId) {
-            finished(false)
+            finished(account, false)
             return
         }
 
@@ -128,12 +129,12 @@ object SeApi {
                     .onSuccess { start(it, account, profileId) }
                     .onFailure {
                         SBO.logger.warn("[SE] no certificate from Mojang, status ${response.code}: ${it.javaClass.simpleName}")
-                        finished(false)
+                        finished(account, false)
                     }
             }
             .error {
                 SBO.logger.warn("[SE] could not reach Mojang: ${it.message}")
-                finished(false)
+                finished(account, false)
             }
     }
 
@@ -154,19 +155,19 @@ object SeApi {
         Base64.getMimeDecoder().decode(text.lines().filterNot { it.startsWith("-----") }.joinToString(""))
 
     private fun start(keys: Certificate, account: String, profileId: String) {
-        if (Player.accountUuid() != account) return finished(false)
+        if (Player.accountUuid() != account) return finished(account, false)
         Http.sendPostRequest("$URL/auth/mojang/start")
             .result { response ->
                 runCatching { data(response.body?.string().orEmpty()).get("serverId").asString }
                     .onSuccess { profile(keys, it, account, profileId) }
-                    .onFailure { finished(false) }
+                    .onFailure { finished(account, false) }
             }
-            .error { finished(false) }
+            .error { finished(account, false) }
     }
 
     /** The signed profile from Mojang proves which name belongs to the account. */
     private fun profile(keys: Certificate, serverId: String, account: String, profileId: String) {
-        if (Player.accountUuid() != account) return finished(false)
+        if (Player.accountUuid() != account) return finished(account, false)
         Http.sendGetRequest("https://sessionserver.mojang.com/session/minecraft/profile/$profileId?unsigned=false")
             .result { response ->
                 runCatching {
@@ -177,10 +178,10 @@ object SeApi {
                     finish(keys, serverId, textures.get("value").asString, textures.get("signature").asString, account, profileId)
                 }.onFailure {
                     SBO.logger.warn("[SE] login failed: ${it.message}")
-                    finished(false)
+                    finished(account, false)
                 }
             }
-            .error { finished(false) }
+            .error { finished(account, false) }
     }
 
     private fun finish(keys: Certificate, serverId: String, value: String, signature: String, account: String, profileId: String) {
@@ -209,18 +210,18 @@ object SeApi {
                 val uuid = result?.get("uuid")?.asString?.replace("-", "")?.lowercase()
                 if (key.isNullOrBlank() || uuid != profileId || Player.accountUuid() != account) {
                     SBO.logger.warn("[SE] login refused: response did not match the active Minecraft account")
-                    return@result finished(false)
+                    return@result finished(account, false)
                 }
                 SBO.mc.execute {
                     if (Player.accountUuid() != account) {
-                        finished(false)
+                        finished(account, false)
                         return@execute
                     }
                     store[account] = key
-                    finished(true)
+                    finished(account, true)
                     CloudSync.onSeKeySet()
                 }
             }
-            .error { finished(false) }
+            .error { finished(account, false) }
     }
 }
