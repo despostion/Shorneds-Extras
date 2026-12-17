@@ -27,7 +27,7 @@ import net.sbo.mod.utils.events.Register
 import net.sbo.mod.utils.events.annotations.SboEvent
 import net.sbo.mod.utils.events.impl.game.DisconnectEvent
 import net.sbo.mod.utils.events.impl.game.WorldChangeEvent
-import net.sbo.mod.utils.http.SboApi
+import net.sbo.mod.utils.http.SeApi
 import java.util.UUID
 import java.util.function.Supplier
 import net.sbo.mod.utils.events.annotations.SboModule
@@ -151,7 +151,7 @@ object SboCustomizer {
     fun fetch() {
         if (fetching || LITE) return
         fetching = true
-        SboApi.customizers(version)
+        SeApi.publicGet("/badges" + version?.let { "?v=${java.net.URLEncoder.encode(it, java.nio.charset.StandardCharsets.UTF_8)}" }.orEmpty())
             .toJson<CustomizerListResponse>(ignoreUnknownKeys = true) { response ->
                 fetching = false
                 if (!response.success) return@toJson
@@ -269,7 +269,7 @@ object SboCustomizer {
         val owner = SboFolder.uuid
         if (refreshedAccount == owner || hasAccess() != true || !SboFolder.sameAccount()) return
         refreshedAccount = owner
-        SboApi.ownCustomizer()
+        SeApi.get("/badge")
             .toJson<OwnCustomizerResponse>(ignoreUnknownKeys = true) { response ->
                 mc.execute {
                     if (owner != SboFolder.uuid || !SboFolder.sameAccount() || !response.success) return@execute
