@@ -1,6 +1,13 @@
 name: build
 on: [pull_request, push]
 
+# Keep only the newest run for each event type and branch. Push and PR events
+# both fire for this repository, so this prevents stale duplicate runs piling
+# up while still validating both event paths.
+concurrency:
+  group: build-${{ github.event.pull_request.head.ref || github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
 jobs:
   # One job per MC version, each on its own runner, so the jars are ready sooner
   build:
