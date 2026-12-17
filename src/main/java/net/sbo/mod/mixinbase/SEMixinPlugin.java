@@ -28,9 +28,9 @@ import org.slf4j.LoggerFactory;
  */
 public final class SEMixinPlugin implements IMixinConfigPlugin {
     private static final @NonNull String MIXIN_BASE_DIR = "net/sbo/mod/mixin/";
-    private static final @NonNull Logger LOGGER = LoggerFactory.getLogger("sbo-mixinplugin");
-    /** JVM property sbo.lite=true leaves out the customizer mixins, so the customizer never touches rendering, chat or the tab list. */
-    private static final boolean LITE = Boolean.getBoolean("sbo.lite");
+    private static final @NonNull Logger LOGGER = LoggerFactory.getLogger("se-mixinplugin");
+    /** JVM property se.lite=true leaves out the customizer mixins, so the customizer never touches rendering, chat or the tab list. */
+    private static final boolean LITE = Boolean.getBoolean("se.lite");
     /** Mixins into other mods that only exist to show customizers in their tab lists. */
     private static final @NonNull List<@NonNull String> CUSTOMIZER_COMPAT = List.of(
         "compat.SkyHanniAdvancedPlayerListMixin",
