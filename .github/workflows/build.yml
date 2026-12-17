@@ -10,7 +10,6 @@ jobs:
         version: ['26.2-fabric', '26.3-fabric']
     permissions:
       contents: read
-      security-events: write
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
@@ -47,12 +46,10 @@ jobs:
           if-no-files-found: error
 
   # Detekt is slow (Kotlin analysis API), so it runs on its own and nothing waits for it.
-  # Findings are reported but don't fail the build.
+  # Its SARIF report is saved as a workflow artifact; this does not require GitHub code scanning.
   detekt:
     permissions:
-      actions: read
       contents: read
-      security-events: write
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
@@ -75,9 +72,9 @@ jobs:
       - name: merge Detekt SARIF reports
         if: always()
         run: python3 .github/scripts/merge-detekt-sarif.py
-      - name: upload Detekt SARIF
-        if: always() && hashFiles('sarif-output/detekt.sarif') != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
-        uses: github/codeql-action/upload-sarif@v4
+      - name: upload Detekt SARIF artifact
+        if: always() && hashFiles('sarif-output/detekt.sarif') != ''
+        uses: actions/upload-artifact@v7
         with:
-          sarif_file: sarif-output/detekt.sarif
-          category: detekt
+          name: detekt-sarif
+          path: sarif-output/detekt.sarif
