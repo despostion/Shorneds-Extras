@@ -1,5 +1,8 @@
 const json = (d, s = 200) => Response.json(d, { status: s });
 const fail = (code, msg, extra = {}) => json({ Success: false, success: false, Code: code, Error: msg, error: { code, message: msg }, ...extra });
+const methodNotAllowed = (allow) => new Response(JSON.stringify({ Success: false, Error: "Method not allowed" }), {
+  status: 405, headers: { "Content-Type": "application/json; charset=utf-8", Allow: allow },
+});
 const hex = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => b.toString(16).padStart(2, "0")).join("");
 const sha = async (s) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, "0")).join("");
 const MAX_BYTES = 1900000;
@@ -70,8 +73,12 @@ async function verify(env, b) {
 async function handle(request, env) {
   const url = new URL(request.url), path = url.pathname, post = request.method === "POST";
 
-  if (path === "/health") return json({ ok: true, mojangKeys: (await mojangKeys(env)).source });
-  if (path === "/auth/mojang/start" && post) {
+  if (path === "/health") {
+    if (request.method !== "GET") return methodNotAllowed("GET");
+    return json({ ok: true, mojangKeys: (await mojangKeys(env)).source });
+  }
+  if (path === "/auth/mojang/start") {
+    if (!post) return methodNotAllowed("POST");
     const serverId = "se-" + hex(16);
     await env.DB.batch([
       env.DB.prepare("DELETE FROM logins WHERE created < ?").bind(Date.now() - 120000),
@@ -79,7 +86,8 @@ async function handle(request, env) {
     ]);
     return json({ success: true, data: { serverId } });
   }
-  if (path === "/auth/mojang/finish" && post) {
+  if (path === "/auth/mojang/finish") {
+    if (!post) return methodNotAllowed("POST");
     const body = await request.json().catch(() => ({}));
     const { serverId } = body;
     if (typeof serverId !== "string") return fail("BAD_REQUEST", "Bad request");
@@ -95,6 +103,7 @@ async function handle(request, env) {
 
   // Public list everyone's mod reads
   if (path === "/badges") {
+    if (request.method !== "GET") return methodNotAllowed("GET");
     const v = await env.DB.prepare("SELECT COUNT(*) AS n, MAX(updated) AS m FROM customizers").first();
     const version = v.n + "-" + (v.m || 0);
     if (url.searchParams.get("v") === version) return json({ Success: true, version, unchanged: true });
@@ -111,6 +120,7 @@ async function handle(request, env) {
   if (!user) return fail("INVALID_KEY", "Not signed in");
 
   if (path === "/badge") {
+    if (request.method !== "GET" && !post) return methodNotAllowed("GET, POST");
     if (!post) return json(await own(env, user));
     const text = await request.text();
     if (text.length > 8000) return fail("TOO_LARGE", "Settings are too large");
@@ -135,12 +145,15 @@ async function handle(request, env) {
   }
 
   if (path === "/cloudSync") {
+    if (request.method !== "GET") return methodNotAllowed("GET");
     const { results } = await env.DB.prepare("SELECT slot, version, size, updated AS updatedAt FROM saves WHERE uuid = ?").bind(user.uuid).all();
     return json({ Success: true, slots: results });
   }
   const m = path.match(/^\/cloudSync\/([a-z0-9]{1,16})(\/delete)?$/);
   if (!m) return json({ Success: false, Error: "Not found" }, 404);
   const [, slot, del] = m;
+  if (del && !post) return methodNotAllowed("POST");
+  if (!del && request.method !== "GET" && !post) return methodNotAllowed("GET, POST");
   if (del && post) {
     await env.DB.prepare("DELETE FROM saves WHERE uuid = ? AND slot = ?").bind(user.uuid, slot).run();
     return json({ Success: true });
