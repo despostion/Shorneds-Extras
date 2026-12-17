@@ -163,13 +163,29 @@ async function handle(request, env) {
 
   const body = await request.json().catch(() => null);
   if (!body || typeof body.data !== "string") return fail("BAD_REQUEST", "Bad request");
+  const baseVersion = body.baseVersion ?? 0;
+  if (!Number.isSafeInteger(baseVersion) || baseVersion < 0 || (body.force !== undefined && typeof body.force !== "boolean")) {
+    return fail("BAD_REQUEST", "Bad request");
+  }
+  const force = body.force === true;
   const size = new TextEncoder().encode(body.data).length;
   if (size > MAX_BYTES) return fail("TOO_LARGE", "Your save is too large for Cloud Sync");
-  const current = row ? row.version : 0;
-  if (!body.force && (body.baseVersion || 0) !== current) return fail("CONFLICT", "The cloud save changed", { Conflict: true, version: current });
-  await env.DB.prepare("INSERT INTO saves (uuid, slot, data, version, size, updated) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(uuid, slot) DO UPDATE SET data = excluded.data, version = excluded.version, size = excluded.size, updated = excluded.updated")
-    .bind(user.uuid, slot, body.data, current + 1, size, Date.now()).run();
-  return json({ Success: true, version: current + 1 });
+
+  // Compare-and-swap in one SQLite statement: two clients cannot both overwrite the same base version.
+  const saved = await env.DB.prepare(
+    "INSERT INTO saves (uuid, slot, data, version, size, updated) " +
+    "SELECT ?, ?, ?, 1, ?, ? WHERE ? = 0 OR ? = 1 " +
+    "ON CONFLICT(uuid, slot) DO UPDATE SET data = excluded.data, version = saves.version + 1, size = excluded.size, updated = excluded.updated " +
+    "WHERE ? = 1 OR saves.version = ?"
+  ).bind(user.uuid, slot, body.data, size, Date.now(), baseVersion, force ? 1 : 0, force ? 1 : 0, baseVersion).run();
+
+  if (!saved.meta.changes) {
+    const latest = await env.DB.prepare("SELECT version FROM saves WHERE uuid = ? AND slot = ?").bind(user.uuid, slot).first();
+    const version = latest?.version ?? 0;
+    return fail("CONFLICT", "The cloud save changed", { Conflict: true, version });
+  }
+  const latest = await env.DB.prepare("SELECT version FROM saves WHERE uuid = ? AND slot = ?").bind(user.uuid, slot).first();
+  return json({ Success: true, version: latest.version });
 }
 
 export default {
