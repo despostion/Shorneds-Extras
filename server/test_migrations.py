@@ -52,6 +52,32 @@ assert legacy[4] > now
 assert db.execute("SELECT COUNT(*) FROM login_limits").fetchone()[0] == 0
 assert db.execute("SELECT COUNT(*) FROM revoked_keys").fetchone()[0] == 0
 
+# The eight-session retention query must keep the just-issued key even when
+# several logins share the same millisecond timestamp.
+db.execute("INSERT INTO users (uuid, name, key_hash) VALUES (?, ?, ?)", ("account-c", "PlayerC", "old-0"))
+for index in range(8):
+    db.execute(
+        "INSERT INTO user_keys (key_hash, uuid, created, key_id, expires_at) VALUES (?, ?, ?, ?, ?)",
+        (f"old-{index}", "account-c", now, f"old-id-{index}", now + 15_552_000_000),
+    )
+db.execute(
+    "INSERT INTO user_keys (key_hash, uuid, created, key_id, expires_at) VALUES (?, ?, ?, ?, ?)",
+    ("new-key", "account-c", now, "new-session-id", now + 15_552_000_000),
+)
+db.execute(
+    "DELETE FROM user_keys WHERE uuid = ? AND key_hash != ? AND key_hash NOT IN "
+    "(SELECT key_hash FROM user_keys WHERE uuid = ? AND key_hash != ? "
+    "ORDER BY created DESC, key_hash DESC LIMIT 7)",
+    ("account-c", "new-key", "account-c", "new-key"),
+)
+retained = {
+    row[0] for row in db.execute(
+        "SELECT key_hash FROM user_keys WHERE uuid = ?", ("account-c",)
+    )
+}
+assert len(retained) == 8
+assert "new-key" in retained
+
 # Fresh installs use schema.sql rather than applying incremental migrations.
 fresh = sqlite3.connect(":memory:")
 fresh.executescript((ROOT / "schema.sql").read_text())
