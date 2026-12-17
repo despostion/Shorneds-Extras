@@ -53,7 +53,14 @@ object SboFolder {
     private val configDir: Path get() = FabricLoader.getInstance().configDir
 
     /** `config/se`, very old versions used `config/SE`. */
-    val root: Path by lazy { normalizeConfigDir("se", configDir, "SE", "se", isCaseSensitive(configDir)) }
+    val root: Path by lazy {
+        val caseSensitive = isCaseSensitive(configDir)
+        // Merge both historical SBO config spellings into SE before normalizing SE's own casing.
+        // On case-insensitive filesystems "SBO" and "sbo" resolve to the same legacy directory.
+        normalizeConfigDir("se", configDir, "SBO", "se", caseSensitive)
+        normalizeConfigDir("se", configDir, "sbo", "se", caseSensitive)
+        normalizeConfigDir("se", configDir, "SE", "se", caseSensitive)
+    }
 
     /** The account whose files are loaded: the one SE was started with, or the one an account switcher changed to. */
     @Volatile var uuid: String = ""
