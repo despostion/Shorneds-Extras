@@ -151,7 +151,7 @@ object SboCustomizer {
     fun fetch() {
         if (fetching || LITE) return
         fetching = true
-        SeApi.publicGet("/badges" + version?.let { "?v=${java.net.URLEncoder.encode(it, java.nio.charset.StandardCharsets.UTF_8)}" }.orEmpty())
+        SeApi.customizers(version)
             .toJson<CustomizerListResponse>(ignoreUnknownKeys = true) { response ->
                 fetching = false
                 if (!response.success) return@toJson
@@ -269,7 +269,7 @@ object SboCustomizer {
         val owner = SboFolder.uuid
         if (refreshedAccount == owner || hasAccess() != true || !SboFolder.sameAccount()) return
         refreshedAccount = owner
-        SeApi.get("/badge")
+        SeApi.ownCustomizer()
             .toJson<OwnCustomizerResponse>(ignoreUnknownKeys = true) { response ->
                 mc.execute {
                     if (owner != SboFolder.uuid || !SboFolder.sameAccount() || !response.success) return@execute
