@@ -138,9 +138,11 @@ async function handle(request, env) {
     if (request.method !== "GET" && !post) return methodNotAllowed("GET, POST");
     if (!post) return json(await own(env, user));
     const text = await request.text();
-    if (text.length > 8000) return fail("TOO_LARGE", "Settings are too large");
+    if (new TextEncoder().encode(text).length > 8000) return fail("TOO_LARGE", "Settings are too large");
     let s; try { s = JSON.parse(text); } catch { return fail("BAD_REQUEST", "Bad request"); }
-    if (typeof s.color !== "string" || typeof s.stat !== "string") return fail("BAD_REQUEST", "Bad request");
+    if (!s || typeof s !== "object" || Array.isArray(s) || typeof s.color !== "string" || typeof s.stat !== "string") {
+      return fail("BAD_REQUEST", "Bad request");
+    }
     if (isOwner(user.uuid)) {
       s.ownerLabel = String(s.ownerLabel || "OWNER").replace(/[^A-Za-z0-9_]/g, "").slice(0, 16) || "OWNER";
       if (!/^#[0-9a-fA-F]{6}$/.test(s.ownerColor || "")) s.ownerColor = "#FFD54A";
