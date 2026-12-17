@@ -174,10 +174,10 @@ async function handle(request, env) {
   // Compare-and-swap in one SQLite statement: two clients cannot both overwrite the same base version.
   const saved = await env.DB.prepare(
     "INSERT INTO saves (uuid, slot, data, version, size, updated) " +
-    "SELECT ?, ?, ?, 1, ?, ? WHERE ? = 0 OR ? = 1 " +
+    "SELECT ?, ?, ?, 1, ?, ? WHERE ? = 0 OR ? = 1 OR EXISTS (SELECT 1 FROM saves WHERE uuid = ? AND slot = ?) " +
     "ON CONFLICT(uuid, slot) DO UPDATE SET data = excluded.data, version = saves.version + 1, size = excluded.size, updated = excluded.updated " +
     "WHERE ? = 1 OR saves.version = ? RETURNING version"
-  ).bind(user.uuid, slot, body.data, size, Date.now(), baseVersion, force ? 1 : 0, force ? 1 : 0, baseVersion).first();
+  ).bind(user.uuid, slot, body.data, size, Date.now(), baseVersion, force ? 1 : 0, user.uuid, slot, force ? 1 : 0, baseVersion).first();
 
   if (!saved) {
     const latest = await env.DB.prepare("SELECT version FROM saves WHERE uuid = ? AND slot = ?").bind(user.uuid, slot).first();
