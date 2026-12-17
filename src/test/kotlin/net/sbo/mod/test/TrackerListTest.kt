@@ -85,7 +85,7 @@ class TrackerListTest {
         Stylesheet.parse(javaClass.getResource(path)!!.readText(), path, origin)
 
     private fun layout(content: NodeBuilder.() -> Unit): Element {
-        val root = UiRoot(font, listOf(css("/assets/weaveui/css/ua.css", Origin.USER_AGENT), css("/assets/sbo/ui/tracker/tracker.css", Origin.AUTHOR)))
+        val root = UiRoot(font, listOf(css("/assets/weaveui/css/ua.css", Origin.USER_AGENT), css("/assets/se/ui/tracker/tracker.css", Origin.AUTHOR)))
         val hud = component("Hud") { div(className = "weaveui-hud") { div(className = "tracker archfiend") { content() } } }
         root.render(VComponent(hud, Unit, null))
         root.frame(1000f, 1000f)
