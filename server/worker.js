@@ -155,7 +155,7 @@ async function handle(request, env) {
     const ownerSettings = owner ? JSON.parse(owner.settings) : {};
     const ownerLabel = ownerSettings.ownerLabel || "OWNER", ownerColor = ownerSettings.ownerColor || "#FFD54A";
     const team = owner ? [{ uuid: owner.uuid, name: owner.name, rank: "owner", tagIn: ["head", "tab", "chat"] }] : [];
-    return json({ Success: true, version, badges: results.map((r) => entry(r.uuid, r.name, JSON.parse(r.settings))), team, ranks: { ...(owner ? { owner: { label: ownerLabel, tag: ownerLabel, color: ownerColor } } : {}), ...(results.some((r) => isSupporter(r.uuid)) ? { supporter: { label: "SUPPORTER", tag: null, color: "#55FFFF" } } : {}) } });
+    return json({ Success: true, version, badges: results.map((r) => entry(r.uuid, r.name, JSON.parse(r.settings))), team, ranks: { supporter: { label: "SUPPORTER", tag: null, color: "#55FFFF" }, ...(owner ? { owner: { label: ownerLabel, tag: ownerLabel, color: ownerColor } } : {}) } });
   }
 
   const key = request.headers.get("x-se-key");
