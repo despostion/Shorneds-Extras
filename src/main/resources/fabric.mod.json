@@ -5,18 +5,7 @@
   "name": "${mod_name}",
   "description": "${mod_description}",
   "authors": [
-    {
-      "name": "D4rkSwift/Saotzuri",
-      "contact": {
-        "homepage": "https://github.com/Saotzuri"
-      }
-    },
-    {
-      "name": "RolexDE",
-      "contact": {
-        "homepage": "https://github.com/RolexDE"
-      }
-    }
+    "Shorned"
   ],
   "contact": {
     "homepage": "https://github.com/despostion/Shorneds-Extras",
@@ -67,9 +56,6 @@
     "noammaddons": "<1.2.5",
     "sodium-extra": "<0.9.2",
     "skysoft": "<0.1.18"
-  },
-  "conflicts": {
-    "sbo-kotlin": "*"
   },
   "custom": {
     "modmenu": {
