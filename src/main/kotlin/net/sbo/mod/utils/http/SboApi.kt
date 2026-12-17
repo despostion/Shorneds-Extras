@@ -135,4 +135,12 @@ object SboApi {
     fun guide(knownVersion: String?): HttpRequestHandle =
         get("/guide" + knownVersion?.let { "?v=${encode(it)}" }.orEmpty())
 
+    /** An info report (settings and mod conflicts) the player chose to send, it goes to the SBO Discord. */
+    fun infoReport(report: String): HttpRequestHandle = post("/modConflicts", report)
+
+    /** Whether the backend collects burrow spots right now, see [net.sbo.mod.diana.burrows.BurrowMap]. */
+    fun burrowsCollecting(): HttpRequestHandle = get("/burrows/collecting")
+
+    fun burrowUpload(body: String): HttpRequestHandle = authedPost("/burrows", body)
+
 }
