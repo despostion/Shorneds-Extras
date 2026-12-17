@@ -44,8 +44,8 @@ object LootshareParty : DianaOverlay<LootshareParty.View>("lootshareParty", Trac
     private val LINGER_NS = TimeUnit.SECONDS.toNanos(10L)
 
     private val partyChatRegex = Pattern.compile("^§9[^§]+ §[0-9a-fk-or]> (.*?)§[0-9a-fk-or]*: ?(.*)$")
-    // Older SBO versions send "[SBO] Lootshared <mob>!", newer ones any text ending in the marker
-    private val lootsharedRegex = Regex("""^\[SBO] Lootshared .+!$|.*${Regex.escape(LootshareDisplay.MARKER)}$""")
+    // Accept the old SBO phrase/marker as well as the current SE marker for mixed-version parties.
+    private val lootsharedRegex = Regex("""^\[SBO] Lootshared .+!$|.*(?:${Regex.escape(LootshareDisplay.MARKER)}|${Regex.escape(LootshareDisplay.LEGACY_MARKER)})$""")
     // The rare mob share from DianaMobDetect.onRareSpawn: "x: 1, y: 2, z: 3 | King Minos"
     private val spawnShareRegex = Regex("""x: -?\d+, y: -?\d+, z: -?\d+ \| (.+)$""")
 

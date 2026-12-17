@@ -52,7 +52,9 @@ private val ATTACK_WINDOW_NS = TimeUnit.MILLISECONDS.toNanos(900L)
 object LootshareDisplay : LevelRenderEvents.CollectSubmits {
     const val DEFAULT_TEXT = "Lootshare Secured"
     /** Ends every lootshare message, whatever text it has, so [LootshareParty] knows who lootshared. */
-    const val MARKER = "[SBO-LS]"
+    const val MARKER = "[SE-LS]"
+    /** Accepted for party members who have not updated from earlier Shorned's Extras builds. */
+    const val LEGACY_MARKER = "[SBO-LS]"
 
     private const val LOOTSHARE_DAMAGE_FRACTION = 0.01
     private const val NAME_STAND_MAX_ID_OFFSET = 5

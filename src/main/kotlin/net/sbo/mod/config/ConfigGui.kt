@@ -299,7 +299,7 @@ private val App = component<AppProps>("ConfigApp") { (config, onBack, whatsNew, 
                                 showNew = false
                                 query = ""
                             }) {
-                                span(className = "cfg-category-name") { +"Recommended" }
+                                span(className = "cfg-category-name") { +"Recommended Global" }
                                 if (recommended.isNotEmpty()) span(className = "cfg-count") { +recommended.size.toString() }
                             }
                         }
@@ -405,13 +405,13 @@ private fun recommendedOff(config: Category): List<BooleanEntry> =
 private fun allCategories(category: Category): List<Category> = listOf(category) + category.children.flatMap(::allCategories)
 
 private fun NodeBuilder.recommendedPage(config: Category, revision: Int, ui: Ui) {
-    h1(className = "cfg-page-title") { +"Recommended" }
+    h1(className = "cfg-page-title") { +"Recommended Global Settings" }
     val off = recommendedOff(config)
     if (off.isEmpty()) {
         description("You use every feature we recommend.", "cfg-page-description")
         return
     }
-    description("Features we think every Diana player should use. You have these turned off.", "cfg-page-description")
+    description("Optional quality-of-life settings that can help across SkyBlock activities. Choose the ones that fit your setup.", "cfg-page-description")
     div(className = "cfg-new-actions") {
         button(className = "cfg-button", title = "Turn every feature below on", onClick = {
             // Settings with a warning are only turned on one at a time, after their popup

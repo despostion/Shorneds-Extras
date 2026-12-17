@@ -3,7 +3,7 @@ package net.sbo.mod.settings.categories
 import net.sbo.mod.config.Category
 
 object Performance : Category("Performance") {
-    override val description = "The Chunk Cache keeps the hub loaded. Recommended for Diana: with the whole hub cached, arrow guesses are false less often."
+    override val description = "The Chunk Cache keeps visited chunks loaded after the server unloads them, with controls for memory use and rendering."
     override val section = "Quality of Life"
 
     init {
@@ -14,7 +14,6 @@ object Performance : Category("Performance") {
 
     var hubChunkCache by boolean(true) {
         this.name = literal("Chunk Cache")
-        this.recommended = true
         this.description = literal("Keeps chunks after the server unloads them, so each chunk loads once per session. Recommended for Diana: arrow guesses see the whole hub and are false less often. Paused while Bobby is on.")
     }
 
@@ -33,14 +32,12 @@ object Performance : Category("Performance") {
 
     var chunkCacheHubIslandOnly by boolean(true) {
         this.name = literal("Hub Island Only")
-        this.recommended = true
         depends(::hubChunkCache)
         this.description = literal("In the Hub, only caches the Hub island, not the islands you see from it. Saves memory, but those islands stop rendering past the server view distance.")
     }
 
     var chunkCacheRenderHubIslandOnly by boolean(false) {
         this.name = literal("Render Hub Island Only")
-        this.recommended = true
         this.description = literal("In the Hub, only renders the Hub island and hides most of the islands around it. Better performance, works without Chunk Cache.")
     }
 

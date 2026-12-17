@@ -69,7 +69,6 @@ object Burrows : Category("Burrows") {
 
     var lookForMaxChains by boolean(false) {
         this.name = literal("Find Max Chains")
-        this.recommended = true
         depends(::spadeGuess)
         this.since = "0.8.0"
         this.description = literal("After starting the game or /seclearburrows, shows places across the hub to use your spade until you have 7 chains. The guess line and warp key go there. It stops after 4 spade uses in a row find no new chain.")
@@ -88,7 +87,6 @@ object Burrows : Category("Burrows") {
     var closeBurrowDetection by boolean(true) {
         this.name = literal("Burrow Detection")
         this.preview = { WaypointPreview(WaypointScene.BURROWS) }
-        this.recommended = true
         this.description = literal("Finds burrows near you from their particles while you hold a shovel and marks them as Start, Mob or Treasure. Needs Critical Hit and Enchant particles and /particlequality extreme. /seclearburrows resets the waypoints.")
     }
 
@@ -131,7 +129,6 @@ object Burrows : Category("Burrows") {
     var highlightChainEnds by boolean(true) {
         this.name = literal("Highlight Chain End")
         this.preview = { WaypointPreview(WaypointScene.GUESSES) }
-        this.recommended = true
         this.since = "0.7.2-beta.2"
         this.description = literal("Gives the last burrow of a chain its own color, also while it is a guess. Known once you dig the burrow before it.")
     }
@@ -238,7 +235,6 @@ object Burrows : Category("Burrows") {
     var drawOptimalOrderLines by boolean(true) {
         this.name = literal("Optimal Order")
         this.preview = { WaypointPreview(WaypointScene.LOOK) }
-        this.recommended = true
         this.description = literal("Draws lines between your burrows in the best order to dig them, from the closest to the farthest.")
     }
 

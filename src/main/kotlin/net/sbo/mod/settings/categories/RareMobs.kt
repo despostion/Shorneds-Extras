@@ -285,13 +285,13 @@ object RareMobs : Category("Rare Mobs") {
         this.name = literal("Text")
         this.preview = { MessagePreview(MessageProps(MessageKind.LOOTSHARE, ::lootshareText)) }
         this.since = "0.7.2-beta.2"
-        this.description = literal("The lootshare party message, \"${LootshareDisplay.DEFAULT_TEXT}\" when empty. Use {mob} for the mob's name. Colors can be used with & and a color code (stripped when sending to party). ${LootshareDisplay.MARKER} is added at the end, so SBO users in your party see you lootshared.")
+        this.description = literal("The lootshare party message, \"${LootshareDisplay.DEFAULT_TEXT}\" when empty. Use {mob} for the mob's name. Colors can be used with & and a color code (stripped when sending to party). ${LootshareDisplay.MARKER} is added at the end so SE users in your party see you lootshared.")
         depends(::lootshareMessage)
     }
 
     var lootsharePartyOverlay by boolean(false) {
         this.name = literal("Lootshare Party Overlay")
-        this.description = literal("While a rare mob is around, lists your party in red until they sent the SBO lootshare message, then aqua. /seguis to move it.")
+        this.description = literal("While a rare mob is around, lists your party in red until they send the SE lootshare message, then aqua. /seguis to move it.")
         depends(::lootshareDisplay, ::lootshareMessage)
     }
 

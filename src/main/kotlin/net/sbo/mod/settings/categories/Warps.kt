@@ -22,14 +22,12 @@ object Warps : Category("Warps") {
 
     var groupNearbyBurrows by boolean(false) {
         this.name = literal("Group Nearby Burrows")
-        this.recommended = true
         this.since = "0.8.1-beta.2"
         this.description = literal("The guess line and warp key go to the nearest burrow within 130 blocks. Farther away, they prefer burrows close together and burrows that waited long. Off always goes to the nearest one.")
     }
 
     var chainEndsLast by boolean(false) {
         this.name = literal("Save Last Burrow")
-        this.recommended = true
         this.since = "0.8.1-beta.2"
         this.description = literal("Leaves the last burrow of a chain for after the burrows near it, if that adds at most 30 blocks. With no burrow close by, the spade then finds a new chain easier.")
     }
@@ -73,7 +71,6 @@ object Warps : Category("Warps") {
 
     var showTitleWhenWarpAvailable by boolean(true) {
         this.name = literal("Warp Title")
-        this.recommended = true
         this.description = literal("Shows a title when warping is faster than flying. Wait a moment before you warp: it updates when closer burrows show up.")
     }
 
