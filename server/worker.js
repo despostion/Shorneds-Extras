@@ -12,7 +12,10 @@ const SESSION_TTL_MS = 180 * 24 * 60 * 60 * 1000;
 
 export async function readBoundedBody(request, maxBytes) {
   const declared = Number(request.headers.get("content-length") || 0);
-  if (Number.isFinite(declared) && declared > maxBytes) return { tooLarge: true, text: "" };
+  if (Number.isFinite(declared) && declared > maxBytes) {
+    await request.body?.cancel();
+    return { tooLarge: true, text: "" };
+  }
   if (!request.body) return { tooLarge: false, text: "" };
   const reader = request.body.getReader();
   const chunks = [];
