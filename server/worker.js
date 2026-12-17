@@ -110,8 +110,17 @@ async function handle(request, env) {
     const profile = await verify(env, body).catch(() => null);
     if (!profile) return fail("NOT_VERIFIED", "Could not verify your Minecraft account");
     const key = hex(32);
-    await env.DB.prepare("INSERT INTO users (uuid, name, key_hash) VALUES (?, ?, ?) ON CONFLICT(uuid) DO UPDATE SET name = excluded.name, key_hash = excluded.key_hash")
-      .bind(profile.id, profile.name, await sha(key)).run();
+    const keyHash = await sha(key);
+    // One Minecraft account can be signed in on several PCs. Keep a small set of
+    // independent keys instead of invalidating every other installation on login.
+    await env.DB.batch([
+      env.DB.prepare("INSERT INTO users (uuid, name, key_hash) VALUES (?, ?, ?) ON CONFLICT(uuid) DO UPDATE SET name = excluded.name, key_hash = excluded.key_hash")
+        .bind(profile.id, profile.name, keyHash),
+      env.DB.prepare("INSERT INTO user_keys (key_hash, uuid, created) VALUES (?, ?, ?) ON CONFLICT(key_hash) DO UPDATE SET uuid = excluded.uuid, created = excluded.created")
+        .bind(keyHash, profile.id, Date.now()),
+      env.DB.prepare("DELETE FROM user_keys WHERE uuid = ? AND key_hash NOT IN (SELECT key_hash FROM user_keys WHERE uuid = ? ORDER BY created DESC, key_hash DESC LIMIT 8)")
+        .bind(profile.id, profile.id),
+    ]);
     return json({ success: true, data: { key, uuid: profile.id } });
   }
 
@@ -131,7 +140,13 @@ async function handle(request, env) {
   }
 
   const key = request.headers.get("x-se-key");
-  const user = key && await env.DB.prepare("SELECT uuid, name FROM users WHERE key_hash = ?").bind(await sha(key)).first();
+  const keyHash = key && await sha(key);
+  // The users.key_hash lookup retains compatibility with keys issued before
+  // multi-device support; user_keys holds the additional active installations.
+  const user = keyHash && await env.DB.prepare(
+    "SELECT uuid, name FROM users WHERE key_hash = ? " +
+    "UNION SELECT u.uuid, u.name FROM user_keys k JOIN users u ON u.uuid = k.uuid WHERE k.key_hash = ? LIMIT 1"
+  ).bind(keyHash, keyHash).first();
   if (!user) return fail("INVALID_KEY", "Not signed in");
 
   if (path === "/badge") {
