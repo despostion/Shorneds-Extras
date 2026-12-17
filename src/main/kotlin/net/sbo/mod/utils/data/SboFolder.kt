@@ -1,12 +1,12 @@
-package net.sbo.mod.utils.data
+package net.se.mod.utils.data
 
 import com.google.gson.JsonParser
 import net.fabricmc.loader.api.FabricLoader
-import net.sbo.mod.utils.Player
-import net.sbo.mod.utils.chat.Chat
-import net.sbo.mod.utils.events.TickScheduler
-import net.sbo.mod.utils.events.annotations.SboEvent
-import net.sbo.mod.utils.events.impl.game.WorldChangeEvent
+import net.se.mod.utils.Player
+import net.se.mod.utils.chat.Chat
+import net.se.mod.utils.events.TickScheduler
+import net.se.mod.utils.events.annotations.SboEvent
+import net.se.mod.utils.events.impl.game.WorldChangeEvent
 import org.slf4j.LoggerFactory
 import java.io.File
 import java.io.IOException
@@ -19,22 +19,22 @@ import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
 
 /**
- * Where SBO keeps its files.
+ * Where SE keeps its files.
  *
  * ```
- * config/sbo/
+ * config/se/
  *   sounds/              custom sound files, shared by all accounts on this PC
- *   config.jsonc         settings (/sbo config), the same for every account on this game, see Settings
- *   sbocustomizer.json   the five shared SBO Customizer presets and the selected slot
+ *   config.jsonc         settings (/se config), the same for every account on this game, see Settings
+ *   secustomizer.json   the five shared SE Customizer presets and the selected slot
  *   themes/              own themes, the same for every account, see SboThemes
  *   chunk-cache/         saved chunks of the Chunk Cache, one folder per server, see ChunkCacheDisk
- *   migration-backups/   files SBO moved out of config/sbo, one folder per move, see tidy
+ *   migration-backups/   files SE moved out of config/se, one folder per move, see tidy
  *     account-folders/   the files from before the account folders
- *       files.zip        those files as an older SBO left them, the accounts get their copy from here
+ *       files.zip        those files as an older SE left them, the accounts get their copy from here
  *       README.txt       how to get them back for a downgrade
  *       accounts.txt     the accounts that get a copy, one UUID per line
  *       copied.txt       the accounts that got it, one UUID per line
- *     leftovers-<time>/  files an older SBO wrote into config/sbo after the update (files.zip and README.txt)
+ *     leftovers-<time>/  files an older SE wrote into config/se after the update (files.zip and README.txt)
  *     account-settings/  the settings and own themes the account folders had before they were shared again
  *                        (files.zip and README.txt), see shareSettings
  *   <uuid>/              one folder per Minecraft account (UUID without dashes, lower case)
@@ -44,37 +44,37 @@ import java.util.zip.ZipOutputStream
  * ```
  *
  * A new account on the same PC starts like a fresh install, so its trackers, BPH reports and cloud save never mix
- * with the other accounts. The files of older versions go to the accounts that used SBO on this PC before, see
- * [migrate]. Small per account values that must not be shared through a config folder (SBO key, cloud keys) are in
- * `<game dir>/.sbo` instead, see LocalStore.
+ * with the other accounts. The files of older versions go to the accounts that used SE on this PC before, see
+ * [migrate]. Small per account values that must not be shared through a config folder (SE key, cloud keys) are in
+ * `<game dir>/.se` instead, see LocalStore.
  */
 object SboFolder {
-    private val logger = LoggerFactory.getLogger("sbo")
+    private val logger = LoggerFactory.getLogger("se")
     private val configDir: Path get() = FabricLoader.getInstance().configDir
 
-    /** `config/sbo`, very old versions used `config/SBO`. */
-    val root: Path by lazy { normalizeConfigDir("sbo", configDir, "SBO", "sbo", isCaseSensitive(configDir)) }
+    /** `config/se`, very old versions used `config/SE`. */
+    val root: Path by lazy { normalizeConfigDir("se", configDir, "SE", "se", isCaseSensitive(configDir)) }
 
-    /** The account whose files are loaded: the one SBO was started with, or the one an account switcher changed to. */
+    /** The account whose files are loaded: the one SE was started with, or the one an account switcher changed to. */
     @Volatile var uuid: String = ""
         private set
 
-    /** Set by migrate(), it is config/sbo itself for this session when the account folder could not be made. */
+    /** Set by migrate(), it is config/se itself for this session when the account folder could not be made. */
     private var accountDir: Path? = null
 
-    /** Saved chunks of the Chunk Cache, the same for every account on this game: `config/sbo/chunk-cache`. */
+    /** Saved chunks of the Chunk Cache, the same for every account on this game: `config/se/chunk-cache`. */
     val chunkCache: Path get() = root.resolve(CHUNK_CACHE)
 
-    /** Settings and own themes, the same for every account on this game: `config/sbo`. */
+    /** Settings and own themes, the same for every account on this game: `config/se`. */
     val shared: Path get() = root
 
-    /** Folder of the account whose files are loaded, `config/sbo/<uuid>`. */
+    /** Folder of the account whose files are loaded, `config/se/<uuid>`. */
     val account: Path get() = accountDir ?: root.resolve(uuid).also { accountDir = it }
 
     /** [account] relative to the config folder, for the data files and messages in chat. */
     val accountRelative: String get() = configDir.relativize(account).toString().replace(File.separatorChar, '/')
 
-    /** Whether this account got a copy of the files of older versions, or uses config/sbo itself because its folder could not be made. */
+    /** Whether this account got a copy of the files of older versions, or uses config/se itself because its folder could not be made. */
     fun ownsLegacyFiles(): Boolean = account == root || ownsLegacyFiles(root, uuid)
 
     internal fun ownsLegacyFiles(root: Path, uuid: String): Boolean = uuid in uuidsIn(accountFolders(root).resolve(COPIED))
@@ -103,15 +103,15 @@ object SboFolder {
 
     private const val NOTICE_DELAY_MS = 5_000L
 
-    /** Stays in config/sbo for all accounts. */
+    /** Stays in config/se for all accounts. */
     private const val SOUNDS = "sounds"
     private const val CONFIG = "config.jsonc"
     /** The setting presets, see Config.saveAs. */
     private const val PRESETS = "configs"
-    const val CUSTOMIZER_PRESETS = "sbocustomizer.json"
+    const val CUSTOMIZER_PRESETS = "secustomizer.json"
     private const val THEMES = "themes"
     private const val CHUNK_CACHE = "chunk-cache"
-    /** One folder per move of files out of config/sbo, each with the files as a zip and a README on getting them back. */
+    /** One folder per move of files out of config/se, each with the files as a zip and a README on getting them back. */
     private const val MIGRATIONS = "migration-backups"
     /** The move into the account folders, its zip is where the accounts get their copy of the old files from. */
     private const val ACCOUNT_FOLDERS = "account-folders"
@@ -122,7 +122,7 @@ object SboFolder {
     /** The accounts that get a copy of the old files and the accounts that got it, one UUID per line. */
     private const val ACCOUNTS = "accounts.txt"
     private const val COPIED = "copied.txt"
-    /** Where 0.8.1-beta.3 kept those two lists, directly in config/sbo. */
+    /** Where 0.8.1-beta.3 kept those two lists, directly in config/se. */
     private const val OLD_COPIED = "legacy-owner.txt"
     private const val OLD_ACCOUNTS = "legacy-accounts.txt"
     private val ACCOUNT_FOLDER = Regex("[0-9a-f]{32}")
@@ -130,18 +130,18 @@ object SboFolder {
     private fun accountFolders(root: Path): Path = root.resolve(MIGRATIONS).resolve(ACCOUNT_FOLDERS)
 
     /**
-     * Before the account folders everything was directly in `config/sbo`. Those files go into a zip in
+     * Before the account folders everything was directly in `config/se`. Those files go into a zip in
      * `migration-backups/account-folders` (see [tidy]), and the accounts that used them get a copy:
-     * - only this account (or no account at all) used SBO on this PC before: it gets a copy at this start
-     * - more accounts used SBO here ([knownAccounts]): every one of them gets a copy at its first start, even though
+     * - only this account (or no account at all) used SE on this PC before: it gets a copy at this start
+     * - more accounts used SE here ([knownAccounts]): every one of them gets a copy at its first start, even though
      *   the trackers were shared between them before
-     * Accounts that never used SBO here start empty. Nothing in the account folders is changed by an older version, so
+     * Accounts that never used SE here start empty. Nothing in the account folders is changed by an older version, so
      * a downgrade and a new update lose nothing of the account data. Has to run before the settings and data load.
      */
     fun migrate() {
         uuid = Player.accountUuid()
         accountDir = migrate(root, uuid) { knownAccounts(root, FabricLoader.getInstance().gameDir) }
-        runCatching { shareSettings(root) }.onFailure { logger.error("[sbo] Could not move the settings of an account folder to config/sbo", it) }
+        runCatching { shareSettings(root) }.onFailure { logger.error("[se] Could not move the settings of an account folder to config/se", it) }
     }
 
     /** Points to the folder of the account that is logged in now, handing out the old files like at a start. See AccountSwitch. */
@@ -152,17 +152,17 @@ object SboFolder {
 
     /**
      * Returns the folder this session uses: the account folder, or [root] itself when it could not be made.
-     * [knownAccounts] are the accounts that used SBO on this PC before the account folders.
+     * [knownAccounts] are the accounts that used SE on this PC before the account folders.
      */
     internal fun migrate(root: Path, uuid: String, knownAccounts: () -> Set<String> = { emptySet() }): Path {
         val target = root.resolve(uuid)
         return try {
             Files.createDirectories(root)
             // A failed clean up leaves the old files where they are, the next start tries again
-            runCatching { tidy(root, uuid, knownAccounts) }.onFailure { logger.error("[sbo] Could not move the old SBO files out of config/sbo", it) }
+            runCatching { tidy(root, uuid, knownAccounts) }.onFailure { logger.error("[se] Could not move the old SE files out of config/se", it) }
             if (Files.isDirectory(target)) return target
             // A copy that a crash left half done is made again
-            root.resolve("$uuid.copying").takeIf { Files.exists(it) }?.let { deleteRecursively("sbo", it) }
+            root.resolve("$uuid.copying").takeIf { Files.exists(it) }?.let { deleteRecursively("se", it) }
 
             val migration = accountFolders(root)
             if (uuid in uuidsIn(migration.resolve(ACCOUNTS)) && uuid !in uuidsIn(migration.resolve(COPIED))) {
@@ -170,12 +170,12 @@ object SboFolder {
                 runCatching { copyLegacy(root, migration.resolve(FILES_ZIP), uuid) }
                     .onSuccess { addUuid(migration.resolve(COPIED), uuid) }
                     .onFailure {
-                        logger.error("[sbo] Could not copy the old SBO files for this account, it starts empty", it)
+                        logger.error("[se] Could not copy the old SE files for this account, it starts empty", it)
                         root.resolve("$uuid.copying").takeIf { Files.exists(it) }?.let { dir ->
                             try {
-                                deleteRecursively("sbo", dir)
+                                deleteRecursively("se", dir)
                             } catch (e: IOException) {
-                                logger.warn("[sbo] Could not delete the unfinished copy $dir, the next start tries again", e)
+                                logger.warn("[se] Could not delete the unfinished copy $dir, the next start tries again", e)
                             }
                         }
                     }
@@ -184,15 +184,15 @@ object SboFolder {
             target
         } catch (e: Exception) {
             if (Files.isDirectory(target)) return target
-            logger.error("[sbo] Could not make the SBO folder of this account, using config/sbo for now", e)
+            logger.error("[se] Could not make the SE folder of this account, using config/se for now", e)
             root
         }
     }
 
     /**
-     * Keeps config/sbo to what every account shares. Everything else there is from an SBO version before the account
+     * Keeps config/se to what every account shares. Everything else there is from an SE version before the account
      * folders and goes into a zip with a README in `migration-backups`. The first time those are the files the accounts
-     * get their copy from, and who gets one is decided here, once. Files an older SBO writes there later (a downgrade)
+     * get their copy from, and who gets one is decided here, once. Files an older SE writes there later (a downgrade)
      * belong to nobody and go into a folder of their own.
      */
     private fun tidy(root: Path, uuid: String, knownAccounts: () -> Set<String>) {
@@ -201,7 +201,7 @@ object SboFolder {
         val oldLists = listOf(OLD_COPIED, OLD_ACCOUNTS).map { root.resolve(it) }.filter { Files.exists(it) }
         if (!Files.isDirectory(migration) && (oldLists.isNotEmpty() || !hasAccountFolders(root))) {
             val (accounts, copied) = when {
-                // 0.8.1-beta.3 decided already and kept its lists in config/sbo
+                // 0.8.1-beta.3 decided already and kept its lists in config/se
                 oldLists.isNotEmpty() -> uuidsIn(root.resolve(OLD_ACCOUNTS)) to uuidsIn(root.resolve(OLD_COPIED))
                 // A fresh install: this account counts as the one with the old files, e.g. for a cloud save from before
                 old.isEmpty() -> emptySet<String>() to setOf(uuid)
@@ -226,19 +226,19 @@ object SboFolder {
     }
 
     /**
-     * Makes [dir] with [files] as a zip and a README, then deletes the files from config/sbo. The folder is built next
+     * Makes [dir] with [files] as a zip and a README, then deletes the files from config/se. The folder is built next
      * to its place and only then renamed, so a crash never leaves one that looks done while the files are missing.
      */
     private fun archive(root: Path, dir: Path, files: List<Path>, readme: String, extra: (Path) -> Unit = {}) {
         val building = dir.resolveSibling("${dir.fileName}.making")
-        if (Files.exists(building)) deleteRecursively("sbo", building)
+        if (Files.exists(building)) deleteRecursively("se", building)
         Files.createDirectories(building)
         if (files.isNotEmpty()) zip(root, files, building.resolve(FILES_ZIP))
         Files.writeString(building.resolve(README), readme.replace("\n", System.lineSeparator()))
         extra(building)
         Files.move(building, dir)
-        files.forEach { if (Files.isDirectory(it)) deleteRecursively("sbo", it) else Files.deleteIfExists(it) }
-        if (files.isNotEmpty()) logger.info("[sbo] Moved old SBO files into $dir")
+        files.forEach { if (Files.isDirectory(it)) deleteRecursively("se", it) else Files.deleteIfExists(it) }
+        if (files.isNotEmpty()) logger.info("[se] Moved old SE files into $dir")
     }
 
     private fun zip(root: Path, files: List<Path>, target: Path) {
@@ -275,57 +275,57 @@ object SboFolder {
             }
         }
         Files.move(copying, root.resolve(uuid))
-        logger.info("[sbo] Copied the SBO files from before the account folders into ${root.resolve(uuid)}")
+        logger.info("[se] Copied the SE files from before the account folders into ${root.resolve(uuid)}")
     }
 
     private fun date(): String = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
 
     private fun accountFoldersReadme(withFiles: Boolean, date: String): String = if (withFiles) {
         """
-        |On $date SBO gave every Minecraft account its own folder in config/sbo.
-        |files.zip holds your SBO files from before that.
+        |On $date SE gave every Minecraft account its own folder in config/se.
+        |files.zip holds your SE files from before that.
         |
-        |To go back to an older SBO version:
+        |To go back to an older SE version:
         |1. Close Minecraft.
-        |2. Unzip files.zip into config/sbo.
-        |3. Start Minecraft with the older SBO version.
+        |2. Unzip files.zip into config/se.
+        |3. Start Minecraft with the older SE version.
         |
-        |Please leave this folder here, SBO still needs it.
+        |Please leave this folder here, SE still needs it.
         |""".trimMargin()
     } else {
         """
-        |Since $date every Minecraft account has its own SBO folder in config/sbo.
-        |There were no older SBO files on this PC, so there is nothing to restore.
+        |Since $date every Minecraft account has its own SE folder in config/se.
+        |There were no older SE files on this PC, so there is nothing to restore.
         |
-        |Please leave this folder here, SBO still needs it.
+        |Please leave this folder here, SE still needs it.
         |""".trimMargin()
     }
 
     private fun accountSettingsReadme(date: String): String =
         """
-        |On $date SBO made the settings and own themes the same for every Minecraft account again.
-        |files.zip holds the ones each account folder had before. The newest settings of them are in config/sbo now.
+        |On $date SE made the settings and own themes the same for every Minecraft account again.
+        |files.zip holds the ones each account folder had before. The newest settings of them are in config/se now.
         |
-        |To use them with an older SBO version that keeps settings per account:
+        |To use them with an older SE version that keeps settings per account:
         |1. Close Minecraft.
-        |2. Unzip files.zip into config/sbo.
-        |3. Start Minecraft with the older SBO version.
+        |2. Unzip files.zip into config/se.
+        |3. Start Minecraft with the older SE version.
         |""".trimMargin()
 
     private fun leftoversReadme(date: String): String =
         """
-        |On $date SBO found files of an older SBO version in config/sbo and moved them into files.zip.
+        |On $date SE found files of an older SE version in config/se and moved them into files.zip.
         |Your account folders were not changed.
         |
-        |To use these files with the older SBO version again:
+        |To use these files with the older SE version again:
         |1. Close Minecraft.
-        |2. Unzip files.zip into config/sbo.
-        |3. Start Minecraft with the older SBO version.
+        |2. Unzip files.zip into config/se.
+        |3. Start Minecraft with the older SE version.
         |""".trimMargin()
 
     /**
-     * Accounts that used SBO on this PC before the account folders: the ones in `<game dir>/.sbo` (SBO key, cloud keys,
-     * saved menus per `uuid:profile`) and in the old SBO Data (cloud sync state and customizer access per account).
+     * Accounts that used SE on this PC before the account folders: the ones in `<game dir>/.se` (SE key, cloud keys,
+     * saved menus per `uuid:profile`) and in the old SE Data (cloud sync state and customizer access per account).
      */
     internal fun knownAccounts(root: Path, gameDir: Path): Set<String> {
         val found = mutableSetOf<String>()
@@ -334,7 +334,7 @@ object SboFolder {
             val maps = if (objects.isEmpty()) listOf(json) else objects.mapNotNull { json.getAsJsonObject(it) }
             maps.flatMap { it.keySet() }
         }.getOrDefault(emptyList())
-        val store = gameDir.resolve(".sbo")
+        val store = gameDir.resolve(".se")
         if (Files.isDirectory(store)) {
             Files.list(store).use { files -> files.filter { it.fileName.toString().endsWith(".json") }.toList() }
                 .forEach { file -> keysOf(file).forEach { found += it.substringBefore(':') } }
@@ -349,7 +349,7 @@ object SboFolder {
 
     /**
      * Account folders and their unfinished copies are skipped too, and hidden files like the .DS_Store of macOS,
-     * which an older SBO never wrote. The lists of 0.8.1-beta.3 move on their own.
+     * which an older SE never wrote. The lists of 0.8.1-beta.3 move on their own.
      */
     private fun isShared(name: String) =
         name == SOUNDS || name == MIGRATIONS || name == OLD_COPIED || name == OLD_ACCOUNTS || name.startsWith(".") ||
@@ -358,7 +358,7 @@ object SboFolder {
 
     /**
      * Settings and own themes were kept per account for a while. The newest settings of an account folder become the
-     * shared ones when they are newer than those in config/sbo (an update, or an older version that ran in between),
+     * shared ones when they are newer than those in config/se (an update, or an older version that ran in between),
      * and own themes are copied over unless a theme of that name is there already. Then they leave the account folders
      * for a zip in `migration-backups`, nothing reads them there anymore.
      */
@@ -371,7 +371,7 @@ object SboFolder {
         val newest = accounts.map { it.resolve(CONFIG) }.filter { Files.isRegularFile(it) }.maxByOrNull { Files.getLastModifiedTime(it) }
         if (newest != null && (!Files.exists(shared) || Files.getLastModifiedTime(newest) > Files.getLastModifiedTime(shared))) {
             Files.copy(newest, shared, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.COPY_ATTRIBUTES)
-            logger.info("[sbo] Settings of $newest are now the settings of every account")
+            logger.info("[se] Settings of $newest are now the settings of every account")
         }
         accounts.map { it.resolve(THEMES) }.filter { Files.isDirectory(it) }.forEach { themes ->
             Files.list(themes).use { files -> files.filter { Files.isRegularFile(it) }.toList() }.forEach { theme ->
@@ -440,8 +440,8 @@ object SboFolder {
                     logger.info("[$modName] Merged config folder from $oldDir to $newDir (case-sensitive FS)")
                 }
             } else {
-                // Windows and macOS: "SBO" and "sbo" are the same folder. Only a folder that is really still called
-                // "SBO" gets renamed, otherwise every start would move the whole folder away and back.
+                // Windows and macOS: "SE" and "se" are the same folder. Only a folder that is really still called
+                // "SE" gets renamed, otherwise every start would move the whole folder away and back.
                 if (hasEntryNamed(baseDir, oldName)) {
                     try {
                         if (Files.exists(newDir) && !Files.isSameFile(oldDir, newDir)) {
