@@ -422,7 +422,7 @@ object CloudSync {
     }
 
     // Fresh install: offers the cloud save right after /sekey, if there is one this PC never used
-    fun onSboKeySet() {
+    fun onSeKeySet() {
         cloudInfo = null
         if (state().version != 0 || !SboFolder.sameAccount()) return
         SboApi.cloudStatus()
