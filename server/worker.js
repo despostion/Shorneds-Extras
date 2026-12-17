@@ -8,6 +8,8 @@ const sha = async (s) => [...new Uint8Array(await crypto.subtle.digest("SHA-256"
 const MAX_BYTES = 1900000;
 const MAX_AUTH_BODY_BYTES = 32768;
 const OWNER_UUID = "a42390d29c3349c091cefebb88926859";
+const SUPPORTER_UUIDS = new Set(["ad14e7f9266f4a47bd6972c2dc7d7784"]);
+const isSupporter = (uuid) => SUPPORTER_UUIDS.has(String(uuid).replaceAll("-", "").toLowerCase());
 const SYMBOLS = ["★", "☆", "✦", "❤", "✿", "☘", "⚔", "♛", "♔", "♕", "♖", "♗", "♘", "♙", "♚", "♜", "♝", "♞", "♟", "◆", "◇", "◈", "❖", "●", "○", "■", "□", "▲", "△", "▼", "▽", "➤", "➜", "»", "›", "✧", "❀", "❄", "☀"];
 const stripCodes = (s) => s.replace(/&#[0-9a-fA-F]{6}|&[0-9a-fk-or]/g, "");
 
@@ -18,18 +20,19 @@ const DEFAULTS = {
 };
 
 const isOwner = (uuid) => String(uuid).replaceAll("-", "").toLowerCase() === OWNER_UUID;
-const entry = (uuid, name, s) => ({ uuid, name, rank: isOwner(uuid) ? "owner" : "user", color: s.color, to: s.colorTo ?? null, in: { ...(s.in || {}), logo: [] }, colors: s.colors, look: isOwner(uuid) ? { ...(s.look || {}), before: s.ownerIcon || "♛" } : s.look, nick: s.nick || null });
+const entry = (uuid, name, s) => ({ uuid, name, rank: isOwner(uuid) ? "owner" : isSupporter(uuid) ? "supporter" : "user", color: s.color, to: s.colorTo ?? null, in: { ...(s.in || {}), logo: [] }, colors: s.colors, look: isOwner(uuid) ? { ...(s.look || {}), before: s.ownerIcon || "♛" } : s.look, nick: s.nick || null });
 
 async function own(env, user) {
   const row = await env.DB.prepare("SELECT settings FROM customizers WHERE uuid = ?").bind(user.uuid).first();
   const owner = isOwner(user.uuid);
+  const supporter = owner || isSupporter(user.uuid);
   const settings = row ? JSON.parse(row.settings) : owner ? {
     ...DEFAULTS, teamTag: true, teamTagIn: ["head", "tab", "chat"],
     in: { ...DEFAULTS.in, tag: ["head", "tab", "chat"] },
     colors: { ...DEFAULTS.colors, tag: { color: "#55FFFF" } },
   } : DEFAULTS;
   return {
-    Success: true, rank: owner ? "owner" : "user", supporter: owner, rankInfo: { label: owner ? (settings.ownerLabel || "OWNER") : "SE", tag: owner ? (settings.ownerLabel || "OWNER") : null, color: owner ? (settings.ownerColor || "#FFD54A") : "#55FFFF" }, settings, preview: entry(user.uuid, user.name, settings),
+    Success: true, rank: owner ? "owner" : supporter ? "supporter" : "user", supporter, rankInfo: { label: owner ? (settings.ownerLabel || "OWNER") : supporter ? "SUPPORTER" : "SE", tag: owner ? (settings.ownerLabel || "OWNER") : null, color: owner ? (settings.ownerColor || "#FFD54A") : "#55FFFF" }, settings, preview: entry(user.uuid, user.name, settings),
     values: {}, stats: [{ id: "none", label: "None" }], gradient: true, gradientColors: 3, team: owner,
     symbols: SYMBOLS, sizes: { min: 0.25, max: 1, step: 0.05 },
   };
@@ -152,7 +155,7 @@ async function handle(request, env) {
     const ownerSettings = owner ? JSON.parse(owner.settings) : {};
     const ownerLabel = ownerSettings.ownerLabel || "OWNER", ownerColor = ownerSettings.ownerColor || "#FFD54A";
     const team = owner ? [{ uuid: owner.uuid, name: owner.name, rank: "owner", tagIn: ["head", "tab", "chat"] }] : [];
-    return json({ Success: true, version, badges: results.map((r) => entry(r.uuid, r.name, JSON.parse(r.settings))), team, ranks: owner ? { owner: { label: ownerLabel, tag: ownerLabel, color: ownerColor } } : {} });
+    return json({ Success: true, version, badges: results.map((r) => entry(r.uuid, r.name, JSON.parse(r.settings))), team, ranks: { ...(owner ? { owner: { label: ownerLabel, tag: ownerLabel, color: ownerColor } } : {}), ...(results.some((r) => isSupporter(r.uuid)) ? { supporter: { label: "SUPPORTER", tag: null, color: "#55FFFF" } } : {}) } });
   }
 
   const key = request.headers.get("x-se-key");
