@@ -26,3 +26,11 @@ CREATE TABLE IF NOT EXISTS login_limits (
   hits INTEGER NOT NULL,
   PRIMARY KEY (bucket, window)
 );
+
+CREATE TABLE IF NOT EXISTS revoked_keys (
+  key_hash TEXT PRIMARY KEY,
+  uuid TEXT NOT NULL,
+  expires_at INTEGER NOT NULL,
+  revoked_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS revoked_keys_expiry ON revoked_keys (expires_at);
