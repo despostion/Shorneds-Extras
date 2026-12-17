@@ -1,0 +1,29 @@
+package net.sbo.mod.utils
+
+import net.minecraft.world.entity.player.Inventory
+import net.sbo.mod.SBO.mc
+import net.sbo.mod.utils.math.SboVec
+import java.util.*
+
+private val ZERO_UUID: UUID = UUID.fromString("00000000-0000-0000-0000-000000000000")
+
+object Player {
+    fun getLastPosition(): SboVec {
+        val player = mc.player ?: return SboVec.ZERO
+        return SboVec(player.x, player.y, player.z)
+    }
+
+    fun getUUIDString(): String = mc.player?.stringUUID.orEmpty()
+
+    // Works in the main menu
+    fun accountUuid(): String = mc.user.profileId.toString().replace("-", "").lowercase()
+
+    fun getUUID(): UUID = mc.player?.uuid ?: ZERO_UUID
+
+    fun getPlayerInventory(): Inventory? = mc.player?.inventory
+
+    fun getName(): String? = mc.player?.name?.string
+
+    /** Name of the logged in account, also in the main menu. */
+    fun accountName(): String = mc.user.name
+}

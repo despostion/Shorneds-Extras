@@ -1,0 +1,11 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "sbo:font/customizer.png",
+      "ascent": 26,
+      "height": 32,
+      "chars": [""]
+    }
+  ]
+}

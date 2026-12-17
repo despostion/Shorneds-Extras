@@ -1,0 +1,184 @@
+package net.sbo.mod.utils.http
+
+import com.google.gson.Gson
+import com.google.gson.JsonParser
+import net.sbo.mod.SBO
+import net.sbo.mod.utils.Player
+import net.sbo.mod.utils.data.LocalStore
+import net.sbo.mod.utils.data.cloud.CloudSync
+import java.security.KeyFactory
+import java.security.PrivateKey
+import java.security.Signature
+import java.security.spec.PKCS8EncodedKeySpec
+import java.time.Instant
+import java.util.Base64
+
+/**
+ * Client for the Shorned's Extras backend: Cloud Sync and the name customizer.
+ * It has its own key; the SBO key is never sent here. Sign-in uses Mojang signatures; your login token is never sent here.
+ */
+object SeApi {
+    private const val URL = "https://custom-names.taemadethisacc.workers.dev"
+    private val store = LocalStore("se-auth.json")
+    private val waiting = mutableListOf<(Boolean) -> Unit>()
+
+    fun key(): String = store[Player.accountUuid()].orEmpty()
+
+    fun publicGet(path: String): HttpRequestHandle = Http.sendGetRequest("$URL$path")
+
+    fun get(path: String): HttpRequestHandle = authed { Http.sendGetRequest("$URL$path", it) }
+
+    fun post(path: String, body: String = "{}"): HttpRequestHandle = authed { Http.sendPostRequest("$URL$path", body, it) }
+
+    private fun authed(send: (Map<String, String>) -> HttpRequestHandle): HttpRequestHandle {
+        val outer = HttpRequestHandle()
+        fun attempt(retried: Boolean) {
+            ensureKey { ok ->
+                if (!ok) return@ensureKey outer.complete(failure("Could not sign in with Mojang, try again in a minute."))
+                send(mapOf("x-se-key" to key()))
+                    .result { response ->
+                        val text = response.body?.string().orEmpty()
+                        if (!retried && "INVALID_KEY" in text) {
+                            store[Player.accountUuid()] = null
+                            attempt(true)
+                        } else {
+                            outer.complete(response.copy(body = ResponseBody(text.byteInputStream())))
+                        }
+                    }
+                    .error { outer.fail(it) }
+            }
+        }
+        attempt(false)
+        return outer
+    }
+
+    private fun failure(message: String): HttpResponse {
+        val body = Gson().toJson(mapOf("Success" to false, "Error" to message))
+        return HttpResponse(200, "OK", ResponseBody(body.byteInputStream()))
+    }
+
+    /** One login at a time, everyone waiting gets its outcome. */
+    private fun ensureKey(done: (Boolean) -> Unit) {
+        if (key().isNotBlank()) return done(true)
+        val first = synchronized(waiting) {
+            waiting += done
+            waiting.size == 1
+        }
+        if (first) login()
+    }
+
+    private fun finished(ok: Boolean) {
+        val callbacks = synchronized(waiting) { waiting.toList().also { waiting.clear() } }
+        callbacks.forEach { it(ok) }
+    }
+
+    private fun data(text: String) = JsonParser.parseString(text).asJsonObject.getAsJsonObject("data")
+
+    /** The key pair Mojang signs for this account. */
+    private class Certificate(val privateKey: PrivateKey, val publicKey: String, val signature: String, val expiresAt: Long)
+
+    /**
+     * Asked from Mojang directly: chat privacy mods leave the game without its own key pair.
+     * The login token only goes to Mojang.
+     */
+    private fun login() {
+        Http.sendPostRequest(
+            "https://api.minecraftservices.com/player/certificates",
+            "",
+            mapOf("Authorization" to "Bearer ${SBO.mc.user.accessToken}"),
+        )
+            .result { response ->
+                val text = response.body?.string().orEmpty()
+                runCatching { certificate(text) }
+                    .onSuccess { start(it) }
+                    .onFailure {
+                        SBO.logger.warn("[SE] no certificate from Mojang, status ${response.code}: ${it.javaClass.simpleName}")
+                        finished(false)
+                    }
+            }
+            .error {
+                SBO.logger.warn("[SE] could not reach Mojang: ${it.message}")
+                finished(false)
+            }
+    }
+
+    private fun certificate(text: String): Certificate {
+        val json = JsonParser.parseString(text).asJsonObject
+        val pair = json.getAsJsonObject("keyPair")
+        val privateKey = KeyFactory.getInstance("RSA")
+            .generatePrivate(PKCS8EncodedKeySpec(pem(pair.get("privateKey").asString)))
+        return Certificate(
+            privateKey,
+            Base64.getEncoder().encodeToString(pem(pair.get("publicKey").asString)),
+            json.get("publicKeySignatureV2").asString,
+            Instant.parse(json.get("expiresAt").asString).toEpochMilli(),
+        )
+    }
+
+    private fun pem(text: String): ByteArray =
+        Base64.getMimeDecoder().decode(text.lines().filterNot { it.startsWith("-----") }.joinToString(""))
+
+    private fun start(keys: Certificate) {
+        Http.sendPostRequest("$URL/auth/mojang/start")
+            .result { response ->
+                runCatching { data(response.body?.string().orEmpty()).get("serverId").asString }
+                    .onSuccess { profile(keys, it) }
+                    .onFailure { finished(false) }
+            }
+            .error { finished(false) }
+    }
+
+    /** The signed profile from Mojang proves which name belongs to the account. */
+    private fun profile(keys: Certificate, serverId: String) {
+        val id = SBO.mc.user.profileId.toString().replace("-", "")
+        Http.sendGetRequest("https://sessionserver.mojang.com/session/minecraft/profile/$id?unsigned=false")
+            .result { response ->
+                runCatching {
+                    val textures = JsonParser.parseString(response.body?.string().orEmpty()).asJsonObject
+                        .getAsJsonArray("properties")
+                        .map { it.asJsonObject }
+                        .first { it.get("name").asString == "textures" }
+                    finish(keys, serverId, textures.get("value").asString, textures.get("signature").asString)
+                }.onFailure {
+                    SBO.logger.warn("[SE] login failed: ${it.message}")
+                    finished(false)
+                }
+            }
+            .error { finished(false) }
+    }
+
+    private fun finish(keys: Certificate, serverId: String, value: String, signature: String) {
+        val proof = Signature.getInstance("SHA256withRSA").run {
+            initSign(keys.privateKey)
+            update(serverId.toByteArray())
+            sign()
+        }
+        val base64 = Base64.getEncoder()
+        val body = Gson().toJson(
+            mapOf(
+                "serverId" to serverId,
+                "profileValue" to value,
+                "profileSignature" to signature,
+                "publicKey" to keys.publicKey,
+                "expiresAt" to keys.expiresAt,
+                "keySignature" to keys.signature,
+                "proof" to base64.encodeToString(proof),
+            )
+        )
+        Http.sendPostRequest("$URL/auth/mojang/finish", body)
+            .result { response ->
+                val text = response.body?.string().orEmpty()
+                val key = runCatching { data(text).get("key").asString }.getOrNull()
+                if (key == null) {
+                    SBO.logger.warn("[SE] login refused: $text")
+                    return@result finished(false)
+                }
+                SBO.mc.execute {
+                    store[Player.accountUuid()] = key
+                    finished(true)
+                    CloudSync.onSboKeySet()
+                }
+            }
+            .error { finished(false) }
+    }
+}
