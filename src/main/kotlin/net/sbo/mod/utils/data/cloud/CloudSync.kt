@@ -244,6 +244,19 @@ object CloudSync {
             SBO.mc.schedule { ResetDataGui.open() }
         }
 
+        Register.command("sesignin") {
+            SeApi.signInAgain()
+            SeApi.sessions()
+                .result { response ->
+                    val success = runCatching {
+                        JsonParser.parseString(response.body?.string().orEmpty()).asJsonObject
+                            .get("Success").asBoolean
+                    }.getOrDefault(false)
+                    Chat.chat(if (success) "§6[SE] §aThis PC is signed in again." else "§6[SE] §cCould not sign in again.")
+                }
+                .error { Chat.chat("§6[SE] §cCould not sign in again: ${it.message}") }
+        }
+
         Register.command("sesessions") {
             SeApi.sessions()
                 .result { response ->
