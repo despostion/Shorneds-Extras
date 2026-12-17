@@ -36,7 +36,7 @@ import net.sbo.mod.utils.events.annotations.SboModule
 @SboModule
 object MyFeature {
     fun init() {
-        Register.command("sbomyfeature") { /* ... */ }
+        Register.command("semyfeature") { /* ... */ }
         Register.onTick(20) { /* ... */ }
     }
 }
@@ -186,7 +186,7 @@ Register.command("mycommand", "myalias", "mc") { args ->
 }
 
 // argName shows as [<argName>] in the hint above chat, completions gets the words typed before
-Register.command("sbolegacylook", argName = "yes|no", completions = { if (it.isEmpty()) listOf("yes", "no") else emptyList() }) { args ->
+Register.command("selegacylook", argName = "yes|no", completions = { if (it.isEmpty()) listOf("yes", "no") else emptyList() }) { args ->
     // ...
 }
 ```
@@ -339,7 +339,9 @@ Http.sendPostRequest("https://api.example.com/post", "application/json", "{}")
     }
 ```
 
-Calls to the SE backend go through `SboApi` in the same package.
+SE-owned services go through `SeApi` in the same package. It authenticates separately with the SE backend using `x-se-key`; its Mojang certificate flow never sends the Minecraft access token to the SE backend.
+
+`SboApi` is a compatibility client for the original SkyblockOverhaul service at `api.skyblockoverhaul.com`. It still uses the separate `x-sbo-*` protocol for legacy features that depend on that service. Do not substitute SE credentials or endpoints for those calls.
 
 ---
 
