@@ -176,7 +176,7 @@ object SeApi {
                 SBO.mc.execute {
                     store[Player.accountUuid()] = key
                     finished(true)
-                    CloudSync.onSboKeySet()
+                    CloudSync.onSeKeySet()
                 }
             }
             .error { finished(false) }
