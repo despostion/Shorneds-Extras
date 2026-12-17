@@ -334,10 +334,13 @@ object SboFolder {
             val maps = if (objects.isEmpty()) listOf(json) else objects.mapNotNull { json.getAsJsonObject(it) }
             maps.flatMap { it.keySet() }
         }.getOrDefault(emptyList())
-        val store = gameDir.resolve(".se")
-        if (Files.isDirectory(store)) {
-            Files.list(store).use { files -> files.filter { it.fileName.toString().endsWith(".json") }.toList() }
-                .forEach { file -> keysOf(file).forEach { found += it.substringBefore(':') } }
+        // Read both stores: LocalStore copies known legacy files from .sbo into .se later in startup,
+        // but account discovery runs before that migration and must not lose accounts from the old store.
+        for (store in listOf(gameDir.resolve(".se"), gameDir.resolve(".sbo"))) {
+            if (Files.isDirectory(store)) {
+                Files.list(store).use { files -> files.filter { it.fileName.toString().endsWith(".json") }.toList() }
+                    .forEach { file -> keysOf(file).forEach { found += it.substringBefore(':') } }
+            }
         }
         keysOf(root.resolve("SboData.json"), "cloudSync", "customizerAccess", "badgeAccess").forEach { found += it }
         return found.map { it.replace("-", "").lowercase() }.filter { ACCOUNT_FOLDER.matches(it) }.toSet()
