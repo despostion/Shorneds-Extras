@@ -6,6 +6,7 @@ const methodNotAllowed = (allow) => new Response(JSON.stringify({ Success: false
 const hex = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => b.toString(16).padStart(2, "0")).join("");
 const sha = async (s) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, "0")).join("");
 const MAX_BYTES = 1900000;
+const MAX_AUTH_BODY_BYTES = 32768;
 const OWNER_UUID = "a42390d29c3349c091cefebb88926859";
 const SYMBOLS = ["★", "☆", "✦", "❤", "✿", "☘", "⚔", "♛", "♔", "♕", "♖", "♗", "♘", "♙", "♚", "♜", "♝", "♞", "♟", "◆", "◇", "◈", "❖", "●", "○", "■", "□", "▲", "△", "▼", "▽", "➤", "➜", "»", "›", "✧", "❀", "❄", "☀"];
 const stripCodes = (s) => s.replace(/&#[0-9a-fA-F]{6}|&[0-9a-fk-or]/g, "");
@@ -68,10 +69,12 @@ async function verify(env, b) {
     Math.abs(now - profile.timestamp) > 86400000 ||
     !Number.isSafeInteger(b.expiresAt) ||
     b.expiresAt <= now ||
-    typeof b.serverId !== "string" ||
-    typeof b.publicKey !== "string" ||
-    typeof b.keySignature !== "string" ||
-    typeof b.proof !== "string"
+    typeof b.serverId !== "string" || !/^se-[a-f0-9]{32}$/.test(b.serverId) ||
+    typeof b.profileValue !== "string" || b.profileValue.length > 16384 ||
+    typeof b.profileSignature !== "string" || b.profileSignature.length > 4096 ||
+    typeof b.publicKey !== "string" || b.publicKey.length > 2048 ||
+    typeof b.keySignature !== "string" || b.keySignature.length > 4096 ||
+    typeof b.proof !== "string" || b.proof.length > 4096
   ) return null;
   const pub = b64(b.publicKey);
   if (pub.length < 128 || pub.length > 1024) return null;
@@ -102,7 +105,11 @@ async function handle(request, env) {
   }
   if (path === "/auth/mojang/finish") {
     if (!post) return methodNotAllowed("POST");
-    const body = await request.json().catch(() => ({}));
+    const declaredLength = Number(request.headers.get("content-length") || 0);
+    if (declaredLength > MAX_AUTH_BODY_BYTES) return fail("TOO_LARGE", "Login proof is too large");
+    const raw = await request.text();
+    if (new TextEncoder().encode(raw).length > MAX_AUTH_BODY_BYTES) return fail("TOO_LARGE", "Login proof is too large");
+    const body = JSON.parse(raw || "{}");
     const { serverId } = body;
     if (typeof serverId !== "string") return fail("BAD_REQUEST", "Bad request");
     const used = await env.DB.prepare("DELETE FROM logins WHERE server_id = ? AND created > ?").bind(serverId, Date.now() - 120000).run();
