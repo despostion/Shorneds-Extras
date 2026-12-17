@@ -9,8 +9,6 @@ const MAX_BYTES = 1900000;
 const MAX_AUTH_BODY_BYTES = 32768;
 const MAX_CLOUD_BODY_BYTES = MAX_BYTES * 3 + 65536;
 const SESSION_TTL_MS = 180 * 24 * 60 * 60 * 1000;
-// This fingerprint changes automatically when the owner or supporter allowlist changes.
-const SUPPORTER_REVISION = [...SUPPORTER_UUIDS].sort().join(",") + ":" + OWNER_UUID;
 
 export async function readBoundedBody(request, maxBytes) {
   const declared = Number(request.headers.get("content-length") || 0);
@@ -49,6 +47,8 @@ const tooManyLogins = () => new Response(JSON.stringify({
 const OWNER_UUID = "a42390d29c3349c091cefebb88926859";
 const SUPPORTER_UUIDS = new Set(["ad14e7f9266f4a47bd6972c2dc7d7784"]);
 const isSupporter = (uuid) => SUPPORTER_UUIDS.has(String(uuid).replaceAll("-", "").toLowerCase());
+// This fingerprint changes automatically when the owner or supporter allowlist changes.
+const SUPPORTER_REVISION = [...SUPPORTER_UUIDS].sort().join(",") + ":" + OWNER_UUID;
 
 async function takeLoginLimit(env, bucket, window, limit) {
   const row = await env.DB.prepare(
