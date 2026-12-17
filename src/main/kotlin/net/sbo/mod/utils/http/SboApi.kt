@@ -12,8 +12,6 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
 import net.sbo.mod.SBO
 import net.sbo.mod.SBO.API_URL
-import net.sbo.mod.customizer.CustomizerSettings
-import net.sbo.mod.utils.data.CloudUploadRequest
 import net.sbo.mod.utils.MojangAuth
 import net.sbo.mod.utils.Player
 import net.sbo.mod.utils.SboKey
@@ -137,28 +135,4 @@ object SboApi {
     fun guide(knownVersion: String?): HttpRequestHandle =
         get("/guide" + knownVersion?.let { "?v=${encode(it)}" }.orEmpty())
 
-    fun customizers(knownVersion: String?): HttpRequestHandle =
-        SeApi.publicGet("/badges" + knownVersion?.let { "?v=${encode(it)}" }.orEmpty())
-
-    // format=2: hex colors, gradients and team tags; without it the backend answers like for 0.7.0
-    fun ownCustomizer(): HttpRequestHandle = SeApi.get("/badge")
-
-    fun saveCustomizer(settings: CustomizerSettings): HttpRequestHandle = SeApi.post("/badge", json.encodeToString(settings))
-
-    /** An info report (settings and mod conflicts) the player chose to send, it goes to the SBO Discord. */
-    fun infoReport(report: String): HttpRequestHandle = post("/modConflicts", report)
-
-    /** Whether the backend collects burrow spots right now, see [net.sbo.mod.diana.burrows.BurrowMap]. */
-    fun burrowsCollecting(): HttpRequestHandle = get("/burrows/collecting")
-
-    fun burrowUpload(body: String): HttpRequestHandle = authedPost("/burrows", body)
-
-    fun cloudStatus(): HttpRequestHandle = SeApi.get("/cloudSync")
-
-    fun cloudDownload(slot: String): HttpRequestHandle = SeApi.get("/cloudSync/${encode(slot)}")
-
-    fun cloudUpload(slot: String, request: CloudUploadRequest): HttpRequestHandle =
-        SeApi.post("/cloudSync/${encode(slot)}", json.encodeToString(request))
-
-    fun cloudDelete(slot: String): HttpRequestHandle = SeApi.post("/cloudSync/${encode(slot)}/delete")
 }
