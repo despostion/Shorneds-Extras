@@ -11,7 +11,7 @@ import java.nio.file.attribute.FileTime
 
 // Stored in <game dir>/.se so shared configs don't include it
 class LocalStore(fileName: String) {
-    private val file: Path = FabricLoader.getInstance().gameDir.resolve(".se".resolve(fileName)
+    private val file: Path = FabricLoader.getInstance().gameDir.resolve(".se").resolve(fileName)
     private val gson = Gson()
     private val mapType = object : TypeToken<MutableMap<String, String>>() {}.type
 
