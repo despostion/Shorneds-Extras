@@ -322,7 +322,7 @@ async function handle(request, env) {
     if (!post) return methodNotAllowed("POST");
     const now = Date.now(), window = Math.floor(now / 60000) * 60000;
     const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-    const ipBucket = "ip:" + await sha(ip);
+    const ipBucket = "ip:" + await sha(ip + ":" + window);
     // D1 UPSERTs serialize increments across Worker isolates; this is not an in-memory limiter.
     const ipAllowed = await takeLoginLimit(env, ipBucket, window, 10);
     const globalAllowed = ipAllowed && await takeLoginLimit(env, "global", window, 120);
