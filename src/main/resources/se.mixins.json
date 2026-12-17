@@ -6,7 +6,7 @@
   },
   "compatibilityLevel": "JAVA_${java_version_major}",
   "package": "net.sbo.mod.mixin",
-  "plugin": "net.sbo.mod.mixinbase.SBOMixinPlugin",
+  "plugin": "net.sbo.mod.mixinbase.SEMixinPlugin",
   "injectors": {
     "defaultRequire": 1,
     "maxShiftBy": 2
