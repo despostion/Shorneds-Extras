@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizeCustomizerSettings, readCustomizerSettings, readBoundedBody } from "./worker.js";
+import { normalizeCustomizerSettings, readCustomizerSettings, readBoundedBody, takeLoginLimit } from "./worker.js";
 
 const valid = () => ({
   enabled: true,
@@ -168,4 +168,33 @@ test("bounded body reader rejects an oversized declared content length before re
   });
   const result = await readBoundedBody(request, 12);
   assert.equal(result.tooLarge, true);
+});
+
+
+test("login limiter enforces a durable per-bucket threshold", async () => {
+  const counts = new Map();
+  const env = {
+    DB: {
+      prepare() {
+        return {
+          bind(bucket, window) {
+            return {
+              async first() {
+                const key = `${bucket}:${window}`;
+                const hits = (counts.get(key) || 0) + 1;
+                counts.set(key, hits);
+                return { hits };
+              },
+            };
+          },
+        };
+      },
+    },
+  };
+  for (let attempt = 0; attempt < 10; attempt++) {
+    assert.equal(await takeLoginLimit(env, "ip:test", 60000, 10), true);
+  }
+  assert.equal(await takeLoginLimit(env, "ip:test", 60000, 10), false);
+  assert.equal(await takeLoginLimit(env, "ip:test", 120000, 10), true);
+  assert.equal(await takeLoginLimit(env, "global", 60000, 120), true);
 });
