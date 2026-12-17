@@ -13,6 +13,153 @@ const isSupporter = (uuid) => SUPPORTER_UUIDS.has(String(uuid).replaceAll("-", "
 const SYMBOLS = ["★", "☆", "✦", "❤", "✿", "☘", "⚔", "♛", "♔", "♕", "♖", "♗", "♘", "♙", "♚", "♜", "♝", "♞", "♟", "◆", "◇", "◈", "❖", "●", "○", "■", "□", "▲", "△", "▼", "▽", "➤", "➜", "»", "›", "✧", "❀", "❄", "☀"];
 const stripCodes = (s) => s.replace(/&#[0-9a-fA-F]{6}|&[0-9a-fk-or]/g, "");
 
+const PLACES = new Set(["head", "tab", "chat"]);
+const PARTS = new Set(["stat", "name", "level", "tag", "rank"]);
+const EFFECTS = new Set(["static", "wave", "pulse", "chroma", "shine", "flash", "sparkle"]);
+const MOTIONS = new Set(["none", "wavy", "bounce", "shake", "glitch"]);
+const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
+const COLOR_FIELDS = new Set([
+  "color", "to", "mid", "open", "close", "plus", "effect", "chain", "motion",
+  "hypixel", "hypixelBrackets", "hypixelPlus", "bold", "italic", "underline",
+  "strike", "before", "after",
+]);
+const SETTING_FIELDS = new Set([
+  "enabled", "stat", "color", "colorTo", "colorName", "colorLevel", "teamTag",
+  "teamTagIn", "in", "colors", "look", "nick", "ownerLabel", "ownerColor", "ownerIcon",
+]);
+const isRecord = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+const validHex = (v) => typeof v === "string" && HEX_COLOR.test(v);
+const validSymbol = (v) => v == null || SYMBOLS.includes(v);
+const validPlaces = (v, statOnlyHead = false) =>
+  Array.isArray(v) && v.length <= 3 && new Set(v).size === v.length &&
+  v.every((p) => PLACES.has(p) && (!statOnlyHead || p === "head"));
+
+function normalizePartColor(value, part) {
+  if (!isRecord(value) || !validHex(value.color)) return null;
+  const out = { color: value.color };
+  for (const key of Object.keys(value)) {
+    if (!COLOR_FIELDS.has(key)) continue;
+    const v = value[key];
+    if (key === "color") continue;
+    if (["to", "open", "close", "plus"].includes(key)) {
+      if (v != null && !validHex(v)) return null;
+      if (v != null) out[key] = v;
+    } else if (key === "mid") {
+      if (v != null && (!Array.isArray(v) || v.length > 1 || !v.every(validHex))) return null;
+      if (v != null) out[key] = v;
+    } else if (key === "effect") {
+      if (v != null && !EFFECTS.has(v)) return null;
+      if (v != null) out[key] = v;
+    } else if (key === "motion") {
+      if (v != null && !MOTIONS.has(v)) return null;
+      if (v != null) out[key] = v;
+    } else if (["before", "after"].includes(key)) {
+      if (!validSymbol(v)) return null;
+      if (v != null) out[key] = v;
+    } else {
+      if (v != null && typeof v !== "boolean") return null;
+      if (v != null) out[key] = v;
+    }
+  }
+  const stops = 1 + (out.mid?.length || 0) + (out.to ? 1 : 0);
+  if (out.mid?.length && !out.to) return null;
+  if (stops > 3) return null;
+  if (part && !["level", "tag", "rank"].includes(part) && (out.open != null || out.close != null)) return null;
+  if (part !== "rank" && out.plus != null) return null;
+  if (!["level", "rank", "tag", "name"].includes(part) && out.chain === true) return null;
+  return out;
+}
+
+/**
+ * Validate and copy the public CustomizerSettings JSON shape. Unknown fields are
+ * intentionally discarded; invalid known fields reject the entire submission.
+ * Returns null for malformed settings, never throws.
+ */
+export function normalizeCustomizerSettings(input, owner = false) {
+  try {
+    if (!isRecord(input) || typeof input.color !== "string" || !validHex(input.color) ||
+        typeof input.stat !== "string" || input.stat.length > 64) return null;
+    const out = { color: input.color, stat: input.stat };
+    const boolFields = ["enabled", "colorName", "colorLevel", "teamTag"];
+    for (const key of boolFields) {
+      if (input[key] != null && typeof input[key] !== "boolean") return null;
+      if (input[key] != null) out[key] = input[key];
+    }
+    if (input.colorTo != null) {
+      if (!validHex(input.colorTo)) return null;
+      out.colorTo = input.colorTo;
+    }
+    if (input.teamTagIn != null) {
+      if (!validPlaces(input.teamTagIn)) return null;
+      out.teamTagIn = input.teamTagIn;
+    }
+    if (input.in != null) {
+      if (!isRecord(input.in)) return null;
+      const places = {};
+      for (const [part, value] of Object.entries(input.in)) {
+        if (!["logo", "name", "level", "rank", "stat"].includes(part)) continue;
+        if (!validPlaces(value, part === "stat")) return null;
+        places[part] = value;
+      }
+      out.in = places;
+    }
+    if (input.colors != null) {
+      if (!isRecord(input.colors)) return null;
+      const colors = {};
+      for (const [part, value] of Object.entries(input.colors)) {
+        if (!PARTS.has(part)) continue;
+        const normalized = normalizePartColor(value, part);
+        if (!normalized) return null;
+        colors[part] = normalized;
+      }
+      out.colors = colors;
+    }
+    if (input.look != null) {
+      if (!isRecord(input.look)) return null;
+      const look = {};
+      if (input.look.size != null) {
+        const n = input.look.size;
+        if (typeof n !== "number" || !Number.isFinite(n) || n < 0.25 || n > 1 ||
+            Math.abs(n / 0.05 - Math.round(n / 0.05)) > 0.001) return null;
+        look.size = n;
+      }
+      for (const key of ["before", "after"]) {
+        if (input.look[key] != null) {
+          if (!validSymbol(input.look[key])) return null;
+          look[key] = input.look[key];
+        }
+      }
+      out.look = look;
+    }
+    if (input.nick != null) {
+      if (typeof input.nick !== "string") return null;
+      const plain = stripCodes(input.nick).trim();
+      if (input.nick.length > 100 || !/^[A-Za-z0-9 _.\-★☆✦❤]{1,24}$/.test(plain)) return null;
+      out.nick = input.nick;
+    }
+    if (owner) {
+      if (input.ownerLabel != null && typeof input.ownerLabel !== "string") return null;
+      if (input.ownerColor != null && !validHex(input.ownerColor)) return null;
+      if (input.ownerIcon != null && !SYMBOLS.includes(input.ownerIcon)) return null;
+      if (input.ownerLabel != null) out.ownerLabel = input.ownerLabel.replace(/[^A-Za-z0-9_]/g, "").slice(0, 16) || "OWNER";
+      if (input.ownerColor != null) out.ownerColor = input.ownerColor;
+      if (input.ownerIcon != null) out.ownerIcon = input.ownerIcon;
+    }
+    return out;
+  } catch {
+    return null;
+  }
+}
+
+function readCustomizerSettings(raw, owner = false) {
+  try {
+    return normalizeCustomizerSettings(JSON.parse(raw), owner);
+  } catch {
+    return null;
+  }
+}
+
+
 const DEFAULTS = {
   enabled: true, stat: "none", color: "#FFFFFF", colorName: true, colorLevel: false, teamTag: false, teamTagIn: [],
   in: { logo: [], name: ["head", "tab", "chat"], level: [], rank: [], stat: [] },
@@ -26,11 +173,12 @@ async function own(env, user) {
   const row = await env.DB.prepare("SELECT settings FROM customizers WHERE uuid = ?").bind(user.uuid).first();
   const owner = isOwner(user.uuid);
   const supporter = owner || isSupporter(user.uuid);
-  const settings = row ? JSON.parse(row.settings) : owner ? {
+  const saved = row ? readCustomizerSettings(row.settings, owner) : null;
+  const settings = saved || (owner ? {
     ...DEFAULTS, teamTag: true, teamTagIn: ["head", "tab", "chat"],
     in: { ...DEFAULTS.in, tag: ["head", "tab", "chat"] },
     colors: { ...DEFAULTS.colors, tag: { color: "#55FFFF" } },
-  } : DEFAULTS;
+  } : DEFAULTS);
   return {
     Success: true, rank: owner ? "owner" : supporter ? "supporter" : "user", supporter, rankInfo: { label: owner ? (settings.ownerLabel || "OWNER") : supporter ? "SUPPORTER" : "SE", tag: owner ? (settings.ownerLabel || "OWNER") : null, color: owner ? (settings.ownerColor || "#FFD54A") : "#55FFFF" }, settings, preview: entry(user.uuid, user.name, settings),
     values: {}, stats: [{ id: "none", label: "None" }], gradient: true, gradientColors: 3, team: owner,
@@ -151,11 +299,15 @@ async function handle(request, env) {
     const version = v.n + "-" + v.revision;
     if (url.searchParams.get("v") === version) return json({ Success: true, version, unchanged: true });
     const { results } = await env.DB.prepare("SELECT c.uuid, u.name, c.settings FROM customizers c JOIN users u ON u.uuid = c.uuid ORDER BY c.updated DESC LIMIT 2000").all();
-    const owner = results.find((r) => isOwner(r.uuid));
-    const ownerSettings = owner ? JSON.parse(owner.settings) : {};
+    const valid = results.flatMap((r) => {
+      const settings = readCustomizerSettings(r.settings, isOwner(r.uuid));
+      return settings ? [{ ...r, settings }] : [];
+    });
+    const owner = valid.find((r) => isOwner(r.uuid));
+    const ownerSettings = owner?.settings || {};
     const ownerLabel = ownerSettings.ownerLabel || "OWNER", ownerColor = ownerSettings.ownerColor || "#FFD54A";
     const team = owner ? [{ uuid: owner.uuid, name: owner.name, rank: "owner", tagIn: ["head", "tab", "chat"] }] : [];
-    return json({ Success: true, version, badges: results.map((r) => entry(r.uuid, r.name, JSON.parse(r.settings))), team, ranks: { supporter: { label: "SUPPORTER", tag: null, color: "#55FFFF" }, ...(owner ? { owner: { label: ownerLabel, tag: ownerLabel, color: ownerColor } } : {}) } });
+    return json({ Success: true, version, badges: valid.map((r) => entry(r.uuid, r.name, r.settings)), team, ranks: { supporter: { label: "SUPPORTER", tag: null, color: "#55FFFF" }, ...(owner ? { owner: { label: ownerLabel, tag: ownerLabel, color: ownerColor } } : {}) } });
   }
 
   const key = request.headers.get("x-se-key");
@@ -173,20 +325,11 @@ async function handle(request, env) {
     if (!post) return json(await own(env, user));
     const text = await request.text();
     if (new TextEncoder().encode(text).length > 8000) return fail("TOO_LARGE", "Settings are too large");
-    let s; try { s = JSON.parse(text); } catch { return fail("BAD_REQUEST", "Bad request"); }
-    if (!s || typeof s !== "object" || Array.isArray(s) || typeof s.color !== "string" || typeof s.stat !== "string") {
-      return fail("BAD_REQUEST", "Bad request");
-    }
-    if (isOwner(user.uuid)) {
-      s.ownerLabel = String(s.ownerLabel || "OWNER").replace(/[^A-Za-z0-9_]/g, "").slice(0, 16) || "OWNER";
-      if (!/^#[0-9a-fA-F]{6}$/.test(s.ownerColor || "")) s.ownerColor = "#FFD54A";
-      if (!SYMBOLS.includes(s.ownerIcon)) s.ownerIcon = "♛";
-    } else {
-      delete s.ownerLabel; delete s.ownerColor; delete s.ownerIcon;
-    }
+    let input; try { input = JSON.parse(text); } catch { return fail("BAD_REQUEST", "Bad request"); }
+    const s = normalizeCustomizerSettings(input, isOwner(user.uuid));
+    if (!s) return fail("BAD_REQUEST", "Invalid customization settings");
     if (s.nick != null) {
-      const plain = stripCodes(String(s.nick)).trim();
-      if (String(s.nick).length > 100 || !/^[A-Za-z0-9 _.\-★☆✦❤]{1,24}$/.test(plain)) return fail("BAD_NAME", "Use 1-24 letters, numbers, spaces or _ . -");
+      const plain = stripCodes(s.nick).trim();
       const taken = await env.DB.prepare("SELECT 1 FROM users WHERE lower(name) = lower(?) AND uuid != ?").bind(plain, user.uuid).first();
       if (taken) return fail("BAD_NAME", "That is another player's name");
     }
