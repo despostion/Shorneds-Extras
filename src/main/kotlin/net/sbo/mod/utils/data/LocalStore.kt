@@ -15,6 +15,19 @@ class LocalStore(fileName: String) {
     private val gson = Gson()
     private val mapType = object : TypeToken<MutableMap<String, String>>() {}.type
 
+    init {
+        // Older releases stored account keys in .sbo. Copy rather than move so downgrading remains recoverable.
+        if (!Files.exists(file)) {
+            val legacy = FabricLoader.getInstance().gameDir.resolve(".sbo").resolve(fileName)
+            if (Files.isRegularFile(legacy)) {
+                runCatching {
+                    Files.createDirectories(file.parent)
+                    Files.copy(legacy, file, StandardCopyOption.COPY_ATTRIBUTES)
+                }.onFailure { SBO.logger.warn("Could not migrate legacy local data from $legacy", it) }
+            }
+        }
+    }
+
     private var cache: Map<String, String> = emptyMap()
     private var cachedAt: FileTime? = null
 
