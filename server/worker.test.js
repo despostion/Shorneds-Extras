@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizeCustomizerSettings, readCustomizerSettings } from "./worker.js";
+import { normalizeCustomizerSettings, readCustomizerSettings, readBoundedBody } from "./worker.js";
 
 const valid = () => ({
   enabled: true,
@@ -136,4 +136,36 @@ test("malformed stored JSON and malformed records are rejected individually", ()
     return settings ? [settings] : [];
   });
   assert.equal(usable.length, 2);
+});
+
+
+test("bounded body reader accepts a body within its byte limit", async () => {
+  const request = new Request("https://example.test/upload", { method: "POST", body: JSON.stringify({ data: "small" }) });
+  const result = await readBoundedBody(request, 64);
+  assert.equal(result.tooLarge, false);
+  assert.equal(JSON.parse(result.text).data, "small");
+});
+
+test("bounded body reader rejects an oversized streamed body without buffering the rest", async () => {
+  let cancelled = false;
+  const body = new ReadableStream({
+    start(controller) {
+      controller.enqueue(new Uint8Array(8));
+      controller.enqueue(new Uint8Array(8));
+      controller.enqueue(new Uint8Array(8));
+    },
+    cancel() { cancelled = true; },
+  });
+  const request = new Request("https://example.test/upload", { method: "POST", body, duplex: "half" });
+  const result = await readBoundedBody(request, 12);
+  assert.equal(result.tooLarge, true);
+  assert.equal(cancelled, true);
+});
+
+test("bounded body reader rejects an oversized declared content length before reading", async () => {
+  const request = new Request("https://example.test/upload", {
+    method: "POST", headers: { "Content-Length": "1000" }, body: "small",
+  });
+  const result = await readBoundedBody(request, 12);
+  assert.equal(result.tooLarge, true);
 });
