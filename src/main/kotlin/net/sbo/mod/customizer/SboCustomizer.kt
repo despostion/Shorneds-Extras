@@ -41,7 +41,7 @@ object SboCustomizer {
     const val COMMAND = "secustomizer"
 
     /**
-     * Set by the JVM argument `-Dsbo.lite=true`. SBOMixinPlugin then leaves out the customizer mixins and the list is never loaded.
+     * Set by the JVM argument `-Dse.lite=true`. SBOMixinPlugin then leaves out the customizer mixins and the list is never loaded.
      * `-D` sets a Java system property before the game starts. The value must be exactly true. It takes effect after a full restart.
      *
      * Where players add the argument:
@@ -53,7 +53,7 @@ object SboCustomizer {
      *
      * Separate it from the other arguments with a space.
      */
-    val LITE: Boolean = java.lang.Boolean.getBoolean("sbo.lite")
+    val LITE: Boolean = java.lang.Boolean.getBoolean("se.lite")
 
     /**
      * The viewer's switch for other supporters' and contributors' customizers in the tab list, [showInChat] the same for chat.
@@ -71,7 +71,7 @@ object SboCustomizer {
 
     /** The SBO logo: this char in the sbo:customizer font. */
     const val LOGO = ""
-    private val LOGO_FONT = FontDescription.Resource(Identifier.fromNamespaceAndPath("sbo", "customizer"))
+    private val LOGO_FONT = FontDescription.Resource(Identifier.fromNamespaceAndPath("se", "customizer"))
     /** White, a colored logo would be tinted. */
     private val LOGO_STYLE = Style.EMPTY.withFont(LOGO_FONT).withColor(0xFFFFFF)
 
@@ -263,7 +263,7 @@ object SboCustomizer {
      * Invisible marker on the name tags of [plainHeads]. Names recolored everywhere skip text with it.
      * Otherwise the chat look would come back on the name tag.
      */
-    internal const val PLAIN_MARK = "sbo:plain-head"
+    internal const val PLAIN_MARK = "se:plain-head"
 
     private fun refreshOwn() {
         val owner = SboFolder.uuid
