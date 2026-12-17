@@ -362,8 +362,10 @@ async function handle(request, env) {
         .bind(profile.id, profile.name, keyHash),
       env.DB.prepare("INSERT INTO user_keys (key_hash, uuid, created, key_id, expires_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(key_hash) DO UPDATE SET uuid = excluded.uuid, created = excluded.created, key_id = excluded.key_id, expires_at = excluded.expires_at")
         .bind(keyHash, profile.id, created, keyId, expiresAt),
-      env.DB.prepare("DELETE FROM user_keys WHERE uuid = ? AND key_hash NOT IN (SELECT key_hash FROM user_keys WHERE uuid = ? ORDER BY created DESC, key_hash DESC LIMIT 8)")
-        .bind(profile.id, profile.id),
+      // Always retain the key just issued, even if two logins for this account
+      // finish in the same millisecond and their random hashes sort differently.
+      env.DB.prepare("DELETE FROM user_keys WHERE uuid = ? AND key_hash != ? AND key_hash NOT IN (SELECT key_hash FROM user_keys WHERE uuid = ? AND key_hash != ? ORDER BY created DESC, key_hash DESC LIMIT 7)")
+        .bind(profile.id, keyHash, profile.id, keyHash),
     ]);
     return json({ success: true, data: { key, keyId, expiresAt, uuid: profile.id } });
   }
