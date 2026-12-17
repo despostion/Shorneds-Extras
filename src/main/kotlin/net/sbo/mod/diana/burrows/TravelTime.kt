@@ -42,7 +42,7 @@ import kotlin.math.sign
 @SboModule
 object TravelTime {
     /** Ints min x, min z, size x, size z, then per block (x first) the top y (0 unknown), then a tree top bit each. */
-    private const val SURFACE_RESOURCE = "/assets/sbo/diana/hub_surface.bin.gz"
+    private const val SURFACE_RESOURCE = "/assets/se/diana/hub_surface.bin.gz"
     private const val FLY_SECONDS = 1.02
     private const val SECONDS_PER_BLOCK = 0.0061
     /** Ground more than this above the straight way, from eye to eye. */
