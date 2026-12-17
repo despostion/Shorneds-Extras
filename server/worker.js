@@ -9,8 +9,8 @@ const MAX_BYTES = 1900000;
 const MAX_AUTH_BODY_BYTES = 32768;
 const MAX_CLOUD_BODY_BYTES = MAX_BYTES * 3 + 65536;
 const SESSION_TTL_MS = 180 * 24 * 60 * 60 * 1000;
-// Increment whenever the hard-coded supporter list changes, so clients refresh ranks.
-const SUPPORTER_REVISION = "1";
+// This fingerprint changes automatically when the owner or supporter allowlist changes.
+const SUPPORTER_REVISION = [...SUPPORTER_UUIDS].sort().join(",") + ":" + OWNER_UUID;
 
 export async function readBoundedBody(request, maxBytes) {
   const declared = Number(request.headers.get("content-length") || 0);
@@ -370,7 +370,7 @@ async function handle(request, env) {
     if (request.method !== "GET") return methodNotAllowed("GET");
     // A global revision must change when any player's settings change, not only when the newest row changes.
     const v = await env.DB.prepare("SELECT COUNT(*) AS n, CAST(COALESCE(SUM(updated), 0) AS TEXT) AS revision FROM customizers").first();
-    const version = SUPPORTER_REVISION + "-" + v.n + "-" + v.revision;
+    const version = await sha(SUPPORTER_REVISION + ":" + v.n + ":" + v.revision);
     if (url.searchParams.get("v") === version) return json({ Success: true, version, unchanged: true });
     const { results } = await env.DB.prepare("SELECT c.uuid, u.name, c.settings FROM customizers c JOIN users u ON u.uuid = c.uuid ORDER BY c.updated DESC LIMIT 2000").all();
     const valid = results.flatMap((r) => {
