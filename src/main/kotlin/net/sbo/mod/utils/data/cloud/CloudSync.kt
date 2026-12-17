@@ -424,7 +424,7 @@ object CloudSync {
     fun onSeKeySet() {
         cloudInfo = null
         if (state().version != 0 || !SboFolder.sameAccount()) return
-        SeApi.get("/cloudSync")
+        SeApi.cloudStatus()
             .toJson<CloudStatusResponse>(ignoreUnknownKeys = true) { response ->
                 // Not a supporter or no save: nothing to offer
                 if (!response.success) return@toJson
@@ -466,7 +466,7 @@ object CloudSync {
         if (checkedThisSession || !autoActive() || pausedReason() != null) return
         checkedThisSession = true
         nextAutoUploadAt = TimeUtil.currentTimeMillis() + TimeUnit.MINUTES.toMillis(AUTO_UPLOAD_MINUTES.toLong())
-        SeApi.get("/cloudSync")
+        SeApi.cloudStatus()
             .toJson<CloudStatusResponse>(ignoreUnknownKeys = true) { response ->
                 if (!response.success) {
                     if (notSupporter(response.code, response.error)) pauseQuietly()
@@ -586,7 +586,7 @@ object CloudSync {
      * 0.8 or older uploaded stays, so a PC that still runs one loses nothing.
      */
     private fun replaceIfOwn(envelope: String, version: Int) {
-        SeApi.get("/cloudSync/${OLD_SLOT}")
+        SeApi.cloudDownload(OLD_SLOT)
             .toJson<CloudSlotResponse>(ignoreUnknownKeys = true) { response ->
                 val sbo = runCatching { json.decodeFromString<CloudEnvelope>(response.data).files[SBO_DATA_FILE] }.getOrNull()
                 val own = sbo != null && runCatching { JsonParser.parseString(sbo).asJsonObject.has(ACCOUNT_FOLDER_KEY) }.getOrDefault(false)
@@ -764,7 +764,7 @@ object CloudSync {
         val known = cloudInfo?.takeIf { System.nanoTime() - it.atNanos < STATUS_MAX_AGE_NANOS && !(refresh && refreshWaitMs() == 0L) }
         if (known != null) return deliverStatus(known.slot, callback)
         lastStatusRequestNanos = System.nanoTime()
-        SeApi.get("/cloudSync")
+        SeApi.cloudStatus()
             .toJson<CloudStatusResponse>(ignoreUnknownKeys = true) { response ->
                 if (!response.success) {
                     val notSupporter = notSupporter(response.code, response.error)
@@ -1078,7 +1078,7 @@ object CloudSync {
     fun compare(decide: Boolean = autoMerge, callback: (CompareResult) -> Unit) {
         pausedReason()?.let { reason -> return SBO.mc.schedule { callback(CompareResult.Failed(reason)) } }
         val from = readSlot
-        SeApi.get("/cloudSync/${from}")
+        SeApi.cloudDownload(from)
             .toJson<CloudSlotResponse>(ignoreUnknownKeys = true) { response ->
                 if (!response.success) {
                     return@toJson SBO.mc.schedule { callback(CompareResult.Failed(friendly(response.error))) }
