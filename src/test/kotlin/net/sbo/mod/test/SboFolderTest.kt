@@ -28,7 +28,7 @@ class SboFolderTest {
         writeText(text)
     }
 
-    /** The files an SBO version before the account folders leaves in config/sbo. */
+    /** The files an SBO version before the account folders leaves in config/se. */
     private fun oldInstall() {
         file("config.jsonc", "{\"General\":{}}")
         file("config.jsonc.bak")
@@ -43,7 +43,7 @@ class SboFolderTest {
 
     private fun names(dir: Path) = dir.listDirectoryEntries().map { it.name }.toSet()
 
-    /** What stays in config/sbo for every account after the old files moved out. */
+    /** What stays in config/se for every account after the old files moved out. */
     private val sharedNames = setOf("config.jsonc", "config.jsonc.bak", "themes", "sounds", "migration-backups")
 
     private fun zipEntries(zip: Path) = ZipFile(zip.toFile()).use { file -> file.entries().toList().map { it.name }.toSet() }
@@ -61,7 +61,7 @@ class SboFolderTest {
         assertEquals("{\"mobsSinceInq\":12}", account.resolve("SboData.json").readText())
         assertEquals("{\"year\":528}", account.resolve("dianaTrackerMayor.json").readText())
         assertTrue(account.resolve("alpha/dianaTrackerMayor.json").exists())
-        // Settings and own themes are the same for every account, they stay in config/sbo
+        // Settings and own themes are the same for every account, they stay in config/se
         assertFalse(account.resolve("themes").exists())
         assertFalse(account.resolve("config.jsonc").exists())
         assertFalse(account.resolve("sounds").exists())
@@ -79,7 +79,7 @@ class SboFolderTest {
             ),
             zipEntries(migration.resolve("files.zip")),
         )
-        assertTrue(migration.resolve("README.txt").readText().contains("Unzip files.zip into config/sbo"))
+        assertTrue(migration.resolve("README.txt").readText().contains("Unzip files.zip into config/se"))
     }
 
     @Test
@@ -136,7 +136,7 @@ class SboFolderTest {
 
     @Test
     fun `the folders of 0_8_1-beta_3 move out of config sbo, a waiting account still gets its copy`() {
-        // beta.3 left the old files in config/sbo, gave account A its copy and kept its lists there
+        // beta.3 left the old files in config/se, gave account A its copy and kept its lists there
         oldInstall()
         file("$accountA/SboData.json", """{"mobsSinceInq":30}""")
         file("legacy-accounts.txt", "$accountA\n$accountB")
