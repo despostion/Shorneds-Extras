@@ -7,9 +7,56 @@ const hex = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => b.t
 const sha = async (s) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, "0")).join("");
 const MAX_BYTES = 1900000;
 const MAX_AUTH_BODY_BYTES = 32768;
+const MAX_CLOUD_BODY_BYTES = MAX_BYTES + 8192;
+const SESSION_TTL_MS = 180 * 24 * 60 * 60 * 1000;
+// Increment whenever the hard-coded supporter list changes, so clients refresh ranks.
+const SUPPORTER_REVISION = "1";
+
+export async function readBoundedBody(request, maxBytes) {
+  const declared = Number(request.headers.get("content-length") || 0);
+  if (Number.isFinite(declared) && declared > maxBytes) return { tooLarge: true, text: "" };
+  if (!request.body) return { tooLarge: false, text: "" };
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        return { tooLarge: true, text: "" };
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return { tooLarge: false, text: new TextDecoder().decode(bytes) };
+}
+
+const tooManyLogins = () => new Response(JSON.stringify({
+  Success: false, success: false, Code: "RATE_LIMITED", Error: "Too many login attempts. Please wait a minute.",
+  error: { code: "RATE_LIMITED", message: "Too many login attempts. Please wait a minute." },
+}), { status: 429, headers: { "Content-Type": "application/json; charset=utf-8", "Retry-After": "60" } });
 const OWNER_UUID = "a42390d29c3349c091cefebb88926859";
 const SUPPORTER_UUIDS = new Set(["ad14e7f9266f4a47bd6972c2dc7d7784"]);
 const isSupporter = (uuid) => SUPPORTER_UUIDS.has(String(uuid).replaceAll("-", "").toLowerCase());
+
+async function takeLoginLimit(env, bucket, window, limit) {
+  const row = await env.DB.prepare(
+    "INSERT INTO login_limits (bucket, window, hits) VALUES (?, ?, 1) " +
+    "ON CONFLICT(bucket, window) DO UPDATE SET hits = login_limits.hits + 1 RETURNING hits"
+  ).bind(bucket, window).first();
+  return (row?.hits ?? limit + 1) <= limit;
+}
 const SYMBOLS = ["★", "☆", "✦", "❤", "✿", "☘", "⚔", "♛", "♔", "♕", "♖", "♗", "♘", "♙", "♚", "♜", "♝", "♞", "♟", "◆", "◇", "◈", "❖", "●", "○", "■", "□", "▲", "△", "▼", "▽", "➤", "➜", "»", "›", "✧", "❀", "❄", "☀"];
 const stripCodes = (s) => s.replace(/&#[0-9a-fA-F]{6}|&[0-9a-fk-or]/g, "");
 
@@ -270,19 +317,26 @@ async function handle(request, env) {
   }
   if (path === "/auth/mojang/start") {
     if (!post) return methodNotAllowed("POST");
+    const now = Date.now(), window = Math.floor(now / 60000) * 60000;
+    const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+    const ipBucket = "ip:" + await sha(ip);
+    // D1 UPSERTs serialize increments across Worker isolates; this is not an in-memory limiter.
+    const ipAllowed = await takeLoginLimit(env, ipBucket, window, 10);
+    const globalAllowed = ipAllowed && await takeLoginLimit(env, "global", window, 120);
+    if (!ipAllowed || !globalAllowed) return tooManyLogins();
     const serverId = "se-" + hex(16);
     await env.DB.batch([
-      env.DB.prepare("DELETE FROM logins WHERE created < ?").bind(Date.now() - 120000),
-      env.DB.prepare("INSERT INTO logins (server_id, created) VALUES (?, ?)").bind(serverId, Date.now()),
+      env.DB.prepare("DELETE FROM logins WHERE created < ?").bind(now - 120000),
+      env.DB.prepare("DELETE FROM login_limits WHERE window < ?").bind(window - 120000),
+      env.DB.prepare("INSERT INTO logins (server_id, created) VALUES (?, ?)").bind(serverId, now),
     ]);
     return json({ success: true, data: { serverId } });
   }
   if (path === "/auth/mojang/finish") {
     if (!post) return methodNotAllowed("POST");
-    const declaredLength = Number(request.headers.get("content-length") || 0);
-    if (declaredLength > MAX_AUTH_BODY_BYTES) return fail("TOO_LARGE", "Login proof is too large");
-    const raw = await request.text();
-    if (new TextEncoder().encode(raw).length > MAX_AUTH_BODY_BYTES) return fail("TOO_LARGE", "Login proof is too large");
+    const bounded = await readBoundedBody(request, MAX_AUTH_BODY_BYTES);
+    if (bounded.tooLarge) return fail("TOO_LARGE", "Login proof is too large");
+    const raw = bounded.text;
     let body;
     try { body = JSON.parse(raw || "{}"); } catch { return fail("BAD_REQUEST", "Bad login proof"); }
     if (!body || typeof body !== "object" || Array.isArray(body)) return fail("BAD_REQUEST", "Bad login proof");
@@ -294,21 +348,20 @@ async function handle(request, env) {
     if (!profile) return fail("NOT_VERIFIED", "Could not verify your Minecraft account");
     const key = hex(32);
     const keyHash = await sha(key);
+    const keyId = hex(16);
+    const created = Date.now();
+    const expiresAt = created + SESSION_TTL_MS;
     // One Minecraft account can be signed in on several PCs. Keep a small set of
     // independent keys instead of invalidating every other installation on login.
     await env.DB.batch([
-      // Upgrade the previous single-key record before replacing it, so an already
-      // signed-in installation remains valid after the first multi-device login.
-      env.DB.prepare("INSERT INTO user_keys (key_hash, uuid, created) SELECT key_hash, uuid, ? FROM users WHERE uuid = ? ON CONFLICT(key_hash) DO NOTHING")
-        .bind(Date.now(), profile.id),
       env.DB.prepare("INSERT INTO users (uuid, name, key_hash) VALUES (?, ?, ?) ON CONFLICT(uuid) DO UPDATE SET name = excluded.name, key_hash = excluded.key_hash")
         .bind(profile.id, profile.name, keyHash),
-      env.DB.prepare("INSERT INTO user_keys (key_hash, uuid, created) VALUES (?, ?, ?) ON CONFLICT(key_hash) DO UPDATE SET uuid = excluded.uuid, created = excluded.created")
-        .bind(keyHash, profile.id, Date.now()),
+      env.DB.prepare("INSERT INTO user_keys (key_hash, uuid, created, key_id, expires_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(key_hash) DO UPDATE SET uuid = excluded.uuid, created = excluded.created, key_id = excluded.key_id, expires_at = excluded.expires_at")
+        .bind(keyHash, profile.id, created, keyId, expiresAt),
       env.DB.prepare("DELETE FROM user_keys WHERE uuid = ? AND key_hash NOT IN (SELECT key_hash FROM user_keys WHERE uuid = ? ORDER BY created DESC, key_hash DESC LIMIT 8)")
         .bind(profile.id, profile.id),
     ]);
-    return json({ success: true, data: { key, uuid: profile.id } });
+    return json({ success: true, data: { key, keyId, expiresAt, uuid: profile.id } });
   }
 
   // Public list everyone's mod reads
@@ -316,7 +369,7 @@ async function handle(request, env) {
     if (request.method !== "GET") return methodNotAllowed("GET");
     // A global revision must change when any player's settings change, not only when the newest row changes.
     const v = await env.DB.prepare("SELECT COUNT(*) AS n, CAST(COALESCE(SUM(updated), 0) AS TEXT) AS revision FROM customizers").first();
-    const version = v.n + "-" + v.revision;
+    const version = SUPPORTER_REVISION + "-" + v.n + "-" + v.revision;
     if (url.searchParams.get("v") === version) return json({ Success: true, version, unchanged: true });
     const { results } = await env.DB.prepare("SELECT c.uuid, u.name, c.settings FROM customizers c JOIN users u ON u.uuid = c.uuid ORDER BY c.updated DESC LIMIT 2000").all();
     const valid = results.flatMap((r) => {
@@ -332,19 +385,38 @@ async function handle(request, env) {
 
   const key = request.headers.get("x-se-key");
   const keyHash = key && await sha(key);
-  // The users.key_hash lookup retains compatibility with keys issued before
-  // multi-device support; user_keys holds the additional active installations.
+  // All accepted sessions live in user_keys so expiry and individual revocation apply uniformly.
+  const now = Date.now();
   const user = keyHash && await env.DB.prepare(
-    "SELECT uuid, name FROM users WHERE key_hash = ? " +
-    "UNION SELECT u.uuid, u.name FROM user_keys k JOIN users u ON u.uuid = k.uuid WHERE k.key_hash = ? LIMIT 1"
-  ).bind(keyHash, keyHash).first();
+    "SELECT u.uuid, u.name FROM user_keys k JOIN users u ON u.uuid = k.uuid WHERE k.key_hash = ? AND k.expires_at > ? LIMIT 1"
+  ).bind(keyHash, now).first();
   if (!user) return fail("INVALID_KEY", "Not signed in");
+
+  if (path === "/auth/keys" && request.method === "GET") {
+    const { results } = await env.DB.prepare(
+      "SELECT key_id AS keyId, created, expires_at AS expiresAt, key_hash FROM user_keys WHERE uuid = ? AND expires_at > ? ORDER BY created DESC"
+    ).bind(user.uuid, now).all();
+    return json({ Success: true, sessions: results.map(({ keyId, created, expiresAt, key_hash }) => ({
+      keyId, createdAt: created, expiresAt, current: key_hash === keyHash,
+    })) });
+  }
+
+  const revokeSession = path.match(/^\\/auth\\/keys\\/([a-f0-9]{32})\\/revoke$/);
+  if (revokeSession && post) {
+    const deleted = await env.DB.prepare("DELETE FROM user_keys WHERE uuid = ? AND key_id = ?")
+      .bind(user.uuid, revokeSession[1]).run();
+    return deleted.meta.changes
+      ? json({ Success: true })
+      : fail("SESSION_NOT_FOUND", "That sign-in session is no longer active");
+  }
+  if (path.startsWith("/auth/keys/")) return methodNotAllowed("GET, POST");
 
   if (path === "/badge") {
     if (request.method !== "GET" && !post) return methodNotAllowed("GET, POST");
     if (!post) return json(await own(env, user));
-    const text = await request.text();
-    if (new TextEncoder().encode(text).length > 8000) return fail("TOO_LARGE", "Settings are too large");
+    const bounded = await readBoundedBody(request, 8000);
+    if (bounded.tooLarge) return fail("TOO_LARGE", "Settings are too large");
+    const text = bounded.text;
     let input; try { input = JSON.parse(text); } catch { return fail("BAD_REQUEST", "Bad request"); }
     const s = normalizeCustomizerSettings(input, isOwner(user.uuid));
     if (!s) return fail("BAD_REQUEST", "Invalid customization settings");
@@ -375,8 +447,11 @@ async function handle(request, env) {
   const row = await env.DB.prepare("SELECT data, version, updated FROM saves WHERE uuid = ? AND slot = ?").bind(user.uuid, slot).first();
   if (!post) return row ? json({ Success: true, data: row.data, version: row.version, updatedAt: row.updated }) : fail("NO_SAVE", "No cloud save yet");
 
-  const body = await request.json().catch(() => null);
-  if (!body || typeof body.data !== "string") return fail("BAD_REQUEST", "Bad request");
+  const bounded = await readBoundedBody(request, MAX_CLOUD_BODY_BYTES);
+  if (bounded.tooLarge) return fail("TOO_LARGE", "Your save is too large for Cloud Sync");
+  let body;
+  try { body = JSON.parse(bounded.text || "{}"); } catch { return fail("BAD_REQUEST", "Bad request"); }
+  if (!body || typeof body !== "object" || Array.isArray(body) || typeof body.data !== "string") return fail("BAD_REQUEST", "Bad request");
   const baseVersion = body.baseVersion ?? 0;
   if (!Number.isSafeInteger(baseVersion) || baseVersion < 0 || (body.force !== undefined && typeof body.force !== "boolean")) {
     return fail("BAD_REQUEST", "Bad request");
