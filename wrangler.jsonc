@@ -8,7 +8,8 @@
     {
       "binding": "DB",
       "database_name": "custom-names",
-      "database_id": "6c656f3b-c558-41f7-b1fc-b2ee6df505be"
+      "database_id": "6c656f3b-c558-41f7-b1fc-b2ee6df505be",
+      "migrations_dir": "server/migrations"
     }
   ]
 }
