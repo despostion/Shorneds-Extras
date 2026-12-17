@@ -342,7 +342,7 @@ object CloudSync {
     // Known info if fresh, otherwise asks the server; skipped on errors
     private fun withCloudInfo(block: (CloudSlotMeta?) -> Unit) {
         cloudInfo?.takeIf { System.nanoTime() - it.atNanos < STATUS_MAX_AGE_NANOS }?.let { return block(it.slot) }
-        SeApi.get("/cloudSync")
+        SeApi.cloudStatus()
             .toJson<CloudStatusResponse>(ignoreUnknownKeys = true) { response ->
                 if (!response.success) return@toJson SBO.logger.warn("[CloudSync] status response is not successfull: ${response.error}")
                 val slot = pickSlot(response.slots)
@@ -364,14 +364,14 @@ object CloudSync {
         busy = "Saving a copy of your cloud save..."
         changed()
         // The save of older versions is copied too, it is deleted along with the other one
-        SeApi.get("/cloudSync/${OLD_SLOT}")
+        SeApi.cloudDownload(OLD_SLOT)
             .toJson<CloudSlotResponse>(ignoreUnknownKeys = true) { old ->
                 if (old.success && old.data.isNotEmpty()) runCatching {
                     File(DataManager.backupDir(), "CloudSaveOld_${LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss"))}.json")
                         .apply { parentFile.mkdirs() }.writeText(old.data)
                 }.onFailure { SBO.logger.warn("[CloudSync] copy of the old save failed: ${it.message}") }
             }
-        SeApi.get("/cloudSync/${readSlot}")
+        SeApi.cloudDownload(readSlot)
             .toJson<CloudSlotResponse>(ignoreUnknownKeys = true) { response ->
                 SBO.mc.schedule {
                     busy = null
@@ -566,7 +566,7 @@ object CloudSync {
      * Uploads the save for older versions on top of [baseVersion]. A conflict with [retry] goes to [replaceIfOwn].
      */
     private fun sendOldFormat(envelope: String, baseVersion: Int, retry: Boolean) {
-        SeApi.post("/cloudSync/${OLD_SLOT}", json.encodeToString(CloudUploadRequest(envelope, baseVersion)))
+        SeApi.cloudUpload(OLD_SLOT, CloudUploadRequest(envelope, baseVersion))
             .toJson<CloudUploadResponse>(ignoreUnknownKeys = true) { response ->
                 when {
                     response.success -> {
@@ -870,7 +870,7 @@ object CloudSync {
             // The first upload to sbov2 starts it. If another PC made it already, the server says so like for any newer save.
             val first = syncedSlot() != SLOT
             val oldBase = if (syncedSlot() == OLD_SLOT) state.version else null
-            SeApi.post("/cloudSync/${SLOT}", json.encodeToString(CloudUploadRequest(envelope, if (first && !force) 0 else state.version, force)))
+            SeApi.cloudUpload(SLOT, CloudUploadRequest(envelope, if (first && !force) 0 else state.version, force))
                 .toJson<CloudUploadResponse>(ignoreUnknownKeys = true) { response ->
                     try {
                         when {
@@ -938,7 +938,7 @@ object CloudSync {
             changed()
         }
         val from = readSlot
-        SeApi.get("/cloudSync/${from}")
+        SeApi.cloudDownload(from)
             .toJson<CloudSlotResponse>(ignoreUnknownKeys = true) { response ->
                 if (!response.success) {
                     if (auto) pauseAuto("download failed: ${friendly(response.error)}")
@@ -1184,10 +1184,10 @@ object CloudSync {
     fun delete() {
         pausedReason()?.let { reason -> return notify("error", reason) }
         // The save of older versions goes too, otherwise this version would load it again as long as there is no sbov2
-        SeApi.post("/cloudSync/${OLD_SLOT}/delete")
+        SeApi.cloudDelete(OLD_SLOT)
             .toJsonObject { response -> if (!response.getBoolean("Success")) SBO.logger.warn("[CloudSync] old save not deleted: ${response.getString("Error")}") }
             .error { SBO.logger.warn("[CloudSync] old save not deleted: ${it.message}") }
-        SeApi.post("/cloudSync/${SLOT}/delete")
+        SeApi.cloudDelete(SLOT)
             .toJsonObject { response ->
                 if (response.getBoolean("Success")) {
                     newSlotExists = null
