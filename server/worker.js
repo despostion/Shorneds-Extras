@@ -57,6 +57,9 @@ async function mojangKeys(env) {
 
 /** Proves the account with Mojang's signatures, without calling Mojang for this player. */
 async function verify(env, b) {
+  // Bound attacker-controlled base64 before decoding or doing signature work.
+  if (!b || typeof b.profileValue !== "string" || b.profileValue.length > 16384 ||
+      typeof b.profileSignature !== "string" || b.profileSignature.length > 4096) return null;
   const { keys } = await mojangKeys(env);
   if (!keys) return null;
   if (!(await anyKey(keys.profilePropertyKeys, b.profileSignature, new TextEncoder().encode(b.profileValue)))) return null;
