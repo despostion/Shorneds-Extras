@@ -33,10 +33,10 @@ object Http {
     private const val REQUEST_TIMEOUT = 30_000L
 
     private val USER_AGENT =
-        "SBO-Kotlin-Mod/${SBO.version}+${SharedConstants.getCurrentVersion().name()}"
+        "Shorneds-Extras/${SBO.version}+${SharedConstants.getCurrentVersion().name()}"
 
     private val EXECUTOR: ExecutorService = Executors.newCachedThreadPool { runnable ->
-        Thread(runnable, "SBO Http Request Thread").apply {
+        Thread(runnable, "SE Http Request Thread").apply {
             isDaemon = true
             priority = Thread.MAX_PRIORITY - 1 // the requests are I/O bound anyways; use a close to max priority for less latency, for example the Party Finder UI sends requests and depends on it being completed before showing things to the user, so it's not all background http requests.
         }
