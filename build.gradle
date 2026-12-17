@@ -470,8 +470,8 @@ dependencies {
     }
 
     runtimeOnly("me.djtheredstoner:DevAuth-fabric:${project.property('devauth.version')}")
-    // Enable the spark dev profiler with se.spark=true in ~/.gradle/gradle.properties or -Psbo.spark=true.
-    if (providers.gradleProperty("sbo.spark").map { "true".equalsIgnoreCase(it) }.getOrElse(false)) {
+    // Enable the spark dev profiler with se.spark=true in ~/.gradle/gradle.properties or -Pse.spark=true.
+    if (providers.gradleProperty("se.spark").map { "true".equalsIgnoreCase(it) }.getOrElse(false)) {
         runtimeOnly("maven.modrinth:spark:${project.property('spark.version')}")
     }
 
