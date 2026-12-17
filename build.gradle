@@ -84,7 +84,7 @@ loom {
     def sourceProject = repositoryDirectory.file("versions/mainProject").asFile.getText("UTF-8").trim()
     accessWidenerPath = mcProject == sourceProject
             ? repositoryDirectory.file("src/main/resources/se.classtweaker").asFile
-            : file("src/main/resources/sbo.classtweaker")
+            : file("src/main/resources/se.classtweaker")
 
     runConfigs.named("client") {
         generateRunConfig.set(true)
