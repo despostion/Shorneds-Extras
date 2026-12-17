@@ -1,7 +1,7 @@
 package net.sbo.mod.test
 
 import net.sbo.mod.mixinbase.MixinHealth
-import net.sbo.mod.mixinbase.SBOMixinPlugin
+import net.sbo.mod.mixinbase.SEMixinPlugin
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
 import org.spongepowered.asm.mixin.MixinEnvironment
@@ -26,10 +26,10 @@ class MixinTest {
     @Test
     fun `mixin discovery is successful`() {
         val classLoader = javaClass.classLoader
-        val discovered = SBOMixinPlugin().mixins
+        val discovered = SEMixinPlugin().mixins
         Assertions.assertTrue(discovered.isNotEmpty()) {
             "Mixin discovery returned nothing, so this test would pass without inspecting a single mixin. " +
-                "SBOMixinPlugin resolves them relative to its own code source, " +
+                "SEMixinPlugin resolves them relative to its own code source, " +
                 "which the mixinTest classpath has to expose."
         }
         discovered.forEach { mixin ->
