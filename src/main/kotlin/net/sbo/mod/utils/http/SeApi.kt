@@ -51,9 +51,13 @@ object SeApi {
                             store[account] = null
                             revoked[account] = "true"
                             outer.complete(response.copy(body = ResponseBody(text.byteInputStream())))
-                        } else if (!retried && "INVALID_KEY" in text) {
+                        } else if ("INVALID_KEY" in text) {
+                            // Do not silently reauthenticate a key that the server no longer accepts.
+                            // Otherwise an installation evicted by the eight-session cap could log
+                            // itself back in on its next request and evict another PC in turn.
                             store[account] = null
-                            attempt(true)
+                            revoked[account] = "true"
+                            outer.complete(response.copy(body = ResponseBody(text.byteInputStream())))
                         } else {
                             outer.complete(response.copy(body = ResponseBody(text.byteInputStream())))
                         }
