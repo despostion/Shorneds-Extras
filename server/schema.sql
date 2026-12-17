@@ -7,3 +7,5 @@ CREATE TABLE IF NOT EXISTS user_keys (key_hash TEXT PRIMARY KEY, uuid TEXT NOT N
 CREATE INDEX IF NOT EXISTS user_keys_uuid_created ON user_keys (uuid, created DESC);
 CREATE INDEX IF NOT EXISTS user_keys_uuid_expiry ON user_keys (uuid, expires_at);
 CREATE TABLE IF NOT EXISTS login_limits (bucket TEXT NOT NULL, window INTEGER NOT NULL, hits INTEGER NOT NULL, PRIMARY KEY (bucket, window));
+CREATE TABLE IF NOT EXISTS revoked_keys (key_hash TEXT PRIMARY KEY, uuid TEXT NOT NULL, expires_at INTEGER NOT NULL, revoked_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS revoked_keys_expiry ON revoked_keys (expires_at);
