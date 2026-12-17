@@ -22,7 +22,7 @@ object SboThemes {
     private const val USER_CSS = "user.css"
     // Bigger CSS files are not read
     private const val MAX_CSS_BYTES = 256 * 1024
-    private const val RESOURCES = "/assets/sbo/ui/themes"
+    private const val RESOURCES = "/assets/se/ui/themes"
     // The backend accepts at most 10 theme files with 64 KB of JSON together, so the mod stays a bit below that
     private const val MAX_SYNC_FILES = 10
     private const val MAX_SYNC_BYTES = 60 * 1024
@@ -261,16 +261,16 @@ object SboThemes {
 
     // SBO's own CSS to look up classes, by file name in the reference folder; WeaveUI's ua.css styles the plain elements
     private val REFERENCE = mapOf(
-        "themes.css" to "/assets/sbo/ui/themes/themes.css",
-        "hub.css" to "/assets/sbo/ui/hub/hub.css",
-        "settings.css" to "/assets/sbo/ui/config/config.css",
-        "partyfinder.css" to "/assets/sbo/ui/partyfinder/partyfinder.css",
-        "profileviewer.css" to "/assets/sbo/ui/profileviewer/profileviewer.css",
-        "events.css" to "/assets/sbo/ui/events/events.css",
-        "achievements.css" to "/assets/sbo/ui/achievements/achievements.css",
-        "sounds.css" to "/assets/sbo/ui/sounds/sounds.css",
-        "cloud.css" to "/assets/sbo/ui/cloud/cloud.css",
-        "customizer.css" to "/assets/sbo/ui/customizer/customizer.css",
+        "themes.css" to "/assets/se/ui/themes/themes.css",
+        "hub.css" to "/assets/se/ui/hub/hub.css",
+        "settings.css" to "/assets/se/ui/config/config.css",
+        "partyfinder.css" to "/assets/se/ui/partyfinder/partyfinder.css",
+        "profileviewer.css" to "/assets/se/ui/profileviewer/profileviewer.css",
+        "events.css" to "/assets/se/ui/events/events.css",
+        "achievements.css" to "/assets/se/ui/achievements/achievements.css",
+        "sounds.css" to "/assets/se/ui/sounds/sounds.css",
+        "cloud.css" to "/assets/se/ui/cloud/cloud.css",
+        "customizer.css" to "/assets/se/ui/customizer/customizer.css",
         "elements.css" to "/assets/weaveui/css/ua.css"
     )
 
