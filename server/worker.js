@@ -60,8 +60,22 @@ async function verify(env, b) {
   if (!keys) return null;
   if (!(await anyKey(keys.profilePropertyKeys, b.profileSignature, new TextEncoder().encode(b.profileValue)))) return null;
   const profile = JSON.parse(new TextDecoder().decode(b64(b.profileValue)));
-  if (Math.abs(Date.now() - profile.timestamp) > 86400000 || !(b.expiresAt > Date.now())) return null;
-  const pub = b64(b.publicKey), payload = new Uint8Array(24 + pub.length);
+  const now = Date.now();
+  if (
+    !/^[a-f0-9]{32}$/i.test(profile.profileId || "") ||
+    !/^[A-Za-z0-9_]{1,16}$/.test(profile.profileName || "") ||
+    !Number.isSafeInteger(profile.timestamp) ||
+    Math.abs(now - profile.timestamp) > 86400000 ||
+    !Number.isSafeInteger(b.expiresAt) ||
+    b.expiresAt <= now ||
+    typeof b.serverId !== "string" ||
+    typeof b.publicKey !== "string" ||
+    typeof b.keySignature !== "string" ||
+    typeof b.proof !== "string"
+  ) return null;
+  const pub = b64(b.publicKey);
+  if (pub.length < 128 || pub.length > 1024) return null;
+  const payload = new Uint8Array(24 + pub.length);
   payload.set(profile.profileId.match(/../g).map((h) => parseInt(h, 16)), 0);
   new DataView(payload.buffer).setBigInt64(16, BigInt(b.expiresAt));
   payload.set(pub, 24);
