@@ -24,7 +24,7 @@
     "issues": "https://github.com/despostion/Shorneds-Extras/issues"
   },
   "license": "Apache-2.0",
-  "icon": "assets/sbo/icon.png",
+  "icon": "assets/se/icon.png",
   "environment": "client",
   "entrypoints": {
     "client": [
@@ -45,11 +45,11 @@
   },
   "mixins": [
     {
-      "config": "sbo.mixins.json",
+      "config": "se.mixins.json",
       "environment": "client"
     }
   ],
-  "accessWidener": "sbo.classtweaker",
+  "accessWidener": "se.classtweaker",
   "depends": {
     "fabricloader": ">=${fabric_loader_constraint}",
     "minecraft": "${mc_version_constraint}",
