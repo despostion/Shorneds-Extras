@@ -254,7 +254,7 @@ object CloudSync {
                         return@result
                     }
                     Chat.chat("§6[SE] §eActive sign-in sessions: ${sessions.size()}/8")
-                    if (sessions.isEmpty) {
+                    if (sessions.size() == 0) {
                         Chat.chat("§7No active sessions.")
                         return@result
                     }
