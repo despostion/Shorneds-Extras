@@ -109,15 +109,23 @@ object SeApi {
      * The login token only goes to Mojang.
      */
     private fun login() {
+        val account = Player.accountUuid()
+        val profileId = SBO.mc.user.profileId.toString().replace("-", "").lowercase()
+        val accessToken = SBO.mc.user.accessToken
+        if (account != profileId) {
+            finished(false)
+            return
+        }
+
         Http.sendPostRequest(
             "https://api.minecraftservices.com/player/certificates",
             "",
-            mapOf("Authorization" to "Bearer ${SBO.mc.user.accessToken}"),
+            mapOf("Authorization" to "Bearer $accessToken"),
         )
             .result { response ->
                 val text = response.body?.string().orEmpty()
                 runCatching { certificate(text) }
-                    .onSuccess { start(it) }
+                    .onSuccess { start(it, account, profileId) }
                     .onFailure {
                         SBO.logger.warn("[SE] no certificate from Mojang, status ${response.code}: ${it.javaClass.simpleName}")
                         finished(false)
@@ -145,27 +153,28 @@ object SeApi {
     private fun pem(text: String): ByteArray =
         Base64.getMimeDecoder().decode(text.lines().filterNot { it.startsWith("-----") }.joinToString(""))
 
-    private fun start(keys: Certificate) {
+    private fun start(keys: Certificate, account: String, profileId: String) {
+        if (Player.accountUuid() != account) return finished(false)
         Http.sendPostRequest("$URL/auth/mojang/start")
             .result { response ->
                 runCatching { data(response.body?.string().orEmpty()).get("serverId").asString }
-                    .onSuccess { profile(keys, it) }
+                    .onSuccess { profile(keys, it, account, profileId) }
                     .onFailure { finished(false) }
             }
             .error { finished(false) }
     }
 
     /** The signed profile from Mojang proves which name belongs to the account. */
-    private fun profile(keys: Certificate, serverId: String) {
-        val id = SBO.mc.user.profileId.toString().replace("-", "")
-        Http.sendGetRequest("https://sessionserver.mojang.com/session/minecraft/profile/$id?unsigned=false")
+    private fun profile(keys: Certificate, serverId: String, account: String, profileId: String) {
+        if (Player.accountUuid() != account) return finished(false)
+        Http.sendGetRequest("https://sessionserver.mojang.com/session/minecraft/profile/$profileId?unsigned=false")
             .result { response ->
                 runCatching {
                     val textures = JsonParser.parseString(response.body?.string().orEmpty()).asJsonObject
                         .getAsJsonArray("properties")
                         .map { it.asJsonObject }
                         .first { it.get("name").asString == "textures" }
-                    finish(keys, serverId, textures.get("value").asString, textures.get("signature").asString)
+                    finish(keys, serverId, textures.get("value").asString, textures.get("signature").asString, account, profileId)
                 }.onFailure {
                     SBO.logger.warn("[SE] login failed: ${it.message}")
                     finished(false)
@@ -174,7 +183,7 @@ object SeApi {
             .error { finished(false) }
     }
 
-    private fun finish(keys: Certificate, serverId: String, value: String, signature: String) {
+    private fun finish(keys: Certificate, serverId: String, value: String, signature: String, account: String, profileId: String) {
         val proof = Signature.getInstance("SHA256withRSA").run {
             initSign(keys.privateKey)
             update(serverId.toByteArray())
@@ -195,13 +204,19 @@ object SeApi {
         Http.sendPostRequest("$URL/auth/mojang/finish", body)
             .result { response ->
                 val text = response.body?.string().orEmpty()
-                val key = runCatching { data(text).get("key").asString }.getOrNull()
-                if (key == null) {
-                    SBO.logger.warn("[SE] login refused: $text")
+                val result = runCatching { data(text) }.getOrNull()
+                val key = result?.get("key")?.asString
+                val uuid = result?.get("uuid")?.asString?.replace("-", "")?.lowercase()
+                if (key.isNullOrBlank() || uuid != profileId || Player.accountUuid() != account) {
+                    SBO.logger.warn("[SE] login refused: response did not match the active Minecraft account")
                     return@result finished(false)
                 }
                 SBO.mc.execute {
-                    store[Player.accountUuid()] = key
+                    if (Player.accountUuid() != account) {
+                        finished(false)
+                        return@execute
+                    }
+                    store[account] = key
                     finished(true)
                     CloudSync.onSeKeySet()
                 }
