@@ -269,7 +269,8 @@ internal object CustomizerRecolor {
         val nick = customizer?.nick?.takeIf { !foreign }
         var nickApplied = false
         if (nick != null) {
-            val chars = nickChars(nick, read[foundName.first].style)
+            // A visible alias marker prevents a custom display name from impersonating the real account name.
+            val chars = nickChars("~$nick", read[foundName.first].style)
             if (chars.isNotEmpty()) {
                 repeat(foundName.last - foundName.first + 1) { read.removeAt(foundName.first) }
                 read.addAll(foundName.first, chars)
