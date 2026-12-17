@@ -1,4 +1,4 @@
-# Contributing to SkyblockOverhaul
+# Contributing to Shorned's Extras
 
 Thanks for your interest in contributing! This document will help you get started with development.
 
@@ -14,8 +14,8 @@ Thanks for your interest in contributing! This document will help you get starte
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/SkyblockOverhaul/SBO.git
-cd SBO
+git clone https://github.com/despostion/Shorneds-Extras.git
+cd Shorneds-Extras
 ```
 
 ### 2. Open in IntelliJ IDEA
@@ -50,7 +50,7 @@ Built JARs will be in `build/versions/`.
 ## Project Structure
 
 ```
-SBO-Kotlin/
+Shorneds-Extras/
 ├── src/
 │   └── main/
 │       └── kotlin/
@@ -60,7 +60,7 @@ SBO-Kotlin/
 │           └── net/sbo/mod/
 │               ├── SBO.kt                # Main mod entry point
 │               ├── config/                # Config framework and settings GUI
-│               ├── customizer/            # SBO Customizer
+│               ├── customizer/            # Name customizer
 │               ├── diana/                 # Diana event logic
 │               │   ├── burrows/           # Burrow detection
 │               │   ├── guesses/           # Spade and arrow guesses
