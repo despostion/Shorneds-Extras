@@ -74,6 +74,12 @@ object SeApi {
     fun saveCustomizer(settings: CustomizerSettings): HttpRequestHandle =
         post("/badge", json.encodeToString(settings))
 
+    /** Active SE sign-in sessions for this Minecraft account; each can be revoked independently. */
+    fun sessions(): HttpRequestHandle = get("/auth/keys")
+
+    /** Revoke one sign-in session by its opaque server-issued ID. */
+    fun revokeSession(keyId: String): HttpRequestHandle = post("/auth/keys/${encode(keyId)}/revoke")
+
     fun cloudStatus(): HttpRequestHandle = get("/cloudSync")
 
     fun cloudDownload(slot: String): HttpRequestHandle = get("/cloudSync/${encode(slot)}")
