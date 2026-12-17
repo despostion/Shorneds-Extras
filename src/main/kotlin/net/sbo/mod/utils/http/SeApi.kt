@@ -26,6 +26,7 @@ import java.nio.charset.StandardCharsets
 object SeApi {
     private const val URL = "https://custom-names.taemadethisacc.workers.dev"
     private val store = LocalStore("se-auth.json")
+    private val revoked = LocalStore("se-auth-revoked.json")
     private val waiting = mutableMapOf<String, MutableList<(Boolean) -> Unit>>()
     private val json = Json { encodeDefaults = false }
 
@@ -46,7 +47,11 @@ object SeApi {
                 send(mapOf("x-se-key" to key(account)))
                     .result { response ->
                         val text = response.body?.string().orEmpty()
-                        if (!retried && "INVALID_KEY" in text) {
+                        if ("SESSION_REVOKED" in text) {
+                            store[account] = null
+                            revoked[account] = "true"
+                            outer.complete(response.copy(body = ResponseBody(text.byteInputStream())))
+                        } else if (!retried && "INVALID_KEY" in text) {
                             store[account] = null
                             attempt(true)
                         } else {
@@ -77,6 +82,13 @@ object SeApi {
     /** Active SE sign-in sessions for this Minecraft account; each can be revoked independently. */
     fun sessions(): HttpRequestHandle = get("/auth/keys")
 
+    /** Explicitly permit this PC to sign in again after its session was revoked. */
+    fun signInAgain() {
+        val account = Player.accountUuid()
+        revoked[account] = null
+        store[account] = null
+    }
+
     /** Revoke one sign-in session by its opaque server-issued ID. */
     fun revokeSession(keyId: String): HttpRequestHandle = post("/auth/keys/${encode(keyId)}/revoke")
 
@@ -93,6 +105,7 @@ object SeApi {
 
     /** One login at a time, everyone waiting gets its outcome. */
     private fun ensureKey(account: String, done: (Boolean) -> Unit) {
+        if (revoked[account] == "true") return done(false)
         if (key(account).isNotBlank()) return done(true)
         val first = synchronized(waiting) {
             val callbacks = waiting.getOrPut(account) { mutableListOf() }
