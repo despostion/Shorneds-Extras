@@ -77,13 +77,13 @@ function normalizePartColor(value, part) {
  */
 export function normalizeCustomizerSettings(input, owner = false) {
   try {
-    if (!isRecord(input) || typeof input.color !== "string" || !validHex(input.color) ||
+    if (!isRecord(input) || typeof input.enabled !== "boolean" || !validHex(input.color) ||
         typeof input.stat !== "string" || input.stat.length > 64) return null;
     const out = { color: input.color, stat: input.stat };
     const boolFields = ["enabled", "colorName", "colorLevel", "teamTag"];
     for (const key of boolFields) {
-      if (input[key] != null && typeof input[key] !== "boolean") return null;
-      if (input[key] != null) out[key] = input[key];
+      if (Object.hasOwn(input, key) && typeof input[key] !== "boolean") return null;
+      if (Object.hasOwn(input, key)) out[key] = input[key];
     }
     if (input.colorTo != null) {
       if (!validHex(input.colorTo)) return null;
@@ -98,6 +98,7 @@ export function normalizeCustomizerSettings(input, owner = false) {
       const places = {};
       for (const [part, value] of Object.entries(input.in)) {
         if (!["logo", "name", "level", "rank", "stat"].includes(part)) continue;
+        if (part === "stat" && value === null) { places[part] = null; continue; }
         if (!validPlaces(value, part === "stat")) return null;
         places[part] = value;
       }
@@ -138,9 +139,9 @@ export function normalizeCustomizerSettings(input, owner = false) {
       out.nick = input.nick;
     }
     if (owner) {
-      if (input.ownerLabel != null && typeof input.ownerLabel !== "string") return null;
-      if (input.ownerColor != null && !validHex(input.ownerColor)) return null;
-      if (input.ownerIcon != null && !SYMBOLS.includes(input.ownerIcon)) return null;
+      if (Object.hasOwn(input, "ownerLabel") && typeof input.ownerLabel !== "string") return null;
+      if (Object.hasOwn(input, "ownerColor") && !validHex(input.ownerColor)) return null;
+      if (Object.hasOwn(input, "ownerIcon") && !SYMBOLS.includes(input.ownerIcon)) return null;
       if (input.ownerLabel != null) out.ownerLabel = input.ownerLabel.replace(/[^A-Za-z0-9_]/g, "").slice(0, 16) || "OWNER";
       if (input.ownerColor != null) out.ownerColor = input.ownerColor;
       if (input.ownerIcon != null) out.ownerIcon = input.ownerIcon;
@@ -151,7 +152,7 @@ export function normalizeCustomizerSettings(input, owner = false) {
   }
 }
 
-function readCustomizerSettings(raw, owner = false) {
+export function readCustomizerSettings(raw, owner = false) {
   try {
     return normalizeCustomizerSettings(JSON.parse(raw), owner);
   } catch {
