@@ -2,6 +2,10 @@ package net.sbo.mod.utils.http
 
 import com.google.gson.Gson
 import com.google.gson.JsonParser
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import net.sbo.mod.customizer.CustomizerSettings
+import net.sbo.mod.utils.data.CloudUploadRequest
 import net.sbo.mod.SBO
 import net.sbo.mod.utils.Player
 import net.sbo.mod.utils.data.LocalStore
@@ -12,6 +16,8 @@ import java.security.Signature
 import java.security.spec.PKCS8EncodedKeySpec
 import java.time.Instant
 import java.util.Base64
+import java.net.URLEncoder
+import java.nio.charset.StandardCharsets
 
 /**
  * Client for the Shorned's Extras backend: Cloud Sync and the name customizer.
@@ -21,6 +27,7 @@ object SeApi {
     private const val URL = "https://custom-names.taemadethisacc.workers.dev"
     private val store = LocalStore("se-auth.json")
     private val waiting = mutableListOf<(Boolean) -> Unit>()
+    private val json = Json { encodeDefaults = false }
 
     fun key(): String = store[Player.accountUuid()].orEmpty()
 
@@ -56,6 +63,26 @@ object SeApi {
         val body = Gson().toJson(mapOf("Success" to false, "Error" to message))
         return HttpResponse(200, "OK", ResponseBody(body.byteInputStream()))
     }
+
+
+    fun customizers(knownVersion: String?): HttpRequestHandle =
+        publicGet("/badges" + knownVersion?.let { "?v=${encode(it)}" }.orEmpty())
+
+    fun ownCustomizer(): HttpRequestHandle = get("/badge")
+
+    fun saveCustomizer(settings: CustomizerSettings): HttpRequestHandle =
+        post("/badge", json.encodeToString(settings))
+
+    fun cloudStatus(): HttpRequestHandle = get("/cloudSync")
+
+    fun cloudDownload(slot: String): HttpRequestHandle = get("/cloudSync/${encode(slot)}")
+
+    fun cloudUpload(slot: String, request: CloudUploadRequest): HttpRequestHandle =
+        post("/cloudSync/${encode(slot)}", json.encodeToString(request))
+
+    fun cloudDelete(slot: String): HttpRequestHandle = post("/cloudSync/${encode(slot)}/delete")
+
+    private fun encode(value: String): String = URLEncoder.encode(value, StandardCharsets.UTF_8)
 
     /** One login at a time, everyone waiting gets its outcome. */
     private fun ensureKey(done: (Boolean) -> Unit) {
