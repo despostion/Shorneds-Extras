@@ -397,7 +397,7 @@ Renamed or moved settings need a step in `SettingsMigration.kt`.
 
 ## Mixins
 
-Mixins are Java classes in `src/main/java/net/sbo/mod/mixin/`. The mixin config is `src/main/resources/sbo.mixins.json`.
+Mixins are Java classes in `src/main/java/net/sbo/mod/mixin/`. The mixin config is `src/main/resources/se.mixins.json`.
 
 ### Adding a New Mixin
 
@@ -411,7 +411,7 @@ Mixins are Java classes in `src/main/java/net/sbo/mod/mixin/`. The mixin config 
    }
    ```
 
-2. There is no need to add the mixin to `sbo.mixins.json`. `SBOMixinPlugin` finds all mixins in the package.
+2. There is no need to add the mixin to `se.mixins.json`. `SBOMixinPlugin` finds all mixins in the package.
 
 ---
 
