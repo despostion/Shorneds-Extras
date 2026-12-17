@@ -53,7 +53,7 @@ object Http {
         followRedirects(HttpClient.Redirect.NORMAL)
     }
 
-    // The JDK may forward custom headers on redirects, so requests carrying either backend's key never follow one.
+    // The JDK may forward custom headers on redirects, so requests carrying an API key or Authorization credential never follow one.
     private val NO_REDIRECT_CLIENT = createRefreshingHttpClient {
         executor(EXECUTOR)
         connectTimeout(Duration.ofMillis(CONNECT_TIMEOUT))
@@ -185,7 +185,7 @@ object Http {
                 else -> HTTP_3_OR_2
             }
 
-            val client = if (headers.keys.any { it.startsWith("x-sbo-", ignoreCase = true) || it.equals("x-se-key", ignoreCase = true) }) {
+            val client = if (headers.keys.any { it.startsWith("x-sbo-", ignoreCase = true) || it.equals("x-se-key", ignoreCase = true) || it.equals("Authorization", ignoreCase = true) }) {
                 NO_REDIRECT_CLIENT
             } else {
                 CLIENT
