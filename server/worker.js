@@ -114,6 +114,10 @@ async function handle(request, env) {
     // One Minecraft account can be signed in on several PCs. Keep a small set of
     // independent keys instead of invalidating every other installation on login.
     await env.DB.batch([
+      // Upgrade the previous single-key record before replacing it, so an already
+      // signed-in installation remains valid after the first multi-device login.
+      env.DB.prepare("INSERT INTO user_keys (key_hash, uuid, created) SELECT key_hash, uuid, ? FROM users WHERE uuid = ? ON CONFLICT(key_hash) DO NOTHING")
+        .bind(Date.now(), profile.id),
       env.DB.prepare("INSERT INTO users (uuid, name, key_hash) VALUES (?, ?, ?) ON CONFLICT(uuid) DO UPDATE SET name = excluded.name, key_hash = excluded.key_hash")
         .bind(profile.id, profile.name, keyHash),
       env.DB.prepare("INSERT INTO user_keys (key_hash, uuid, created) VALUES (?, ?, ?) ON CONFLICT(key_hash) DO UPDATE SET uuid = excluded.uuid, created = excluded.created")
