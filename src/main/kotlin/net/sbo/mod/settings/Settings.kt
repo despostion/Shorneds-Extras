@@ -15,6 +15,7 @@ object Settings : Config("config") {
     init {
         // Changes also go into the saved config that was saved or loaded last in the settings
         autosaveTo = { DataManager.sboData.configName }
+        category(Dungeons)
         category(Burrows)
         category(Warps)
         category(RareMobs)
