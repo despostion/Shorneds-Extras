@@ -186,7 +186,7 @@
         },
         {
             "type": "bitmap",
-            "file": "sbo:font/symbols.png",
+            "file": "se:font/symbols.png",
             "height": 8,
             "ascent": 5,
             "chars": ["✿❀✦✧☾☘♛♚✪✌☕✈"]
