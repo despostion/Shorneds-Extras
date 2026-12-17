@@ -126,6 +126,9 @@ test("malformed stored JSON and malformed records are rejected individually", ()
   assert.ok(readCustomizerSettings(good));
   assert.equal(readCustomizerSettings("{not-json"), null);
   assert.equal(readCustomizerSettings(JSON.stringify({ ...valid(), colors: { name: 5 } })), null);
+  const damagedSymbol = readCustomizerSettings(JSON.stringify({ ...valid(), look: { size: 0.6, before: "â—†" } }));
+  assert.ok(damagedSymbol);
+  assert.equal(damagedSymbol.look.before, undefined);
   const rows = [good, "{bad", JSON.stringify({ ...valid(), look: { size: 4 } }), good];
   const usable = rows.flatMap((row) => {
     const settings = readCustomizerSettings(row);
