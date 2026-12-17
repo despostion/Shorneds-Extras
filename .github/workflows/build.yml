@@ -22,6 +22,8 @@ jobs:
           node-version: '24'
       - name: test Worker validation
         run: node --test server/worker.test.js
+      - name: validate Wrangler configuration and Worker bundle
+        run: npx --yes wrangler@4 deploy --dry-run --outdir=worker-dist
 
   # One job per MC version, each on its own runner, so the jars are ready sooner
   build:
