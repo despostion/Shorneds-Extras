@@ -25,7 +25,7 @@ import net.sbo.mod.customizer.CustomizerSettings
 import net.sbo.mod.customizer.OwnCustomizerResponse
 import net.sbo.mod.customizer.PartColor
 import net.sbo.mod.utils.data.SboFolder
-import net.sbo.mod.utils.http.SboApi
+import net.sbo.mod.utils.http.SeApi
 import net.sbo.mod.guis.look.closeButton
 import net.sbo.mod.guis.ScreenBack
 
@@ -122,7 +122,7 @@ private val App = component("Customizer") {
 
     useEffect {
         onCleanup { mounted.current = false }
-        SboApi.ownCustomizer()
+        SeApi.ownCustomizer()
             .toJson<OwnCustomizerResponse>(ignoreUnknownKeys = true) { mc.execute { loaded(it) } }
             .error { mc.execute { if (mounted.current) load = Load.Failed("Could not reach the SE server: ${it.message}", false) } }
     }
@@ -135,7 +135,7 @@ private val App = component("Customizer") {
             return
         }
         saving = true
-        SboApi.saveCustomizer(settings.forPublishing(account))
+        SeApi.saveCustomizer(settings.forPublishing(account))
             .toJson<OwnCustomizerResponse>(ignoreUnknownKeys = true) { response ->
                 mc.execute {
                     if (!sameAccount()) return@execute
