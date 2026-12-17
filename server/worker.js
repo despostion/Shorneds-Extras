@@ -7,7 +7,7 @@ const hex = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => b.t
 const sha = async (s) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, "0")).join("");
 const MAX_BYTES = 1900000;
 const MAX_AUTH_BODY_BYTES = 32768;
-const MAX_CLOUD_BODY_BYTES = MAX_BYTES + 8192;
+const MAX_CLOUD_BODY_BYTES = MAX_BYTES * 3 + 65536;
 const SESSION_TTL_MS = 180 * 24 * 60 * 60 * 1000;
 // Increment whenever the hard-coded supporter list changes, so clients refresh ranks.
 const SUPPORTER_REVISION = "1";
@@ -328,6 +328,7 @@ async function handle(request, env) {
     await env.DB.batch([
       env.DB.prepare("DELETE FROM logins WHERE created < ?").bind(now - 120000),
       env.DB.prepare("DELETE FROM login_limits WHERE window < ?").bind(window - 120000),
+      env.DB.prepare("DELETE FROM revoked_keys WHERE expires_at < ?").bind(now),
       env.DB.prepare("INSERT INTO logins (server_id, created) VALUES (?, ?)").bind(serverId, now),
     ]);
     return json({ success: true, data: { serverId } });
@@ -387,6 +388,9 @@ async function handle(request, env) {
   const keyHash = key && await sha(key);
   // All accepted sessions live in user_keys so expiry and individual revocation apply uniformly.
   const now = Date.now();
+  const revoked = keyHash && await env.DB.prepare("SELECT 1 FROM revoked_keys WHERE key_hash = ? AND expires_at > ?")
+    .bind(keyHash, now).first();
+  if (revoked) return fail("SESSION_REVOKED", "This sign-in session was revoked");
   const user = keyHash && await env.DB.prepare(
     "SELECT u.uuid, u.name FROM user_keys k JOIN users u ON u.uuid = k.uuid WHERE k.key_hash = ? AND k.expires_at > ? LIMIT 1"
   ).bind(keyHash, now).first();
@@ -401,13 +405,17 @@ async function handle(request, env) {
     })) });
   }
 
-  const revokeSession = path.match(/^\\/auth\\/keys\\/([a-f0-9]{32})\\/revoke$/);
+  const revokeSession = path.match(/^\/auth\/keys\/([a-f0-9]{32})\/revoke$/);
   if (revokeSession && post) {
-    const deleted = await env.DB.prepare("DELETE FROM user_keys WHERE uuid = ? AND key_id = ?")
-      .bind(user.uuid, revokeSession[1]).run();
-    return deleted.meta.changes
-      ? json({ Success: true })
-      : fail("SESSION_NOT_FOUND", "That sign-in session is no longer active");
+    const keyRow = await env.DB.prepare("SELECT key_hash, expires_at FROM user_keys WHERE uuid = ? AND key_id = ?")
+      .bind(user.uuid, revokeSession[1]).first();
+    if (!keyRow) return fail("SESSION_NOT_FOUND", "That sign-in session is no longer active");
+    await env.DB.batch([
+      env.DB.prepare("INSERT OR REPLACE INTO revoked_keys (key_hash, uuid, expires_at, revoked_at) VALUES (?, ?, ?, ?)")
+        .bind(keyRow.key_hash, user.uuid, keyRow.expires_at, now),
+      env.DB.prepare("DELETE FROM user_keys WHERE uuid = ? AND key_id = ?").bind(user.uuid, revokeSession[1]),
+    ]);
+    return json({ Success: true });
   }
   if (path.startsWith("/auth/keys/")) return methodNotAllowed("GET, POST");
 
