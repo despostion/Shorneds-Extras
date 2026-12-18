@@ -7,9 +7,10 @@ import net.sbo.mod.settings.categories.*
 import net.sbo.mod.utils.data.DataManager
 
 object Settings : Config("config") {
+    // Read the installed build's Fabric metadata; do not maintain a separate, hardcoded UI version.
     override val name: String
         get() = "Shorned's Extras ${SBO.version} for MC ${SBO.mcVersion}"
-    override val description = "A modular Hypixel SkyBlock client mod with quality-of-life tools, trackers, and plugins."
+    override val description = "A modular Fabric client mod for Hypixel SkyBlock with quality-of-life tools, trackers, and plugins."
     override val version: Int get() = SettingsMigration.VERSION
 
     init {

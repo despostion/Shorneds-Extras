@@ -29,15 +29,17 @@ object SettingsChanges {
     fun init() {
         val current = current ?: return
         val data = DataManager.sboData
+        val firstRelease = ModVersion.parse("0.1.0") ?: current.lineStart
         if (data.settingsVersion != SBO.version) {
             val last = ModVersion.parse(data.settingsVersion)
             if (last == null && !Settings.existed) {
-                // A new install, every setting is new so none is
+                // A new install has no earlier changes to show.
                 data.settingsPreviousVersion = SBO.version
             } else {
                 data.settingsPreviousVersion = data.settingsVersion
-                // Only what arrived since the version the player ran, a setting turned back on isn't turned off again
-                if (General.disableNewSettings) turnOffNew(last ?: current.lineStart, current)
+                // Older configs without a recorded version start at SE 0.1.0.
+                // Only settings added after the previous version are affected by the master toggle.
+                if (General.disableNewSettings) turnOffNew(last ?: firstRelease, current)
             }
             data.settingsVersion = SBO.version
             data.save()
@@ -45,7 +47,7 @@ object SettingsChanges {
         val previous = ModVersion.parse(data.settingsPreviousVersion)
         after = when (previous) {
             current -> null
-            null -> current.lineStart
+            null -> firstRelease
             else -> minOf(previous, current.lineStart)
         }
     }
@@ -69,16 +71,11 @@ object SettingsChanges {
      * version it came in, a short name and a description shown under the name. Listed like the settings by their version.
      */
     private val NOTES = listOf(
-        Triple("0.8.1-beta.6", "New Hub", "SBO knows the Hub after the Hypixel update: the fairy forest goes further east and the old colosseum is gone."),
-        Triple("0.8.1-beta.6", "Arrow Guesses", "Guesses in the new part of the fairy forest are valid now. Before they were thrown away as outside the Hub."),
-        Triple("0.8.1-beta.6", "Look For Max Chains", "Uses the burrow spots of the new Hub. Spots in the new forest are shown, the ones of the old colosseum are gone."),
-        Triple("0.8.1-beta.6", "Warp By Travel Time", "Knows the ground and the trees of the new Hub, so flying times there are right."),
-        Triple("0.8.1-beta.6", "Hub Island Only", "The Chunk Cache keeps the chunks of the new Hub island and drops the ones that are gone."),
-        Triple("0.8.1-beta.7", "Diana Stats", "Mobs since Inquisitor, King, Manticore and Sphinx count again with Autopet. A pet item swap like the Four-Eyed Fish no longer brings back an old pet from the Hypixel API."),
-        Triple("0.8.1-beta.7", "Bestiary", "Leveled mobs like [Lv315] Exalted Sphinx no longer show up as +0 rows."),
-        Triple("0.8.1-beta.8", "Diana Stats", "No more fake b2b2b in chat. SBO only trusts your pet from Autopet, the tab list or /pets. Until it knows your pet every mob counts."),
-        Triple("0.8.1-beta.9", "Diana Stats", "The pet from the tab list is read right. Another line like Burrows Dug was taken as your pet before. Saved pets are forgotten once."),
-        Triple("0.8.1", "Rare Drops", "A custom drop message that starts with RARE DROP! no longer counts as a new drop. Before, it froze the game and spammed party chat."),
+        Triple("0.1.1", "Dungeon Run Splits", "Added a movable dungeon timer with Blood Door, Blood Clear, Boss Entry, and run completion splits. It starts when Mort announces the map and is off by default."),
+        Triple("0.1.2", "GitHub Update Checker", "Shorned's Extras now checks GitHub for the latest stable release with a build for your Minecraft version and announces compatible updates in-game."),
+        Triple("0.1.2", "SE Branding", "Updated in-game messages and command identity to Shorned's Extras, using the SE prefix."),
+        Triple("0.1.3", "GitHub Releases", "Added automated release publishing with built Fabric jars for supported Minecraft versions."),
+        Triple("0.1.4", "Independent SE Identity", "Migrated the mod's Fabric ID, resources, and data/config handling to Shorned's Extras. Customizer and cloud-sync services now use the SE backend.")
     )
 
     /** The [NOTES] since the last update as name and description, newest first. Empty on a new install. */
