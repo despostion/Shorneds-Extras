@@ -54,7 +54,7 @@ object WardrobeKeybinds {
                 if (code in InputConstants.KEY_1..InputConstants.KEY_9) code - InputConstants.KEY_1 + 1 else return false
             }
             Keybinds.WardrobeStyle.HOTBAR -> {
-                mc.options.keyHotbarSlots.indexOfFirst { it.getKey() == pressed }.takeIf { it >= 0 }?.plus(1) ?: return false
+                mc.options.keyHotbarSlots.indexOfFirst { it.matches(pressed) }.takeIf { it >= 0 }?.plus(1) ?: return false
             }
             Keybinds.WardrobeStyle.CUSTOM -> {
                 Keybinds.wardrobeCustomKeys.indexOfFirst { InputConstants.getKey(it) == pressed }
