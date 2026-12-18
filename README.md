@@ -75,6 +75,6 @@ For the development setup, project layout, code conventions, and pull-request pr
 
 Shorned's Extras is an independent project. It reuses selected publicly available assets from [SkyblockOverhaul](https://github.com/SkyblockOverhaul/SBO) and uses [WeaveUI](https://github.com/SkyblockOverhaul/SBO-WeaveUI) as a separate UI library dependency. The original authors retain their copyright and attribution for their work; applicable upstream notices and licenses continue to apply.
 
-The repository's current top-level license is **Apache-2.0**. A proposed move to GPL-3.0-or-later is being evaluated separately; do not treat that future change as effective until the repository's LICENSE and packaged metadata are updated in a reviewed change. Third-party code, fonts, assets, and dependencies may carry separate terms. See [LICENSE](LICENSE) and [LICENSE-REVIEW.md](LICENSE-REVIEW.md) for the current status.
+The repository's current top-level license is **Apache-2.0**. Third-party code, fonts, assets, and dependencies may carry separate terms. See [LICENSE](LICENSE) and the applicable upstream notices for details.
 
 Maintained by [Shorned](https://github.com/despostion) and contributors.
