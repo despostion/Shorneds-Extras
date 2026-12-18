@@ -180,8 +180,9 @@ object HubGui {
                 openParties = lastOpenParties
             }
         }
-        val notes = listOf("Branding and UI" to "Shorned's Extras branding, updated colors, and a refreshed settings hub.", "Commands" to "Use /se to open the mod; public command aliases now use the SE prefix.", "Features" to "The hub focuses on the tools we plan to keep.")
-        val news = emptyList<Pair<String, String>>()
+        // Keep the hub's What's New card in sync with the same versioned notes and settings as the Settings screen.
+        val notes = SettingsChanges.releaseNotes()
+        val news = SettingsChanges.newSettings()
         openCommandsOnNextOpen = false
         useSboScale()
         useSboTheme("hub")
@@ -314,8 +315,6 @@ object HubGui {
             }
         }
     }
-
-    private const val RELEASES = "https://github.com/SkyblockOverhaul/SBO/releases"
 
     private fun countEntries(category: Category): Int = category.entries.size + category.children.sumOf(::countEntries)
 
