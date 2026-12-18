@@ -2,9 +2,9 @@
 
 A comparison of notable user-facing features across six open-source Hypixel SkyBlock mods, grouped by category, with which reference mods offer each feature and whether **Shorned's Extras (SE)** already has an equivalent.
 
-**Legend:** `●` = feature is present in that mod; `#` = number of the six reference mods with the feature; `✓` = SE has a known equivalent. A blank cell means the feature was not identified in the reviewed feature inventory; it does not prove the mod can never provide it.
+**Legend:** `●` = feature is present in that mod; `#` = number of the six reference mods with the feature; `✓` = SE has a known equivalent for the grouped feature; `◐` = SE has a related or partial implementation, but not the full grouped feature. A blank cell means the feature was not identified in the reviewed feature inventory; it does not prove the mod can never provide it.
 
-This is a best-effort feature comparison, not a line-by-line audit of every setting or sub-feature. Related small features are grouped into the closest row. Before porting anything, verify the exact upstream implementation and source files. Snapshot: **December 18, 2026**.
+This is a best-effort feature comparison, not a line-by-line audit of every setting or sub-feature. Related small features are grouped into the closest row. SE's column was refreshed against the current `main` source after Loadout and Wardrobe Keybinds were added. Upstream columns remain an inventory snapshot, not a fresh audit of every upstream branch. Before porting anything, verify the exact upstream implementation and source files. Snapshot: **December 18, 2026**.
 
 ## Totals
 
@@ -30,26 +30,26 @@ This is a best-effort feature comparison, not a line-by-line audit of every sett
 | Feature | SH | SB | NA | NF | FE | AT | # | SE |
 |---|---|---|---|---|---|---|---:|---|
 | Chat filters, compact chat, message customization | ● | ● | ● | ● |  |  | 4 | ✓ |
-| Chat waypoints / coordinate sharing | ● | ● |  | ● |  |  | 3 |  |
-| Command shortcuts and keybinds | ● |  | ● | ● |  | ● | 4 |  |
-| Party commands and party utilities | ● | ● | ● | ● |  | ● | 5 |  |
+| Chat waypoints / coordinate sharing | ● | ● |  | ● |  |  | 3 | ◐ |
+| Command shortcuts and keybinds | ● |  | ● | ● |  | ● | 4 | ◐ |
+| Party commands and party utilities | ● | ● | ● | ● |  | ● | 5 | ✓ |
 | Inventory search | ● | ● | ● | ● |  |  | 4 |  |
 | Item / slot protection and slot binding | ● | ● | ● | ● |  |  | 4 |  |
 | Item value, craft cost, and tooltip information | ● | ● | ● | ● |  | ● | 5 |  |
 | Wardrobe / equipment / loadout keybinds | ● |  | ● | ● |  | ● | 4 | ✓ |
 | Sound replacement, muting, and custom alerts | ● |  | ● | ● | ● | ● | 5 |  |
 | Calendar, event timers, and reminders | ● |  |  | ● | ● |  | 3 |  |
-| Toggle sprint and movement/input tweaks |  | ● | ● | ● |  | ● | 4 |  |
+| Toggle sprint and movement/input tweaks |  | ● | ● | ● |  | ● | 4 | ◐ |
 
 ## HUD and rendering
 
 | Feature | SH | SB | NA | NF | FE | AT | # | SE |
 |---|---|---|---|---|---|---|---:|---|
-| Movable / customizable HUD overlays | ● | ● | ● |  | ● | ● | 5 |  |
+| Movable / customizable HUD overlays | ● | ● | ● |  | ● | ● | 5 | ✓ |
 | Player status bars (health, mana, defense, etc.) |  | ● | ● |  |  |  | 2 |  |
 | FPS / ping / performance indicators |  |  | ● | ● |  | ● | 3 |  |
-| Entity, mob, and object highlights / ESP | ● | ● | ● | ● | ● | ● | 6 |  |
-| Waypoints and world markers | ● | ● | ● | ● |  | ● | 5 |  |
+| Entity, mob, and object highlights / ESP | ● | ● | ● | ● | ● | ● | 6 | ◐ |
+| Waypoints and world markers | ● | ● | ● | ● |  | ● | 5 | ◐ |
 | Particle, entity, nametag, and visual hiding | ● | ● | ● | ● | ● | ● | 6 |  |
 | Custom item / armor visuals and tooltip styling | ● | ● |  | ● |  | ● | 4 |  |
 | World and environment visual changes |  | ● | ● |  | ● | ● | 4 |  |
@@ -112,7 +112,7 @@ This is a best-effort feature comparison, not a line-by-line audit of every sett
 | Dungeon map / minimap / room information |  | ● | ● |  |  |  | 2 |  |
 | Secret tracking, waypoints, and assistance | ● | ● | ● | ● |  | ● | 5 |  |
 | Dungeon score calculator | ● | ● | ● |  |  | ● | 4 |  |
-| Run splits, milestones, and statistics | ● | ● | ● |  |  | ● | 4 |  |
+| Run splits, milestones, and statistics | ● | ● | ● |  |  | ● | 4 | ◐ |
 | Starred mob / miniboss highlights | ● | ● | ● | ● |  | ● | 5 |  |
 | Puzzle solvers (Blaze, Weirdos, Beams, Quiz, etc.) | ● | ● | ● | ● |  | ● | 5 |  |
 | Terminal and device solvers / simulators | ● | ● | ● | ● |  | ● | 5 |  |
@@ -142,7 +142,7 @@ This is a best-effort feature comparison, not a line-by-line audit of every sett
 | Enigma soul waypoints | ● | ● |  |  |  |  | 2 |  |
 | Carnival / Chocolate Factory / seasonal event helpers | ● | ● | ● |  |  |  | 3 |  |
 | Minion, collection, and progression tracking | ● | ● |  | ● |  |  | 3 |  |
-| Profile viewer and account statistics |  | ● |  |  |  |  | 1 |  |
+| Profile viewer and account statistics |  | ● |  |  |  |  | 1 | ✓ |
 | Bazaar / Auction House / price helpers | ● | ● |  | ● |  | ● | 4 |  |
 
 ## How to read the SE column
@@ -150,13 +150,17 @@ This is a best-effort feature comparison, not a line-by-line audit of every sett
 The SE column is deliberately conservative. It only marks an existing equivalent where one was identified in the current SE source review. A blank does not mean the feature is impossible or unwanted; it means the feature still needs a proper comparison against SE's implementation.
 
 Known existing equivalents marked in this initial pass include:
-- **Bobber / hook timer** — SE's Bobber module.
-- **Slayer timers** — SE's KillTimer module.
-- **Diana / Mythological Ritual helpers** — existing Diana-related modules.
-- **Chat filters / message customization** — SE's MessageHider module provides related chat filtering.
-- **Wardrobe / equipment keybinds** — SE's WardrobeKeybinds module; supports armor and equipment wardrobe menus.
+- **Loadout keybinds** — SE's LoadoutKeybinds module equips configured loadouts and changes pages in the Loadouts menu.
+- **Wardrobe / equipment keybinds** — SE's WardrobeKeybinds module supports armor and equipment wardrobe menus, with Simple, Hotbar, and Custom styles plus an optional unequip safeguard.
+- **Chat filtering** — MessageHider and Diana's Sphinx chat hider provide targeted message filtering; this is not a general chat-waypoint parser.
+- **Coordinate sharing / waypoints** — SE has a Send Coordinates keybind, Diana rare-mob coordinate sharing, and support for Patcher-style shared world waypoints. This is partial coverage, not general clickable coordinates in arbitrary chat messages.
+- **Diana / Mythological Ritual helpers** — burrow detection and guesses, burrow routes, rare-mob detection/highlighting, Sphinx solver, party commands, loot/drop tracking, and related overlays.
+- **Overlays** — movable Bobber, Legion, Magic Find, Diana, Kill Timer, Archfiend, Crown of Avarice, Chains, and Pickup Log displays (where enabled/available).
+- **General QoL** — Fast AOTV, Century Cake reminders, Pickup Log, SkyBlock join tips, and mod-conflict notices.
+- **Party / account tools** — the SE Party Finder, Profile Viewer, account/cloud configuration tools, and party-stat reporting.
+- **Dungeons** — Dungeon Run Splits is present; this is not a claim that SE has a full dungeon solver suite.
 
-Other existing modules, such as Legion, MagicFind, and SkyblockJoin, are not forced into a broad category when there is no directly matching row in this comparison.
+The `◐` marker is intentional: it prevents existing partial functionality from being mistaken for full feature parity. The inventory above is based on source modules and their settings, not only on folder names.
 
 ## Sources and verification
 
