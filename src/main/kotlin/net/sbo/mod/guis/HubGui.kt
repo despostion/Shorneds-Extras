@@ -296,7 +296,7 @@ object HubGui {
             div(className = "hub-news-title") { +"What's new" }
             div(className = "hub-news-version") { +SBO.version }
             scroll(className = "hub-news-list weaveui-autohide") {
-                if (notes.isEmpty() && news.isEmpty()) div(className = "hub-news-empty") { +"No new settings since your last update." }
+                if (notes.isEmpty() && news.isEmpty()) div(className = "hub-news-empty") { +"No new entries in this release series." }
                 notes.forEach { (name, description) ->
                     div(className = "hub-news-item hub-news-note", key = "note-$name") {
                         div(className = "hub-news-note-name") { +name }
