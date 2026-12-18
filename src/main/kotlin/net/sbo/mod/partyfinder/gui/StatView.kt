@@ -27,7 +27,7 @@ import net.sbo.mod.utils.time.TimeUtil
 import java.util.Locale
 
 internal object StatView {
-    const val ICONS = "sbo:ui/partyfinder"
+    const val ICONS = "se:ui/partyfinder"
 
     fun label(statId: String): String = PartyCategories.stat(statId)?.label ?: statId
 

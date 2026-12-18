@@ -109,7 +109,7 @@ internal fun NodeBuilder.techniqueTab(guide: DianaGuide, onSetting: (String) -> 
                                 title = "Opens this SBO setting. Escape comes back here.",
                                 onClick = { onSetting(setting.id) }
                             ) {
-                                img(src = "sbo:ui/dianaguide/settings.svg", className = "dg-setting-icon")
+                                img(src = "se:ui/dianaguide/settings.svg", className = "dg-setting-icon")
                                 +setting.label
                             }
                         }

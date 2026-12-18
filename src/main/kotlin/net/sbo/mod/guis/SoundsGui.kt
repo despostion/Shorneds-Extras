@@ -28,7 +28,7 @@ import net.sbo.mod.guis.look.closeButton
 
 @SboModule
 object SoundsGui {
-    private val STYLES = listOf("sbo:ui/sounds/sounds.css", SboLook.STYLE)
+    private val STYLES = listOf("se:ui/sounds/sounds.css", SboLook.STYLE)
 
 
     /** Opens the window. Must run on the client thread. */

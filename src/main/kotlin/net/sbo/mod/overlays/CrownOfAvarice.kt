@@ -55,11 +55,11 @@ object CrownOfAvarice {
     // Both looks share one name, so they share the saved position; only the chosen one is shown
     private const val OVERLAY_NAME = "Diana Crown Of Avarice"
 
-    // The new look, built with WeaveUI (sbo:ui/coa/coa.css), a click on the view badge in the inventory changes the view
+    // The new look, built with WeaveUI (se:ui/coa/coa.css), a click on the view badge in the inventory changes the view
     private val overlay = WeaveUIOverlay(
         OVERLAY_NAME, 10f, 10f,
         allowedScreens = listOf(CRAFTING_PLAYER_INVENTORY_FILTER, CHAT_SCREEN_FILTER),
-        stylesheets = listOf("sbo:ui/coa/coa.css")
+        stylesheets = listOf("se:ui/coa/coa.css")
     )
         .setCondition { Trackers.coaTracker != Trackers.TrackerMode.OFF && !Trackers.isLegacy(Trackers.TrackerLook.COA) }
         .onlyInHub()

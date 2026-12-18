@@ -601,7 +601,7 @@ internal fun NodeBuilder.teamTag(uuid: String, name: String? = null) {
     }
 }
 
-private const val SUPPORTER_LOGO = "sbo:textures/font/customizer.png"
+private const val SUPPORTER_LOGO = "se:textures/font/customizer.png"
 
 internal fun NodeBuilder.supporterLogo(uuid: String) {
     if (!SboCustomizer.isSupporter(uuid)) return

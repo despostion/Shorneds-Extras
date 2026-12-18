@@ -17,7 +17,7 @@ internal class HypixelStat(val icon: String, val color: String)
  * that pack.
  */
 internal object HypixelStats {
-    const val ICONS = "sbo:ui/stats"
+    const val ICONS = "se:ui/stats"
 
     private val STATS = mapOf(
         "tracking" to HypixelStat("tracking.svg", "light-purple"),

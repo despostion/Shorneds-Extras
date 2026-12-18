@@ -56,7 +56,7 @@ import net.sbo.mod.guis.ScreenBack
  */
 @SboModule
 object GuideGui {
-    private val STYLES = listOf("sbo:ui/dianaguide/dianaguide.css", SboLook.STYLE)
+    private val STYLES = listOf("se:ui/dianaguide/dianaguide.css", SboLook.STYLE)
 
     private val TABS = listOf(
         "loadout" to "Loadout",

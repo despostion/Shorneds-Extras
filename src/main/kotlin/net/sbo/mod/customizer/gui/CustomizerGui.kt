@@ -40,8 +40,8 @@ object CustomizerGui {
     }
 }
 
-private val STYLES = listOf("sbo:ui/customizer/customizer.css", SboLook.STYLE)
-internal const val LOGO = "sbo:textures/font/customizer.png"
+private val STYLES = listOf("se:ui/customizer/customizer.css", SboLook.STYLE)
+internal const val LOGO = "se:textures/font/customizer.png"
 
 /** Sections of the editor after the parts: your player, then how other supporters look to you ([SUPPORTERS]). */
 private const val PLAYER = "player"

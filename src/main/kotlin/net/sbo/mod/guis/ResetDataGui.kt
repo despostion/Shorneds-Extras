@@ -29,7 +29,7 @@ import net.sbo.mod.guis.look.closeButton
  * Opens with /seresetdata, from the Cloud Sync window and from the settings.
  */
 object ResetDataGui {
-    private val STYLES = listOf("sbo:ui/cloud/cloud.css", SboLook.STYLE)
+    private val STYLES = listOf("se:ui/cloud/cloud.css", SboLook.STYLE)
 
     /** Opens the window. Must run on the client thread. */
     fun open() {

@@ -3,10 +3,10 @@
    pf-recomb (items one rarity higher) and pf-marks (dashed border or a mark on requirements you don't meet). */
 
 /* Fonts from the settings, useSboTheme puts sbo-font-<id> on the body. Inter and Minecraft come with WeaveUI. */
-@font-face { font-family: "nunito"; src: url("sbo:fonts/nunito-400.ttf") format("truetype"); font-weight: 400; }
-@font-face { font-family: "nunito"; src: url("sbo:fonts/nunito-700.ttf") format("truetype"); font-weight: 700; }
-@font-face { font-family: "jetbrains-mono"; src: url("sbo:fonts/jetbrains-mono-400.ttf") format("truetype"); font-weight: 400; }
-@font-face { font-family: "jetbrains-mono"; src: url("sbo:fonts/jetbrains-mono-700.ttf") format("truetype"); font-weight: 700; }
+@font-face { font-family: "nunito"; src: url("se:fonts/nunito-400.ttf") format("truetype"); font-weight: 400; }
+@font-face { font-family: "nunito"; src: url("se:fonts/nunito-700.ttf") format("truetype"); font-weight: 700; }
+@font-face { font-family: "jetbrains-mono"; src: url("se:fonts/jetbrains-mono-400.ttf") format("truetype"); font-weight: 400; }
+@font-face { font-family: "jetbrains-mono"; src: url("se:fonts/jetbrains-mono-700.ttf") format("truetype"); font-weight: 700; }
 body.sbo-font-minecraft { font-family: minecraft; }
 body.sbo-font-nunito { font-family: nunito; }
 body.sbo-font-jetbrains-mono { font-family: jetbrains-mono; }

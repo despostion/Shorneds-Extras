@@ -40,11 +40,11 @@ object CustomizerEffects {
     private const val GLITCH_MS = 80L
     /** Glitch: about one char in [GLITCH_SPREAD] lines scrambles per slot. */
     private const val GLITCH_SPREAD = 1
-    /** The default font 1 to 3 pixels lower (assets/sbo/font/shift*.json), fonts cannot rise above the line. */
-    private val SHIFT_FONTS = (1..3).map { FontDescription.Resource(Identifier.fromNamespaceAndPath("sbo", "shift$it")) }
+    /** The default font 1 to 3 pixels lower (assets/se/font/shift*.json), fonts cannot rise above the line. */
+    private val SHIFT_FONTS = (1..3).map { FontDescription.Resource(Identifier.fromNamespaceAndPath("se", "shift$it")) }
     /**
      * The customizer symbols (BADGE_SYMBOLS on the backend) the shift fonts also draw lower; the ones vanilla takes from
-     * unifont come from sbo:font/symbols.png there, so they move with the chars around them.
+     * unifont come from se:textures/font/symbols.png there, so they move with the chars around them.
      */
     private const val MOVING_SYMBOLS = "✿❀☁❤♥★☆✦✧⚡☀☾♪♫❄☘♛♚⚔☠✪✔✌☕⚓✈∞☯♣♠♦☂"
 

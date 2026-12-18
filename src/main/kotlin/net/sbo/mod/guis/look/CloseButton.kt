@@ -7,7 +7,7 @@ import net.sbo.weaveui.core.dsl.img
 /** The close button of every SBO window, panel and popup. It looks the same everywhere. Its style is sbo-close in themes.css. */
 object CloseButton {
     /** The X icon. It takes the text color of the button. */
-    const val ICON = "sbo:ui/themes/close.svg"
+    const val ICON = "se:ui/themes/close.svg"
 }
 
 /** Adds the shared [CloseButton]. [className] only places it in its window. */
