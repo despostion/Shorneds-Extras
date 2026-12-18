@@ -51,7 +51,7 @@ if (providers.gradleProperty("enableDetekt").map { "true".equalsIgnoreCase(it) }
     includeBuild("detekt-rules")
 }
 
-rootProject.name = "SBO"
+rootProject.name = "Shorned's Extras"
 rootProject.buildFileName = "root.gradle"
 
 include("event-processor")

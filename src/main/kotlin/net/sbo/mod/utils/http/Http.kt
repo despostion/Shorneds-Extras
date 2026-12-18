@@ -33,10 +33,10 @@ object Http {
     private const val REQUEST_TIMEOUT = 30_000L
 
     private val USER_AGENT =
-        "SBO-Kotlin-Mod/${SBO.version}+${SharedConstants.getCurrentVersion().name()}"
+        "Shorneds-Extras/${SBO.version}+${SharedConstants.getCurrentVersion().name()}"
 
     private val EXECUTOR: ExecutorService = Executors.newCachedThreadPool { runnable ->
-        Thread(runnable, "SBO Http Request Thread").apply {
+        Thread(runnable, "SE Http Request Thread").apply {
             isDaemon = true
             priority = Thread.MAX_PRIORITY - 1 // the requests are I/O bound anyways; use a close to max priority for less latency, for example the Party Finder UI sends requests and depends on it being completed before showing things to the user, so it's not all background http requests.
         }
@@ -53,7 +53,7 @@ object Http {
         followRedirects(HttpClient.Redirect.NORMAL)
     }
 
-    // The JDK keeps own headers on redirects, so requests with an SBO key or session never follow one.
+    // The JDK may forward custom headers on redirects, so requests carrying an API key or Authorization credential never follow one.
     private val NO_REDIRECT_CLIENT = createRefreshingHttpClient {
         executor(EXECUTOR)
         connectTimeout(Duration.ofMillis(CONNECT_TIMEOUT))
@@ -120,7 +120,7 @@ object Http {
      * Sends an asynchronous HTTP GET request.
      *
      * @param urlString The URL to send the request to.
-     * @param headers Additional request headers, e.g. the `x-sbo-key` header for authenticated SBO endpoints.
+     * @param headers Additional request headers, e.g. the `x-sbo-key` or `x-se-key` header for authenticated backend endpoints.
      * @return An [HttpRequestHandle] to which .result() and .error() can be chained.
      */
     fun sendGetRequest(urlString: String, headers: Map<String, String> = emptyMap()): HttpRequestHandle =
@@ -185,7 +185,7 @@ object Http {
                 else -> HTTP_3_OR_2
             }
 
-            val client = if (headers.keys.any { it.startsWith("x-sbo-", ignoreCase = true) }) {
+            val client = if (headers.keys.any { it.startsWith("x-sbo-", ignoreCase = true) || it.equals("x-se-key", ignoreCase = true) || it.equals("Authorization", ignoreCase = true) }) {
                 NO_REDIRECT_CLIENT
             } else {
                 CLIENT

@@ -36,7 +36,7 @@ import net.sbo.mod.utils.events.annotations.SboModule
 @SboModule
 object MyFeature {
     fun init() {
-        Register.command("sbomyfeature") { /* ... */ }
+        Register.command("semyfeature") { /* ... */ }
         Register.onTick(20) { /* ... */ }
     }
 }
@@ -186,7 +186,7 @@ Register.command("mycommand", "myalias", "mc") { args ->
 }
 
 // argName shows as [<argName>] in the hint above chat, completions gets the words typed before
-Register.command("sbolegacylook", argName = "yes|no", completions = { if (it.isEmpty()) listOf("yes", "no") else emptyList() }) { args ->
+Register.command("selegacylook", argName = "yes|no", completions = { if (it.isEmpty()) listOf("yes", "no") else emptyList() }) { args ->
     // ...
 }
 ```
@@ -339,7 +339,11 @@ Http.sendPostRequest("https://api.example.com/post", "application/json", "{}")
     }
 ```
 
-Calls to the SE backend go through `SboApi` in the same package.
+SE-owned services go through `SeApi` in the same package. It authenticates separately with the SE backend using `x-se-key`; its Mojang certificate flow never sends the Minecraft access token to the SE backend.
+
+`SboApi` is a compatibility client for the original SkyblockOverhaul service at `api.skyblockoverhaul.com`. It still uses the separate `x-sbo-*` protocol for legacy features that depend on that service. Do not substitute SE credentials or endpoints for those calls.
+
+The SE Worker supports up to eight active installation keys per Minecraft account so signing in on another PC does not invalidate the first PC's session. On the first login after this upgrade, the Worker copies the account's previous single key into the new key table before issuing the new installation key, preserving an already signed-in installation. The incremental D1 migrations in `server/migrations` add the multi-device key table, session expiry and revocation, and durable login rate limits. Apply pending migrations before deploying the matching Worker with `npx wrangler d1 migrations apply custom-names --remote`. The `server/schema.sql` file is a complete current-schema snapshot for manual provisioning; do not execute it first and then run the incremental migrations against the same database, because migration `0003` expects the earlier `user_keys` table shape.
 
 ---
 
@@ -397,7 +401,7 @@ Renamed or moved settings need a step in `SettingsMigration.kt`.
 
 ## Mixins
 
-Mixins are Java classes in `src/main/java/net/sbo/mod/mixin/`. The mixin config is `src/main/resources/sbo.mixins.json`.
+Mixins are Java classes in `src/main/java/net/sbo/mod/mixin/`. The mixin config is `src/main/resources/se.mixins.json`.
 
 ### Adding a New Mixin
 
@@ -411,7 +415,7 @@ Mixins are Java classes in `src/main/java/net/sbo/mod/mixin/`. The mixin config 
    }
    ```
 
-2. There is no need to add the mixin to `sbo.mixins.json`. `SBOMixinPlugin` finds all mixins in the package.
+2. There is no need to add the mixin to `se.mixins.json`. `SEMixinPlugin` finds all mixins in the package.
 
 ---
 

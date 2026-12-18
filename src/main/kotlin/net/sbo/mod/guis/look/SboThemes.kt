@@ -11,7 +11,7 @@ import java.security.MessageDigest
 import java.util.Locale
 
 /**
- * Looks of all SBO windows: built-in themes plus custom ones from `config/sbo/<uuid>/themes` (a .json with colors or a .css
+ * Looks of all SE windows: built-in themes plus custom ones from `config/se/themes` (a .json with colors or a .css
  * file), and `user.css` there on top of every theme.
  */
 object SboThemes {
@@ -22,7 +22,7 @@ object SboThemes {
     private const val USER_CSS = "user.css"
     // Bigger CSS files are not read
     private const val MAX_CSS_BYTES = 256 * 1024
-    private const val RESOURCES = "/assets/sbo/ui/themes"
+    private const val RESOURCES = "/assets/se/ui/themes"
     // The backend accepts at most 10 theme files with 64 KB of JSON together, so the mod stays a bit below that
     private const val MAX_SYNC_FILES = 10
     private const val MAX_SYNC_BYTES = 60 * 1024
@@ -46,7 +46,7 @@ object SboThemes {
         val marks: Boolean = false,
         // Own colors of a custom theme, variable name without "--" to value
         val colors: Map<String, String> = emptyMap(),
-        // CSS file added after SBO's own CSS in every window
+        // CSS file added after SE's own CSS in every window
         val css: File? = null,
         val example: Boolean = false
     )
@@ -106,7 +106,7 @@ object SboThemes {
     private val CSS_HEADER = Regex("""^\s*/\*(.*?)\*/""", RegexOption.DOT_MATCHES_ALL)
 
     // Own logger, SBO.logger would start mod code in tests
-    private val logger = LoggerFactory.getLogger("SBO")
+    private val logger = LoggerFactory.getLogger("SE")
 
     private val json = Json { ignoreUnknownKeys = true; isLenient = true; allowTrailingComma = true; allowComments = true }
 
@@ -123,7 +123,7 @@ object SboThemes {
         val css: String? = null
     )
 
-    /** CSS on top of every theme in all SBO windows. */
+    /** CSS on top of every theme in all SE windows. */
     val userCss: File get() = File(folder, USER_CSS)
 
     /** Built-in themes first, then the files in the theme folder by name, the examples last. */
@@ -138,7 +138,7 @@ object SboThemes {
         return BUILT_IN + custom
     }
 
-    /** The theme with this id; an unknown or deleted one falls back to SBO Dark. */
+    /** The theme with this id; an unknown or deleted one falls back to SE Dark. */
     fun find(id: String?): Theme {
         BUILT_IN.firstOrNull { it.id == id }?.let { return it }
         if (id != null && id.startsWith(CUSTOM_PREFIX)) {
@@ -185,7 +185,7 @@ object SboThemes {
             example = example
         )
     } catch (e: Exception) {
-        logger.warn("[SBO] Theme ${file.name} not loaded: ${e.message}")
+        logger.warn("[SE] Theme ${file.name} not loaded: ${e.message}")
         null
     }
 
@@ -194,7 +194,7 @@ object SboThemes {
         val dir = theme.parentFile
         val file = File(dir, name)
         if (file.parentFile?.canonicalFile != dir?.canonicalFile || !file.isCss) {
-            logger.warn("[SBO] Theme ${theme.name}: \"css\" must be the name of a .css file in the theme folder")
+            logger.warn("[SE] Theme ${theme.name}: \"css\" must be the name of a .css file in the theme folder")
             return null
         }
         return file
@@ -229,13 +229,13 @@ object SboThemes {
     fun readCss(file: File?): String? {
         if (file == null || !file.isFile) return null
         if (file.length() > MAX_CSS_BYTES) {
-            logger.warn("[SBO] Theme CSS ${file.name} is bigger than ${MAX_CSS_BYTES / 1024} KB and not loaded")
+            logger.warn("[SE] Theme CSS ${file.name} is bigger than ${MAX_CSS_BYTES / 1024} KB and not loaded")
             return null
         }
         return try {
             file.readText().replace(OLD_UI_NAME, "$1weaveui-")
         } catch (e: Exception) {
-            logger.warn("[SBO] Theme CSS ${file.name} not read: ${e.message}")
+            logger.warn("[SE] Theme CSS ${file.name} not read: ${e.message}")
             null
         }
     }
@@ -255,22 +255,22 @@ object SboThemes {
             if (cssIsNew && !exampleCss.exists()) copyResource(EXAMPLE_CSS, exampleCss)
             writeReference()
         } catch (e: Exception) {
-            logger.warn("[SBO] Theme folder not prepared: ${e.message}")
+            logger.warn("[SE] Theme folder not prepared: ${e.message}")
         }
     }
 
-    // SBO's own CSS to look up classes, by file name in the reference folder; WeaveUI's ua.css styles the plain elements
+    // SE's own CSS to look up classes, by file name in the reference folder; WeaveUI's ua.css styles the plain elements
     private val REFERENCE = mapOf(
-        "themes.css" to "/assets/sbo/ui/themes/themes.css",
-        "hub.css" to "/assets/sbo/ui/hub/hub.css",
-        "settings.css" to "/assets/sbo/ui/config/config.css",
-        "partyfinder.css" to "/assets/sbo/ui/partyfinder/partyfinder.css",
-        "profileviewer.css" to "/assets/sbo/ui/profileviewer/profileviewer.css",
-        "events.css" to "/assets/sbo/ui/events/events.css",
-        "achievements.css" to "/assets/sbo/ui/achievements/achievements.css",
-        "sounds.css" to "/assets/sbo/ui/sounds/sounds.css",
-        "cloud.css" to "/assets/sbo/ui/cloud/cloud.css",
-        "customizer.css" to "/assets/sbo/ui/customizer/customizer.css",
+        "themes.css" to "/assets/se/ui/themes/themes.css",
+        "hub.css" to "/assets/se/ui/hub/hub.css",
+        "settings.css" to "/assets/se/ui/config/config.css",
+        "partyfinder.css" to "/assets/se/ui/partyfinder/partyfinder.css",
+        "profileviewer.css" to "/assets/se/ui/profileviewer/profileviewer.css",
+        "events.css" to "/assets/se/ui/events/events.css",
+        "achievements.css" to "/assets/se/ui/achievements/achievements.css",
+        "sounds.css" to "/assets/se/ui/sounds/sounds.css",
+        "cloud.css" to "/assets/se/ui/cloud/cloud.css",
+        "customizer.css" to "/assets/se/ui/customizer/customizer.css",
         "elements.css" to "/assets/weaveui/css/ua.css"
     )
 
@@ -285,7 +285,7 @@ object SboThemes {
         for ((name, resource) in REFERENCE) {
             val css = SboThemes::class.java.getResourceAsStream(resource)?.use { it.readBytes() } ?: continue
             val header = """
-                /* REFERENCE ONLY, NOT LOADED. A copy of SBO's own CSS ($resource), rewritten by SBO so changes here are lost.
+                /* REFERENCE ONLY, NOT LOADED. A copy of SE's own CSS ($resource), rewritten by SE so changes here are lost.
                    Copy the rules you want to change into user.css or your own .css theme one folder up. See README.txt here. */
 
                 """.trimIndent()

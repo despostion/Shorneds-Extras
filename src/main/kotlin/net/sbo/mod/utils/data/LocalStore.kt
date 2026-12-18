@@ -9,11 +9,24 @@ import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import java.nio.file.attribute.FileTime
 
-// Stored in <game dir>/.sbo so shared configs don't include it
+// Stored in <game dir>/.se so shared configs don't include it
 class LocalStore(fileName: String) {
-    private val file: Path = FabricLoader.getInstance().gameDir.resolve(".sbo").resolve(fileName)
+    private val file: Path = FabricLoader.getInstance().gameDir.resolve(".se").resolve(fileName)
     private val gson = Gson()
     private val mapType = object : TypeToken<MutableMap<String, String>>() {}.type
+
+    init {
+        // Older releases stored account keys in .sbo. Copy rather than move so downgrading remains recoverable.
+        if (!Files.exists(file)) {
+            val legacy = FabricLoader.getInstance().gameDir.resolve(".sbo").resolve(fileName)
+            if (Files.isRegularFile(legacy)) {
+                runCatching {
+                    Files.createDirectories(file.parent)
+                    Files.copy(legacy, file, StandardCopyOption.COPY_ATTRIBUTES)
+                }.onFailure { SBO.logger.warn("Could not migrate legacy local data from $legacy", it) }
+            }
+        }
+    }
 
     private var cache: Map<String, String> = emptyMap()
     private var cachedAt: FileTime? = null

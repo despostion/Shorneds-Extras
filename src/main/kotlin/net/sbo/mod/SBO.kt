@@ -45,8 +45,8 @@ object SBO : ClientModInitializer {
 
 	const val API_URL: String = "https://api.skyblockoverhaul.com"
 
-	internal const val MOD_ID = "sbo"
-	internal val logger = LoggerFactory.getLogger(MOD_ID)
+	internal const val MOD_ID = "se"
+	internal val logger = LoggerFactory.getLogger("SE")
 
 	// Before the config registers, it drops the options that moved out of it (master volume, auto sync).
 	// The account folder comes first, the accounts that used an older version get a copy of its files there, and settings
@@ -80,11 +80,11 @@ object SBO : ClientModInitializer {
 	 * Then every @SboModule object runs its init(). A new feature needs no line here.
 	 */
 	override fun onInitializeClient() {
-		logger.info("Initializing SBO, version: $version...")
+		logger.info("Initializing Shorned's Extras, version: $version...")
 		TimeUtil.start()
 		DataManager.init()
 		SBOEvent.init()
 		SboModules.initAll()
-		logger.info("SBO initialized successfully!")
+		logger.info("Shorned's Extras initialized successfully!")
 	}
 }

@@ -31,6 +31,6 @@ The Fabric jars are written to `build/versions/`.
 
 ## Credits and license
 
-This project builds on the [SkyblockOverhaul mod](https://github.com/SkyblockOverhaul/SBO) and its [WeaveUI library](https://github.com/SkyblockOverhaul/SBO-WeaveUI). The original project and its contributors retain credit for their work. See [LICENSE](LICENSE) for the applicable license.
+Shorned's Extras is an independent mod. It reuses selected publicly available assets from [SkyblockOverhaul](https://github.com/SkyblockOverhaul/SBO) and uses [WeaveUI](https://github.com/SkyblockOverhaul/SBO-WeaveUI) as a separate UI library dependency. SkyblockOverhaul and its contributors retain credit for those assets; the included asset notices and the original projects' licenses remain applicable. See [LICENSE](LICENSE) for this repository's license.
 
 Shorned's Extras is maintained by Shorned and contributors. The source is available at [despostion/Shorneds-Extras](https://github.com/despostion/Shorneds-Extras).

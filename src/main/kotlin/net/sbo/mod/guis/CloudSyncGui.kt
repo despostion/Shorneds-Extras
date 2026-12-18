@@ -227,6 +227,8 @@ object CloudSyncGui {
                     infoLine("• Saved: settings, trackers, drop counters, achievements, past Diana events, party finder, overlays, sounds, own themes")
                     infoLine("• Trackers, drop counters and past events are kept per SkyBlock profile")
                     infoLine("• Not saved: login keys and sign key")
+                    infoLine("• SE login keys expire after 180 days; use /sesessions to review or revoke a PC")
+                    infoLine("• If this PC’s session expires, is revoked or is replaced, use /sesignin to sign in again")
                 }
             }
         }

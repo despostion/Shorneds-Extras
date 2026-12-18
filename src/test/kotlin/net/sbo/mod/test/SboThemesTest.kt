@@ -53,7 +53,7 @@ class SboThemesTest {
     """.trimIndent() + "\n"
 
     private fun exampleFile(): File {
-        val text = SboThemes::class.java.getResourceAsStream("/assets/sbo/ui/themes/example.json")!!.use { it.readBytes() }
+        val text = SboThemes::class.java.getResourceAsStream("/assets/se/ui/themes/example.json")!!.use { it.readBytes() }
         return File(dir, "example.json").apply { writeBytes(text) }
     }
 
@@ -90,7 +90,7 @@ class SboThemesTest {
         assertEquals(file, theme.css)
 
         val example = File(dir, "example.css").apply {
-            writeBytes(SboThemes::class.java.getResourceAsStream("/assets/sbo/ui/themes/example.css")!!.use { it.readBytes() })
+            writeBytes(SboThemes::class.java.getResourceAsStream("/assets/se/ui/themes/example.css")!!.use { it.readBytes() })
         }
         assertEquals("midnight", SboThemes.load(example)!!.base)
     }

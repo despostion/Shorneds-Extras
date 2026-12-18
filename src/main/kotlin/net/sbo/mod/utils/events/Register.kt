@@ -61,13 +61,17 @@ object Register {
                             }
                     )
 
-            dispatcher.register(createLiteral(name))
-            if (name.startsWith("sbo") && name.length > 3) {
-                dispatcher.register(createLiteral("se" + name.removePrefix("sbo")))
-            }
+            fun seCommand(commandName: String): String =
+                if (commandName.startsWith("sbo") && commandName.length > 3) {
+                    "se" + commandName.removePrefix("sbo")
+                } else {
+                    commandName
+                }
 
+            // SE has its own command namespace; old SBO-prefixed names are not registered.
+            dispatcher.register(createLiteral(seCommand(name)))
             aliases.forEach { alias ->
-                dispatcher.register(createLiteral(alias))
+                dispatcher.register(createLiteral(seCommand(alias)))
             }
         }
     }

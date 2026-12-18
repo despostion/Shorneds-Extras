@@ -28,7 +28,6 @@ import net.sbo.mod.utils.events.impl.game.DisconnectEvent
 import net.sbo.mod.utils.events.impl.game.GameCloseEvent
 import net.sbo.mod.utils.http.Http.getBoolean
 import net.sbo.mod.utils.http.Http.getString
-import net.sbo.mod.utils.http.SboApi
 import net.sbo.mod.utils.overlay.OverlayManager
 import net.sbo.mod.utils.time.TimeUtil
 import java.io.File
@@ -244,6 +243,64 @@ object CloudSync {
         Register.command("seresetdata") {
             SBO.mc.schedule { ResetDataGui.open() }
         }
+
+        Register.command("sesignin") {
+            SeApi.signInAgain()
+            SeApi.sessions()
+                .result { response ->
+                    val success = runCatching {
+                        JsonParser.parseString(response.body?.string().orEmpty()).asJsonObject
+                            .get("Success").asBoolean
+                    }.getOrDefault(false)
+                    Chat.chat(if (success) "§6[SE] §aThis PC is signed in again." else "§6[SE] §cCould not sign in again.")
+                }
+                .error { Chat.chat("§6[SE] §cCould not sign in again: ${it.message}") }
+        }
+
+        Register.command("sesessions") {
+            SeApi.sessions()
+                .result { response ->
+                    val root = runCatching { JsonParser.parseString(response.body?.string().orEmpty()).asJsonObject }.getOrNull()
+                    val sessions = root?.getAsJsonArray("sessions")
+                    if (root?.get("Success")?.asBoolean != true || sessions == null) {
+                        Chat.chat("§6[SE] §cCould not load your sign-in sessions.")
+                        return@result
+                    }
+                    Chat.chat("§6[SE] §eActive sign-in sessions: ${sessions.size()}/8")
+                    if (sessions.size() == 0) {
+                        Chat.chat("§7No active sessions.")
+                        return@result
+                    }
+                    sessions.forEach { element ->
+                        val session = element.asJsonObject
+                        val keyId = session.get("keyId").asString
+                        val current = session.get("current").asBoolean
+                        val created = java.time.Instant.ofEpochMilli(session.get("createdAt").asLong)
+                            .atZone(java.time.ZoneId.systemDefault())
+                            .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
+                        val expires = java.time.Instant.ofEpochMilli(session.get("expiresAt").asLong)
+                            .atZone(java.time.ZoneId.systemDefault())
+                            .format(DateTimeFormatter.ofPattern("yyyy-MM-dd"))
+                        val label = if (current) "This PC" else "Other PC"
+                        Chat.clickableChat(
+                            "§c[Revoke] §7$label — signed in $created, expires $expires",
+                            "Revoke this sign-in key. That installation must sign in again manually.",
+                        ) {
+                            SeApi.revokeSession(keyId)
+                                .result { result ->
+                                    val success = runCatching {
+                                        JsonParser.parseString(result.body?.string().orEmpty()).asJsonObject
+                                            .get("Success").asBoolean
+                                    }.getOrDefault(false)
+                                    if (success) Chat.chat("§6[SE] §aSign-in session revoked.")
+                                    else Chat.chat("§6[SE] §cCould not revoke that session.")
+                                }
+                                .error { Chat.chat("§6[SE] §cCould not revoke that session: ${it.message}") }
+                        }
+                    }
+                }
+                .error { Chat.chat("§6[SE] §cCould not load sign-in sessions: ${it.message}") }
+        }
     }
 
     // Older servers only send the text
@@ -343,7 +400,7 @@ object CloudSync {
     // Known info if fresh, otherwise asks the server; skipped on errors
     private fun withCloudInfo(block: (CloudSlotMeta?) -> Unit) {
         cloudInfo?.takeIf { System.nanoTime() - it.atNanos < STATUS_MAX_AGE_NANOS }?.let { return block(it.slot) }
-        SboApi.cloudStatus()
+        SeApi.cloudStatus()
             .toJson<CloudStatusResponse>(ignoreUnknownKeys = true) { response ->
                 if (!response.success) return@toJson SBO.logger.warn("[CloudSync] status response is not successfull: ${response.error}")
                 val slot = pickSlot(response.slots)
@@ -365,14 +422,14 @@ object CloudSync {
         busy = "Saving a copy of your cloud save..."
         changed()
         // The save of older versions is copied too, it is deleted along with the other one
-        SboApi.cloudDownload(OLD_SLOT)
+        SeApi.cloudDownload(OLD_SLOT)
             .toJson<CloudSlotResponse>(ignoreUnknownKeys = true) { old ->
                 if (old.success && old.data.isNotEmpty()) runCatching {
                     File(DataManager.backupDir(), "CloudSaveOld_${LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss"))}.json")
                         .apply { parentFile.mkdirs() }.writeText(old.data)
                 }.onFailure { SBO.logger.warn("[CloudSync] copy of the old save failed: ${it.message}") }
             }
-        SboApi.cloudDownload(readSlot)
+        SeApi.cloudDownload(readSlot)
             .toJson<CloudSlotResponse>(ignoreUnknownKeys = true) { response ->
                 SBO.mc.schedule {
                     busy = null
@@ -422,10 +479,10 @@ object CloudSync {
     }
 
     // Fresh install: offers the cloud save right after /sekey, if there is one this PC never used
-    fun onSboKeySet() {
+    fun onSeKeySet() {
         cloudInfo = null
         if (state().version != 0 || !SboFolder.sameAccount()) return
-        SboApi.cloudStatus()
+        SeApi.cloudStatus()
             .toJson<CloudStatusResponse>(ignoreUnknownKeys = true) { response ->
                 // Not a supporter or no save: nothing to offer
                 if (!response.success) return@toJson
@@ -467,7 +524,7 @@ object CloudSync {
         if (checkedThisSession || !autoActive() || pausedReason() != null) return
         checkedThisSession = true
         nextAutoUploadAt = TimeUtil.currentTimeMillis() + TimeUnit.MINUTES.toMillis(AUTO_UPLOAD_MINUTES.toLong())
-        SboApi.cloudStatus()
+        SeApi.cloudStatus()
             .toJson<CloudStatusResponse>(ignoreUnknownKeys = true) { response ->
                 if (!response.success) {
                     if (notSupporter(response.code, response.error)) pauseQuietly()
@@ -567,7 +624,7 @@ object CloudSync {
      * Uploads the save for older versions on top of [baseVersion]. A conflict with [retry] goes to [replaceIfOwn].
      */
     private fun sendOldFormat(envelope: String, baseVersion: Int, retry: Boolean) {
-        SboApi.cloudUpload(OLD_SLOT, CloudUploadRequest(envelope, baseVersion))
+        SeApi.cloudUpload(OLD_SLOT, CloudUploadRequest(envelope, baseVersion))
             .toJson<CloudUploadResponse>(ignoreUnknownKeys = true) { response ->
                 when {
                     response.success -> {
@@ -587,7 +644,7 @@ object CloudSync {
      * 0.8 or older uploaded stays, so a PC that still runs one loses nothing.
      */
     private fun replaceIfOwn(envelope: String, version: Int) {
-        SboApi.cloudDownload(OLD_SLOT)
+        SeApi.cloudDownload(OLD_SLOT)
             .toJson<CloudSlotResponse>(ignoreUnknownKeys = true) { response ->
                 val sbo = runCatching { json.decodeFromString<CloudEnvelope>(response.data).files[SBO_DATA_FILE] }.getOrNull()
                 val own = sbo != null && runCatching { JsonParser.parseString(sbo).asJsonObject.has(ACCOUNT_FOLDER_KEY) }.getOrDefault(false)
@@ -765,7 +822,7 @@ object CloudSync {
         val known = cloudInfo?.takeIf { System.nanoTime() - it.atNanos < STATUS_MAX_AGE_NANOS && !(refresh && refreshWaitMs() == 0L) }
         if (known != null) return deliverStatus(known.slot, callback)
         lastStatusRequestNanos = System.nanoTime()
-        SboApi.cloudStatus()
+        SeApi.cloudStatus()
             .toJson<CloudStatusResponse>(ignoreUnknownKeys = true) { response ->
                 if (!response.success) {
                     val notSupporter = notSupporter(response.code, response.error)
@@ -871,7 +928,7 @@ object CloudSync {
             // The first upload to sbov2 starts it. If another PC made it already, the server says so like for any newer save.
             val first = syncedSlot() != SLOT
             val oldBase = if (syncedSlot() == OLD_SLOT) state.version else null
-            SboApi.cloudUpload(SLOT, CloudUploadRequest(envelope, if (first && !force) 0 else state.version, force))
+            SeApi.cloudUpload(SLOT, CloudUploadRequest(envelope, if (first && !force) 0 else state.version, force))
                 .toJson<CloudUploadResponse>(ignoreUnknownKeys = true) { response ->
                     try {
                         when {
@@ -939,7 +996,7 @@ object CloudSync {
             changed()
         }
         val from = readSlot
-        SboApi.cloudDownload(from)
+        SeApi.cloudDownload(from)
             .toJson<CloudSlotResponse>(ignoreUnknownKeys = true) { response ->
                 if (!response.success) {
                     if (auto) pauseAuto("download failed: ${friendly(response.error)}")
@@ -970,7 +1027,7 @@ object CloudSync {
     private fun verified(data: String, allowOlder: Boolean, allowUnsigned: Boolean, slot: String = SLOT): Check {
         val envelope = runCatching { json.decodeFromString<CloudEnvelope>(data) }.getOrNull()
         if (envelope == null || CloudDiff.CONFIG !in envelope.files) {
-            return Check.Problem(Question("Your cloud save could not be read. Update SBO and try again.", emptyList()))
+            return Check.Problem(Question("Your cloud save could not be read. Update SE and try again.", emptyList()))
         }
 
         val uuid = Player.accountUuid()
@@ -1079,7 +1136,7 @@ object CloudSync {
     fun compare(decide: Boolean = autoMerge, callback: (CompareResult) -> Unit) {
         pausedReason()?.let { reason -> return SBO.mc.schedule { callback(CompareResult.Failed(reason)) } }
         val from = readSlot
-        SboApi.cloudDownload(from)
+        SeApi.cloudDownload(from)
             .toJson<CloudSlotResponse>(ignoreUnknownKeys = true) { response ->
                 if (!response.success) {
                     return@toJson SBO.mc.schedule { callback(CompareResult.Failed(friendly(response.error))) }
@@ -1185,10 +1242,10 @@ object CloudSync {
     fun delete() {
         pausedReason()?.let { reason -> return notify("error", reason) }
         // The save of older versions goes too, otherwise this version would load it again as long as there is no sbov2
-        SboApi.cloudDelete(OLD_SLOT)
+        SeApi.cloudDelete(OLD_SLOT)
             .toJsonObject { response -> if (!response.getBoolean("Success")) SBO.logger.warn("[CloudSync] old save not deleted: ${response.getString("Error")}") }
             .error { SBO.logger.warn("[CloudSync] old save not deleted: ${it.message}") }
-        SboApi.cloudDelete(SLOT)
+        SeApi.cloudDelete(SLOT)
             .toJsonObject { response ->
                 if (response.getBoolean("Success")) {
                     newSlotExists = null

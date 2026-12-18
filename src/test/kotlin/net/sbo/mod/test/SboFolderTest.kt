@@ -28,7 +28,7 @@ class SboFolderTest {
         writeText(text)
     }
 
-    /** The files an SBO version before the account folders leaves in config/sbo. */
+    /** The files an SBO version before the account folders leaves in config/se. */
     private fun oldInstall() {
         file("config.jsonc", "{\"General\":{}}")
         file("config.jsonc.bak")
@@ -43,7 +43,7 @@ class SboFolderTest {
 
     private fun names(dir: Path) = dir.listDirectoryEntries().map { it.name }.toSet()
 
-    /** What stays in config/sbo for every account after the old files moved out. */
+    /** What stays in config/se for every account after the old files moved out. */
     private val sharedNames = setOf("config.jsonc", "config.jsonc.bak", "themes", "sounds", "migration-backups")
 
     private fun zipEntries(zip: Path) = ZipFile(zip.toFile()).use { file -> file.entries().toList().map { it.name }.toSet() }
@@ -61,7 +61,7 @@ class SboFolderTest {
         assertEquals("{\"mobsSinceInq\":12}", account.resolve("SboData.json").readText())
         assertEquals("{\"year\":528}", account.resolve("dianaTrackerMayor.json").readText())
         assertTrue(account.resolve("alpha/dianaTrackerMayor.json").exists())
-        // Settings and own themes are the same for every account, they stay in config/sbo
+        // Settings and own themes are the same for every account, they stay in config/se
         assertFalse(account.resolve("themes").exists())
         assertFalse(account.resolve("config.jsonc").exists())
         assertFalse(account.resolve("sounds").exists())
@@ -79,7 +79,7 @@ class SboFolderTest {
             ),
             zipEntries(migration.resolve("files.zip")),
         )
-        assertTrue(migration.resolve("README.txt").readText().contains("Unzip files.zip into config/sbo"))
+        assertTrue(migration.resolve("README.txt").readText().contains("Unzip files.zip into config/se"))
     }
 
     @Test
@@ -136,7 +136,7 @@ class SboFolderTest {
 
     @Test
     fun `the folders of 0_8_1-beta_3 move out of config sbo, a waiting account still gets its copy`() {
-        // beta.3 left the old files in config/sbo, gave account A its copy and kept its lists there
+        // beta.3 left the old files in config/se, gave account A its copy and kept its lists there
         oldInstall()
         file("$accountA/SboData.json", """{"mobsSinceInq":30}""")
         file("legacy-accounts.txt", "$accountA\n$accountB")
@@ -170,16 +170,36 @@ class SboFolderTest {
         store.resolve("sbo-auth.json").writeText("""{"$accountA":"key"}""")
         store.resolve("bestiary.json").writeText("""{"$accountB:0123456789abcdef0123456789abcdef":"{}"}""")
         store.resolve("guide-data.json").writeText("""{"data":"{}"}""")
+        val currentStore = Files.createDirectories(gameDir.resolve(".se"))
+        val accountE = "e".repeat(32)
+        currentStore.resolve("se-auth.json").writeText("""{"$accountE":"se-key"}""")
         val c = "c".repeat(32)
         file("SboData.json", """{"cloudSync":{"$c":{}},"badgeAccess":{"dddddddd-dddd-dddd-dddd-dddddddddddd":true}}""")
 
-        assertEquals(setOf(accountA, accountB, c, "d".repeat(32)), SboFolder.knownAccounts(root, gameDir))
+        assertEquals(setOf(accountA, accountB, accountE, c, "d".repeat(32)), SboFolder.knownAccounts(root, gameDir))
     }
 
     /** Windows and macOS (by default) do not tell "SBO" and "sbo" apart, Linux does and takes the other branch. */
     private fun caseInsensitive(dir: Path): Boolean {
         val probe = dir.resolve("Probe").apply { writeText("") }
         return dir.resolve("probe").exists().also { Files.delete(probe) }
+    }
+
+    @Test
+    fun `legacy SBO config folders merge into SE without overwriting existing settings`() {
+        val caseSensitive = !caseInsensitive(root)
+        file("sbo/legacy.json", """{"from":"lowercase"}""")
+        if (caseSensitive) file("SBO/older.json", """{"from":"uppercase"}""")
+        file("se/current.json", """{"from":"se"}""")
+
+        SboFolder.normalizeConfigDir("se", root, "SBO", "se", caseSensitive)
+        SboFolder.normalizeConfigDir("se", root, "sbo", "se", caseSensitive)
+
+        assertEquals("""{"from":"se"}""", root.resolve("se/current.json").readText())
+        assertEquals("""{"from":"lowercase"}""", root.resolve("se/legacy.json").readText())
+        if (caseSensitive) assertEquals("""{"from":"uppercase"}""", root.resolve("se/older.json").readText())
+        assertFalse(root.resolve("sbo").exists())
+        if (caseSensitive) assertFalse(root.resolve("SBO").exists())
     }
 
     @Test

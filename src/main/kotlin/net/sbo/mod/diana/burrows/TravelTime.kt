@@ -1,6 +1,5 @@
 package net.sbo.mod.diana.burrows
 
-import net.sbo.mod.SBO
 import net.sbo.mod.diana.DianaState
 import net.sbo.mod.settings.categories.Warps
 import net.sbo.mod.utils.Player
@@ -21,6 +20,7 @@ import net.sbo.mod.utils.waypoint.hubWarpPoint
 import java.io.DataInputStream
 import java.io.IOException
 import java.util.BitSet
+import org.slf4j.LoggerFactory
 import java.util.Locale
 import java.util.zip.GZIPInputStream
 import kotlin.math.floor
@@ -42,7 +42,8 @@ import kotlin.math.sign
 @SboModule
 object TravelTime {
     /** Ints min x, min z, size x, size z, then per block (x first) the top y (0 unknown), then a tree top bit each. */
-    private const val SURFACE_RESOURCE = "/assets/sbo/diana/hub_surface.bin.gz"
+    private const val SURFACE_RESOURCE = "/assets/se/diana/hub_surface.bin.gz"
+    private val logger = LoggerFactory.getLogger("SE")
     private const val FLY_SECONDS = 1.02
     private const val SECONDS_PER_BLOCK = 0.0061
     /** Ground more than this above the straight way, from eye to eye. */
@@ -222,7 +223,7 @@ object TravelTime {
     private fun loadSurface(): Surface? = try {
         val stream = TravelTime::class.java.getResourceAsStream(SURFACE_RESOURCE)
         if (stream == null) {
-            SBO.logger.warn("Travel Time: $SURFACE_RESOURCE is missing")
+            logger.warn("Travel Time: $SURFACE_RESOURCE is missing")
             null
         } else {
             DataInputStream(GZIPInputStream(stream).buffered()).use { input ->
@@ -236,7 +237,7 @@ object TravelTime {
             }
         }
     } catch (e: IOException) {
-        SBO.logger.warn("Travel Time: couldn't read $SURFACE_RESOURCE", e)
+        logger.warn("Travel Time: couldn't read $SURFACE_RESOURCE", e)
         null
     }
 }

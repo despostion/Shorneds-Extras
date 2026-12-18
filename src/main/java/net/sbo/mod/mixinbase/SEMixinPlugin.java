@@ -26,11 +26,11 @@ import org.slf4j.LoggerFactory;
 /**
  * Adapted from <a href="https://raw.githubusercontent.com/hannibal002/SkyHanni/refs/heads/beta/src/main/java/at/hannibal2/skyhanni/mixins/init/SkyHanniMixinPlugin.java">...</a>
  */
-public final class SBOMixinPlugin implements IMixinConfigPlugin {
+public final class SEMixinPlugin implements IMixinConfigPlugin {
     private static final @NonNull String MIXIN_BASE_DIR = "net/sbo/mod/mixin/";
-    private static final @NonNull Logger LOGGER = LoggerFactory.getLogger("sbo-mixinplugin");
-    /** JVM property sbo.lite=true leaves out the customizer mixins, so the customizer never touches rendering, chat or the tab list. */
-    private static final boolean LITE = Boolean.getBoolean("sbo.lite");
+    private static final @NonNull Logger LOGGER = LoggerFactory.getLogger("se-mixinplugin");
+    /** JVM property se.lite=true leaves out the customizer mixins, so the customizer never touches rendering, chat or the tab list. */
+    private static final boolean LITE = Boolean.getBoolean("se.lite");
     /** Mixins into other mods that only exist to show customizers in their tab lists. */
     private static final @NonNull List<@NonNull String> CUSTOMIZER_COMPAT = List.of(
         "compat.SkyHanniAdvancedPlayerListMixin",
@@ -41,9 +41,9 @@ public final class SBOMixinPlugin implements IMixinConfigPlugin {
         "compat.SkyblockerPlayerElementMixin",
         "compat.SkysoftBetterTabRowMixin"
     );
-    private static final @NonNull List<@NonNull String> mixins = SBOMixinPlugin.findMixins();
+    private static final @NonNull List<@NonNull String> mixins = SEMixinPlugin.findMixins();
 
-    public SBOMixinPlugin() {
+    public SEMixinPlugin() {
         super();
     }
 
@@ -64,7 +64,7 @@ public final class SBOMixinPlugin implements IMixinConfigPlugin {
         if (string.endsWith(".class")) {
             try {
                 return new URI(string.replace("\\", "/")
-                    .replace(SBOMixinPlugin.class.getCanonicalName().replace(".", "/") + ".class", ""))
+                    .replace(SEMixinPlugin.class.getCanonicalName().replace(".", "/") + ".class", ""))
                     .toURL();
             } catch (final URISyntaxException | MalformedURLException e) {
                 throw new RuntimeException(e);
@@ -76,18 +76,18 @@ public final class SBOMixinPlugin implements IMixinConfigPlugin {
     private static final void tryAddMixinClass(@NonNull final String className, @NonNull final List<@NonNull String> mixins) {
         final var norm = (className.endsWith(".class") ? className.substring(0, className.length() - ".class".length()) : className)
             .replace("\\", "/");
-        if (norm.startsWith(SBOMixinPlugin.MIXIN_BASE_DIR) && !norm.endsWith("/")) {
+        if (norm.startsWith(SEMixinPlugin.MIXIN_BASE_DIR) && !norm.endsWith("/")) {
             // Mixins in sub folders are named relative to the mixin package with dots, like "customizer.ChatComponentMixin"
-            mixins.add(norm.substring(SBOMixinPlugin.MIXIN_BASE_DIR.length()).replace('/', '.'));
+            mixins.add(norm.substring(SEMixinPlugin.MIXIN_BASE_DIR.length()).replace('/', '.'));
         }
     }
 
     private static final void walkDir(@NonNull final Path file, @NonNull final List<@NonNull String> mixins) {
         LOGGER.info("Trying to find mixins from directory");
-        try (final var classes = Files.walk(file.resolve(SBOMixinPlugin.MIXIN_BASE_DIR))) {
+        try (final var classes = Files.walk(file.resolve(SEMixinPlugin.MIXIN_BASE_DIR))) {
             classes.filter(Files::isRegularFile)
                 .map(it -> file.relativize(it).toString())
-                .forEach(it -> SBOMixinPlugin.tryAddMixinClass(it, mixins));
+                .forEach(it -> SEMixinPlugin.tryAddMixinClass(it, mixins));
         } catch (final IOException e) {
             throw new UncheckedIOException(e);
         }
@@ -98,7 +98,7 @@ public final class SBOMixinPlugin implements IMixinConfigPlugin {
         try (final var zis = new ZipInputStream(Files.newInputStream(file))) {
             ZipEntry next;
             while ((next = zis.getNextEntry()) != null) {
-                SBOMixinPlugin.tryAddMixinClass(next.getName(), mixins);
+                SEMixinPlugin.tryAddMixinClass(next.getName(), mixins);
                 zis.closeEntry();
             }
         } catch (final IOException e) {
@@ -109,22 +109,22 @@ public final class SBOMixinPlugin implements IMixinConfigPlugin {
     private static final @NonNull List<@NonNull String> findMixins() {
         LOGGER.info("Trying to discover mixins");
         final var discoveredMixins = new ArrayList<String>();
-        final var classUrl = SBOMixinPlugin.class.getProtectionDomain().getCodeSource().getLocation();
+        final var classUrl = SEMixinPlugin.class.getProtectionDomain().getCodeSource().getLocation();
         LOGGER.info("Found classes at {}", classUrl);
         final Path file;
         try {
-            file = Paths.get(SBOMixinPlugin.baseUrl(classUrl).toURI());
+            file = Paths.get(SEMixinPlugin.baseUrl(classUrl).toURI());
         } catch (final URISyntaxException e) {
             throw new RuntimeException(e);
         }
         LOGGER.info("Base directory found at {}", file);
         if (Files.isDirectory(file)) {
-            SBOMixinPlugin.walkDir(file, discoveredMixins);
+            SEMixinPlugin.walkDir(file, discoveredMixins);
         } else {
-            SBOMixinPlugin.walkJar(file, discoveredMixins);
+            SEMixinPlugin.walkJar(file, discoveredMixins);
         }
-        if (SBOMixinPlugin.LITE) {
-            discoveredMixins.removeIf(it -> it.startsWith("customizer.") || SBOMixinPlugin.CUSTOMIZER_COMPAT.contains(it));
+        if (SEMixinPlugin.LITE) {
+            discoveredMixins.removeIf(it -> it.startsWith("customizer.") || SEMixinPlugin.CUSTOMIZER_COMPAT.contains(it));
         }
         LOGGER.info("Found mixins ({}): {}", discoveredMixins.size(), discoveredMixins);
 
@@ -133,7 +133,7 @@ public final class SBOMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public final @NonNull List<@NonNull String> getMixins() {
-        return SBOMixinPlugin.mixins;
+        return SEMixinPlugin.mixins;
     }
 
     @Override

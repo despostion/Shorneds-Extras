@@ -223,7 +223,7 @@ internal object CustomizerRecolor {
         val rankColor = customizer?.takeIf { !nameOnly && (forceRank || it.shows(CustomizerPart.RANK, place)) }?.colorOf(CustomizerPart.RANK)
         val tagInfo = tag?.let { ranks[it.rank] }
         val tagText = tagInfo?.tag
-        if (nameColor == null && levelColor == null && rankColor == null && tagText == null && afterName == null) return line
+        if (nameColor == null && levelColor == null && rankColor == null && tagText == null && afterName == null && customizer?.nick == null) return line
 
         val read = ArrayList<StyledChar>()
         val readPlainBuilder = StringBuilder()
@@ -266,13 +266,16 @@ internal object CustomizerRecolor {
             rankMatch.start()..<rankMatch.end(1)
         } else null
 
-        val nick = customizer?.nick?.takeIf { nameColor != null && !foreign }
+        val nick = customizer?.nick?.takeIf { !foreign }
+        var nickApplied = false
         if (nick != null) {
-            val chars = nickChars(nick, read[foundName.first].style)
+            // A visible alias marker prevents a custom display name from impersonating the real account name.
+            val chars = nickChars("~$nick", read[foundName.first].style)
             if (chars.isNotEmpty()) {
                 repeat(foundName.last - foundName.first + 1) { read.removeAt(foundName.first) }
                 read.addAll(foundName.first, chars)
                 foundName = foundName.first..<foundName.first + chars.size
+                nickApplied = true
             }
         }
 
@@ -312,7 +315,7 @@ internal object CustomizerRecolor {
             nameColor?.takeUnless { foreign }?.let { Segment(CustomizerPart.NAME, it.paintedAs(CustomizerPart.NAME), name) },
             tagColor?.let { color -> tagRange?.let { Segment(CustomizerPart.TAG, color, it) } },
         ).sortedBy { it.range.first }
-        if (afterName == null && segments.isEmpty()) return line
+        if (afterName == null && segments.isEmpty() && !nickApplied) return line
         val paints = paints(segments) { before, next ->
             (before.range.last + 1..<next.range.first).all { i ->
                 if (i in insertAt..<insertAt + tagChars.length) tagChars[i - insertAt] == ' '

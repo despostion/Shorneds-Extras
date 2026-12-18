@@ -7,12 +7,12 @@ import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.serializer
 import net.fabricmc.loader.api.FabricLoader
-import net.sbo.mod.SBO
+import org.slf4j.LoggerFactory
 import net.sbo.mod.utils.time.TimeUtil
 
 /**
  * The last answer of an API on disk, for the next start or for when the API can not answer. One typed value per file
- * in `<game dir>/.sbo` like [LocalStore], so it is not shared or synced with the configs. Nothing stays in memory.
+ * in `<game dir>/.se` like [LocalStore], so it is not shared or synced with the configs. Nothing stays in memory.
  *
  * [maxAgeMillis]: a value saved longer ago than this is not read, null when it never gets too old. The age comes from
  * the time the file was last written.
@@ -22,8 +22,20 @@ class LocalCache<T>(
     private val serializer: KSerializer<T>,
     private val maxAgeMillis: Long? = null,
 ) {
+    private val logger = LoggerFactory.getLogger("SE")
+
     /** Lazy, so an object that holds a cache can load before Fabric does, like in the unit tests. */
-    private val file: Path by lazy { FabricLoader.getInstance().gameDir.resolve(".sbo").resolve(fileName) }
+    private val file: Path by lazy {
+        val current = FabricLoader.getInstance().gameDir.resolve(".se").resolve(fileName)
+        val legacy = FabricLoader.getInstance().gameDir.resolve(".sbo").resolve(fileName)
+        if (!Files.exists(current) && Files.isRegularFile(legacy)) {
+            runCatching {
+                Files.createDirectories(current.parent)
+                Files.copy(legacy, current, StandardCopyOption.COPY_ATTRIBUTES)
+            }.onFailure { logger.warn("Could not migrate legacy local cache from $legacy", it) }
+        }
+        current
+    }
 
     /** Written to a temporary file first, so a crash never leaves half a file. A failure is only logged. */
     @Synchronized
@@ -33,7 +45,7 @@ class LocalCache<T>(
             val tmp = file.resolveSibling("${file.fileName}.tmp")
             Files.writeString(tmp, json.encodeToString(serializer, value))
             Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
-        }.onFailure { SBO.logger.warn("Could not save $file", it) }
+        }.onFailure { logger.warn("Could not save $file", it) }
     }
 
     /** The saved value. Null when there is none, it is too old or the file can not be read. */
@@ -41,7 +53,7 @@ class LocalCache<T>(
     fun read(): T? = runCatching {
         if (!Files.exists(file) || isTooOld()) null else json.decodeFromString(serializer, Files.readString(file))
     }.getOrElse {
-        SBO.logger.warn("Could not read $file", it)
+        logger.warn("Could not read $file", it)
         null
     }
 
@@ -53,7 +65,7 @@ class LocalCache<T>(
     companion object {
         private val json = Json { ignoreUnknownKeys = true }
 
-        /** A cache of [T] in `.sbo/[fileName]`. */
+        /** A cache of [T] in `.se/[fileName]`. */
         inline operator fun <reified T> invoke(fileName: String, maxAgeMillis: Long? = null): LocalCache<T> =
             LocalCache(fileName, serializer<T>(), maxAgeMillis)
     }

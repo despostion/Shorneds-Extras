@@ -26,7 +26,7 @@ import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
 
 /**
- * Reads and writes the chunk cache of one area to `config/sbo/chunk-cache/<server>/<area>.dat`.
+ * Reads and writes the chunk cache of one area to `config/se/chunk-cache/<server>/<area>.dat`.
  *
  * All file work runs on one low priority thread, so the client thread never waits for the disk and no two tasks
  * touch the same snapshot at once. Chunks are streamed one at a time. Only one chunk is ever held as NBT, never the
