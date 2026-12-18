@@ -1,122 +1,177 @@
-# Upstream Feature Catalog
+# SkyBlock feature comparison
 
-This catalog inventories notable user-facing features found in the six projects being evaluated as references for Shorned's Extras (SE). It is a discovery and planning document, **not a promise that SE currently contains these features**.
+A comparison of notable user-facing features across six open-source Hypixel SkyBlock mods, grouped by category, with which reference mods offer each feature and whether **Shorned's Extras (SE)** already has an equivalent.
 
-Feature names are grouped by gameplay area rather than copied wholesale from each project's configuration tree. Similar features are consolidated where useful, while project-specific implementations and special cases remain attributed. Upstream projects evolve; this snapshot is based on the source branches linked in [Sources](SOURCES.md), checked on 2026-12-18.
+**Legend:** `●` = feature is present in that mod; `#` = number of the six reference mods with the feature; `✓` = SE has a known equivalent. A blank cell means the feature was not identified in the reviewed feature inventory; it does not prove the mod can never provide it.
 
-**Status convention:** every item below is an upstream feature candidate. SE implementation status must be checked against SE's own source and release notes before marking anything implemented.
+This is a best-effort feature comparison, not a line-by-line audit of every setting or sub-feature. Related small features are grouped into the closest row. Before porting anything, verify the exact upstream implementation and source files. Snapshot: **December 18, 2026**.
 
-## General quality of life
+## Totals
 
-- **Chat customization and filtering** — message formatting, channel indicators, chat filters, compact messages, chat peeking, translation, sound responses, chat rules, message actions, and configurable chat behavior. (SkyHanni, Skyblocker, NoFrills, NoammAddons)
-- **Chat and coordinate waypoints** — turn shared coordinates or detected messages into navigable waypoints; share and manage locations. (SkyHanni, Skyblocker, NoFrills)
-- **Command shortcuts and keybinds** — custom command bindings, shortcuts, party commands, loadout/wardrobe bindings, and activity-specific hotkeys. (SkyHanni, Athen, NoFrills, NoammAddons)
-- **Inventory and slot protection** — slot binding/locking, item protection, click restrictions, inventory search, storage overlays, and safeguards against accidental drops, sales, or salvage. (SkyHanni, Athen, NoFrills, NoammAddons)
-- **Item tooltips and item information** — item value and craft cost, item quality, rarity, enchant formatting, missing-enchant checks, item age/color, item counts, and additional SkyBlock-specific tooltip data. (SkyHanni, Athen, NoFrills, NoammAddons)
-- **Wardrobe, equipment, and loadout helpers** — wardrobe/equipment keybinds, quick swapping, loadout shortcuts, and equipment information. (SkyHanni, Athen, NoFrills)
-- **Party and player utilities** — party finder enhancements, party commands, marked-player notifications, player lists, lobby markers, and player/stat previews. (SkyHanni, Skyblocker, Athen, NoFrills)
-- **Movement and input tweaks** — auto sprint, snap tap, GUI navigation, hotbar swap/scroll behavior, mouse-lock helpers, and input fixes. (Athen, NoFrills, NoammAddons, Skyblocker)
-- **Sound controls** — sound replacement, sound muting/blocking, custom alerts, and activity-specific sound cues. (Athen, NoFrills, Feesh, SkyHanni, NoammAddons)
-- **Performance and diagnostics** — lag/FPS-related indicators, render optimizers, debug displays, and update checks. (Athen, NoFrills, NoammAddons, Skyblocker)
-- **Calendar and event helpers** — event dates, timers, reminders, and event-related status displays. (NoFrills, SkyHanni, Feesh)
+- **6** reference mods compared.
+- **SE** is shown as a separate implementation column and is not included in the upstream `#` count.
+- The catalog is a candidate/inventory list. A `✓` means an existing SE equivalent was identified during the initial review; it is not a claim of identical behavior or feature parity.
 
-## HUD, overlays, and rendering
+## Mods
 
-- **Movable HUD system** — configurable, movable, scalable overlays and HUD editors. (Skyblocker, Athen, Feesh, NoammAddons, SkyHanni)
-- **Player status bars** — health, absorption, mana, defense, XP, speed, oxygen, vitality, and related status indicators. (Skyblocker, NoammAddons)
-- **Dungeon maps and minimaps** — room maps, player positions, room labels, secret markers, and map synchronization. (Skyblocker, NoammAddons)
-- **Entity and object highlighting** — configurable outlines, glows, tracers, hitboxes, and markers for mobs, drops, objects, and interactables. (SkyHanni, Skyblocker, Athen, NoFrills, Feesh, NoammAddons)
-- **Visual cleanup and rendering controls** — hide selected particles, entities, nametags, damage splashes, fog, fire, or other distracting effects; adjust rendering and visual scale. (SkyHanni, Skyblocker, Athen, NoFrills, Feesh, NoammAddons)
-- **Custom item and armor visuals** — item renaming, armor dyes/trims/models, glint, tooltip styling, item scale, and viewmodel customization. (Skyblocker, Athen, NoFrills)
-- **World and environment visuals** — time/tint changes, lava-to-water rendering, custom highlights, and other world-specific visual adjustments. (NoammAddons, Athen, Feesh, Skyblocker)
+| Code | Mod | License (initial review) | Source | Notes |
+|---|---|---|---|---|
+| SH | SkyHanni | LGPL-2.1 | [SkyHanniStudios/SkyHanni](https://github.com/SkyHanniStudios/SkyHanni) | Broad QoL, farming, mining, Diana, fishing, slayers, HUD |
+| SB | Skyblocker | LGPL-3.0 family | [SkyblockerMod/Skyblocker](https://github.com/SkyblockerMod/Skyblocker) | Dungeons, mining, farming, hunting, UI, profile tools |
+| NA | NoammAddons | CC0-1.0 | [Noamm9/NoammAddons](https://github.com/Noamm9/NoammAddons) | Dungeons, solvers, rendering, general QoL |
+| NF | NoFrills | GPL-3.0 family | [WhatYouThing/NoFrills](https://github.com/WhatYouThing/NoFrills) | General QoL, inventory, chat, dungeons, slayers, mining |
+| FE | Feesh | Apache-2.0 | [Sleepy-Panda/Feesh](https://github.com/Sleepy-Panda/Feesh) | Fishing alerts, trackers, overlays, rendering |
+| AT | Athen | BSD-3-Clause | [skies-starred/Athen](https://github.com/skies-starred/Athen) | Slayers, Kuudra, dungeons, rendering, general QoL |
 
-## Dungeons
+> **Licensing note:** identifiers above are an initial repository-level review, not a final determination for every file. Check the exact checked-in license, file headers, assets, and bundled dependencies before reusing code. Preserve the applicable upstream license and notices; SE's GPL-3.0-or-later license does not automatically relicense third-party components. See [SOURCES.md](SOURCES.md) and the repository's [third-party notices](../THIRD_PARTY_NOTICES.md).
 
-- **Dungeon map and room information** — minimap, room preview, room labels, room synchronization, secret tracking, and room alerts. (Skyblocker, NoammAddons)
-- **Secret assistance** — secret waypoints, secret trackers, bat highlighting, and movement/tool-assisted secret helpers. (Skyblocker, NoFrills, NoammAddons)
-- **Puzzle solvers** — assistance for Three Weirdos, Blaze, Creeper Beams, Quiz, Tic-Tac-Toe, Water Board, Silverfish, Ice Fill, Boulder, Teleport Maze, and related puzzle/device variants. (Skyblocker, NoFrills, NoammAddons)
-- **Terminal and device helpers** — terminal solvers/simulators, click-order displays, incorrect-click prevention, terminal waypoints, device timers, and F7/M7 HUDs. (Skyblocker, Athen, NoFrills, NoammAddons, SkyHanni)
-- **Dungeon score and run tracking** — score calculators, run splits, milestone/death counters, and run summaries. (Skyblocker, Athen, NoFrills, NoammAddons, SkyHanni)
-- **Mob and boss assistance** — starred mob, miniboss, Livid, Spirit Bow, Wither Dragon, Guardian, Deathmite, and other encounter highlights; boss health and timers. (Skyblocker, NoFrills, NoammAddons, SkyHanni)
-- **Party and class overlays** — class-colored nametags, teammate information, Spirit Leap overlays/keybinds, party finder stats, and duplicate-class alerts. (Skyblocker, Athen, NoFrills, NoammAddons, SkyHanni)
-- **Dungeon loot and Croesus helpers** — chest profit/value, unopened chest highlights, reroll tracking, salvage helpers, rare-drop alerts, and item quality. (Skyblocker, Athen, NoFrills, NoammAddons, SkyHanni)
-- **Dungeon quality-of-life** — door/key highlighting, blood camp helpers, auto requeue, refill helpers, clean-end behavior, low-health alerts, and sound/message filtering. (Skyblocker, NoFrills, NoammAddons, SkyHanni)
+## General QoL
 
-## Kuudra and Crimson Isle
+| Feature | SH | SB | NA | NF | FE | AT | # | SE |
+|---|---|---|---|---|---|---|---:|---|
+| Chat filters, compact chat, message customization | ● | ● | ● | ● |  |  | 4 | ✓ |
+| Chat waypoints / coordinate sharing | ● | ● |  | ● |  |  | 3 |  |
+| Command shortcuts and keybinds | ● |  | ● | ● |  | ● | 4 |  |
+| Party commands and party utilities | ● | ● | ● | ● |  | ● | 5 |  |
+| Inventory search | ● | ● | ● | ● |  |  | 4 |  |
+| Item / slot protection and slot binding | ● | ● | ● | ● |  |  | 4 |  |
+| Item value, craft cost, and tooltip information | ● | ● | ● | ● |  | ● | 5 |  |
+| Wardrobe / equipment / loadout keybinds | ● |  | ● | ● |  | ● | 4 |  |
+| Sound replacement, muting, and custom alerts | ● |  | ● | ● | ● | ● | 5 |  |
+| Calendar, event timers, and reminders | ● |  |  | ● | ● |  | 3 |  |
+| Toggle sprint and movement/input tweaks |  | ● | ● | ● |  | ● | 4 |  |
 
-- **Supply and build guidance** — supply, supply-pile, fuel-cell, and drop-off waypoints; build timers; crate priority; and teammate highlights. (Athen, Skyblocker, NoFrills)
-- **Kuudra encounter helpers** — stun/build assistance, hitboxes, danger warnings, perk/shop cleanup, fresh-tool timers, and run splits/breakdowns. (Athen, Skyblocker, NoFrills)
-- **Kuudra loot and queue tools** — loot valuation, Croesus/Vesuvius helpers, automatic requeue, and run statistics. (Athen, Skyblocker, NoFrills)
-- **Crimson Isle utilities** — Dojo assistance, fog settings, mob highlighting, and area-specific timers or reminders. (Skyblocker, SkyHanni, Feesh)
+## HUD and rendering
 
-## Slayers and combat
-
-- **Slayer boss and miniboss highlights** — configurable boss/miniboss markers, glow, tracers, and phase-specific indicators. (Athen, NoFrills, SkyHanni)
-- **Slayer timers and alerts** — spawn/kill timers, spawn warnings, phase timers, and encounter alerts. (Athen, NoFrills, SkyHanni)
-- **Slayer damage and phase helpers** — pillar/egg hit displays, attunement information, vengeance tracking, beacon/glyph tracers, and laser/particle cleanup. (Athen, NoFrills, SkyHanni)
-- **Slayer statistics and drop tracking** — kill statistics, RNG meter information, rare-drop alerts, item profit, and session tracking. (Athen, SkyHanni)
-- **Combat indicators** — damage indicators, time-to-kill, ferocity/quiver/summoning displays, and boss health information. (SkyHanni, NoammAddons, Skyblocker)
-- **Diana / Mythological Ritual** — burrow detection and position guesses, route/chain tracking, rare mob highlighting, loot/drop tracking, event statistics, party loot-share utilities, and Sphinx assistance. (SkyHanni, NoFrills; SE also has existing Diana-related modules)
-
-## Fishing
-
-- **Sea creature alerts** — configurable title/sound alerts for catches, rare creatures, rare drops, party catches, and special spawns. (Feesh, NoFrills)
-- **Fishing trackers and statistics** — profit, catches, sea-creature counts, efficiency, session/total summaries, personal bests, and area-specific trackers. (Feesh, SkyHanni)
-- **Fishing timers** — hook timers, barn timers, deployable/consumable timers, weather timers, and event countdowns. (Feesh, SkyHanni)
-- **Fishing hotspots and waypoints** — hotspot detection, radar guesses, spawn/gone alerts, waypoint display, and party sharing. (Feesh, NoFrills)
-- **Trophy fishing** — trophy fish/frog counters, catch messages, rarity filtering, discovered-fish alerts, and personal records. (Feesh, SkyHanni)
-- **Fishing chat tools** — compact catch messages, loot-share messages, party commands, catch sharing, and configurable message filters. (Feesh, SkyHanni)
-- **Fishing item overlays** — bait/rod-part indicators, bottle charge, Moby-Duck progress, and item-slot flags. (Feesh)
-- **Fishing rendering and audio** — rare-creature highlights, other-player hook hiding, player hiding near bobber, lava/water visual changes, and targeted sound muting. (Feesh)
+| Feature | SH | SB | NA | NF | FE | AT | # | SE |
+|---|---|---|---|---|---|---|---:|---|
+| Movable / customizable HUD overlays | ● | ● | ● |  | ● | ● | 5 |  |
+| Player status bars (health, mana, defense, etc.) |  | ● | ● |  |  |  | 2 |  |
+| FPS / ping / performance indicators |  |  | ● | ● |  | ● | 3 |  |
+| Entity, mob, and object highlights / ESP | ● | ● | ● | ● | ● | ● | 6 |  |
+| Waypoints and world markers | ● | ● | ● | ● |  | ● | 5 |  |
+| Particle, entity, nametag, and visual hiding | ● | ● | ● | ● | ● | ● | 6 |  |
+| Custom item / armor visuals and tooltip styling | ● | ● |  | ● |  | ● | 4 |  |
+| World and environment visual changes |  | ● | ● |  | ● | ● | 4 |  |
 
 ## Mining
 
-- **Mining location and route helpers** — Crystal Hollows maps, waypoint detection/sharing, nucleus routes, wishing-compass assistance, and metal-detector helpers. (Skyblocker, SkyHanni)
-- **Mining puzzle solvers** — Dwarven Mines Fetchur, Puzzler, Fossil Muncher, and related activity helpers. (Skyblocker)
-- **Mining highlights and fixes** — corpse/end-node/ghost highlights, commission markers, gemstone desync fixes, and block-breaking progress fixes. (NoFrills, Skyblocker)
-- **Mining timers and alerts** — pickaxe ability alerts, powder/chat filters, and activity-specific reminders. (NoFrills, SkyHanni)
+| Feature | SH | SB | NA | NF | FE | AT | # | SE |
+|---|---|---|---|---|---|---|---:|---|
+| Commissions HUD and completion indicators | ● | ● |  |  |  |  | 2 |  |
+| Pickaxe ability alerts / cooldown | ● | ● |  | ● |  |  | 3 |  |
+| Crystal Hollows map / location overlay | ● | ● | ● |  |  |  | 3 |  |
+| Crystal Hollows waypoints / scanner / routes | ● | ● |  |  |  |  | 2 |  |
+| Metal detector solver | ● | ● |  |  |  |  | 2 |  |
+| Puzzler / Fetchur / mining puzzle solvers | ● | ● |  |  |  |  | 2 |  |
+| Corpse / Mineshaft highlighting and waypoints | ● |  |  | ● |  |  | 2 |  |
+| Powder / mining profit tracking | ● | ● |  |  |  |  | 2 |  |
 
 ## Farming, Garden, Foraging, and Hunting
 
-- **Garden visitors and requests** — visitor timers, alerts, item requirement displays, item highlights, and price information. (SkyHanni)
-- **Crop progression and fortune** — crop milestone displays, ETA estimates, farming fortune breakdowns, optimal speed, and contest calculations. (SkyHanni)
-- **Composter and Garden management** — composter status/upgrades, cost/profit overlays, low-resource notifications, plot borders, and plot information. (SkyHanni, Skyblocker)
-- **Farming event helpers** — Jacob contest timers, medal/fortune requirements, contest statistics, and crop drop counters. (SkyHanni)
-- **Foraging assistance** — sweep/progress overlays, beacon tuning, and tree-breaking progress displays. (Skyblocker, SkyHanni, NoFrills)
-- **Hunting and wildlife helpers** — mob/highlight tools, hunting-box/shard information, lasso HUD/alerts, and area-specific puzzle assistance. (Skyblocker, NoFrills)
+| Feature | SH | SB | NA | NF | FE | AT | # | SE |
+|---|---|---|---|---|---|---|---:|---|
+| Garden visitor helper and requirements | ● | ● |  |  |  |  | 2 |  |
+| Farming HUD, milestones, fortune, and ETA | ● | ● |  |  |  |  | 2 |  |
+| Pest tracker / pest waypoints | ● | ● |  |  |  |  | 2 |  |
+| Jacob's contest display and tracking | ● |  |  |  |  |  | 1 |  |
+| Composter status and cost/profit helpers | ● | ● |  |  |  |  | 2 |  |
+| Foraging progress / tree-breaking helpers | ● | ● |  | ● |  |  | 3 |  |
+| Hunting, wildlife, and lasso helpers |  | ● |  | ● |  |  | 2 |  |
 
-## Bazaar, Auction House, economy, and profiles
+## Fishing
 
-- **Item and chest valuation** — lowest-bin/craft-cost tooltips, dungeon/Kuudra chest profit, chest contents valuation, and item price overlays. (Athen, SkyHanni, NoFrills, NoammAddons)
-- **Auction House assistance** — auction highlighting, outbid warnings, underbid price copying, price comparisons, and item search shortcuts. (SkyHanni)
-- **Bazaar and shop helpers** — purchase quantity calculations, shop price displays, and upgrade/recipe cost assistance. (SkyHanni)
-- **Profile viewer and account statistics** — skills, slayers, Catacombs, collections, inventories, net worth, and magical power. (Skyblocker)
-- **Progress and collection tracking** — bestiary, skill, minion, collection, and event progression displays. (SkyHanni, NoFrills, Skyblocker)
+| Feature | SH | SB | NA | NF | FE | AT | # | SE |
+|---|---|---|---|---|---|---|---:|---|
+| Bobber / hook timer and display | ● |  |  |  | ● |  | 2 | ✓ |
+| Sea creature alerts and catch notifications | ● |  |  | ● | ● |  | 3 |  |
+| Sea creature highlights / HP display | ● |  |  |  | ● |  | 2 |  |
+| Fishing profit, catch, and session tracker | ● |  |  |  | ● |  | 2 |  |
+| Trophy fishing tracker and catch records | ● |  |  |  | ● |  | 2 |  |
+| Fishing hotspots, radar, and waypoints |  |  |  | ● | ● |  | 2 |  |
+| Fishing event / deployable / barn timers | ● |  |  |  | ● |  | 2 |  |
+| Fishing particle, bobber, and visual helpers | ● | ● | ● |  | ● |  | 4 |  |
 
-## Other activity-specific tools
+## Combat and slayers
 
-- **Hunting and foraging region solvers** — region-specific mob markers, puzzle solvers, shard helpers, and beacon tools. (Skyblocker, NoFrills)
-- **Rift and event helpers** — timers, guide highlights, warnings, and event-specific progress displays. (SkyHanni)
-- **Minion and collection helpers** — minion upgrade/crafting assistance and item/collection counters. (SkyHanni)
-- **General SkyBlock interface helpers** — GUI navigation, recipe lookup, profile/container views, calendar calculations, and inventory menu enhancements. (NoFrills, Skyblocker, SkyHanni)
+| Feature | SH | SB | NA | NF | FE | AT | # | SE |
+|---|---|---|---|---|---|---|---:|---|
+| Mob highlight / combat ESP | ● | ● | ● | ● |  | ● | 5 |  |
+| Slayer boss and miniboss highlights | ● | ● |  | ● |  | ● | 4 |  |
+| Slayer spawn / phase / kill timers | ● |  |  | ● |  | ● | 3 | ✓ |
+| Slayer damage and phase helpers | ● | ● |  | ● |  | ● | 4 |  |
+| Slayer statistics, RNG, and drop tracking | ● |  |  |  |  | ● | 2 |  |
+| Damage indicators and combat HUD | ● | ● | ● |  |  |  | 3 |  |
+| Deployable / orb / flare timers | ● |  |  |  |  |  | 1 |  |
+| Diana / Mythological Ritual helpers | ● | ● |  | ● |  |  | 4 | ✓ |
 
-## Project-specific feature inventories
+## Dungeons
 
-These project pages and repositories are the authoritative starting points for the full upstream lists:
+| Feature | SH | SB | NA | NF | FE | AT | # | SE |
+|---|---|---|---|---|---|---|---:|---|
+| Dungeon map / minimap / room information |  | ● | ● |  |  |  | 2 |  |
+| Secret tracking, waypoints, and assistance | ● | ● | ● | ● |  | ● | 5 |  |
+| Dungeon score calculator | ● | ● | ● |  |  | ● | 4 |  |
+| Run splits, milestones, and statistics | ● | ● | ● |  |  | ● | 4 |  |
+| Starred mob / miniboss highlights | ● | ● | ● | ● |  | ● | 5 |  |
+| Puzzle solvers (Blaze, Weirdos, Beams, Quiz, etc.) | ● | ● | ● | ● |  | ● | 5 |  |
+| Terminal and device solvers / simulators | ● | ● | ● | ● |  | ● | 5 |  |
+| Terminal waypoints and click-order guidance | ● | ● | ● |  |  | ● | 4 |  |
+| Party finder and class / teammate overlays | ● | ● | ● | ● |  | ● | 5 |  |
+| Spirit Leap / leap menu helpers | ● | ● | ● |  |  | ● | 4 |  |
+| Blood camp, door, and key helpers | ● | ● | ● | ● |  | ● | 5 |  |
+| Boss / floor timers and encounter indicators | ● | ● | ● |  |  | ● | 4 |  |
+| Chest profit, Croesus, and loot helpers | ● | ● | ● | ● |  | ● | 5 |  |
+| Dungeon item / salvage helpers | ● | ● | ● |  |  | ● | 4 |  |
 
-| Project | Feature reference |
+## Kuudra and Crimson Isle
+
+| Feature | SH | SB | NA | NF | FE | AT | # | SE |
+|---|---|---|---|---|---|---|---:|---|
+| Kuudra supply / pearl waypoints | ● | ● |  | ● |  | ● | 4 |  |
+| Kuudra build / stun / encounter assistance |  | ● |  | ● |  | ● | 3 |  |
+| Kuudra run timers, splits, and statistics |  | ● |  | ● |  | ● | 3 |  |
+| Dojo helpers | ● | ● | ● |  |  |  | 3 |  |
+| Crimson Isle mob / area helpers and visual tweaks | ● | ● |  |  | ● | ● | 4 |  |
+
+## Events and other areas
+
+| Feature | SH | SB | NA | NF | FE | AT | # | SE |
+|---|---|---|---|---|---|---|---:|---|
+| Rift guides, timers, and activity helpers | ● |  |  |  |  |  | 1 |  |
+| Enigma soul waypoints | ● | ● |  |  |  |  | 2 |  |
+| Carnival / Chocolate Factory / seasonal event helpers | ● | ● | ● |  |  |  | 3 |  |
+| Minion, collection, and progression tracking | ● | ● |  | ● |  |  | 3 |  |
+| Profile viewer and account statistics |  | ● |  |  |  |  | 1 |  |
+| Bazaar / Auction House / price helpers | ● | ● |  | ● |  | ● | 4 |  |
+
+## How to read the SE column
+
+The SE column is deliberately conservative. It only marks an existing equivalent where one was identified in the current SE source review. A blank does not mean the feature is impossible or unwanted; it means the feature still needs a proper comparison against SE's implementation.
+
+Known existing equivalents marked in this initial pass include:
+- **Bobber / hook timer** — SE's Bobber module.
+- **Slayer timers** — SE's KillTimer module.
+- **Diana / Mythological Ritual helpers** — existing Diana-related modules.
+- **Chat filters / message customization** — SE's MessageHider module provides related chat filtering.
+ 
+Other existing modules, such as Legion, MagicFind, and SkyblockJoin, are not forced into a broad category when there is no directly matching row in this comparison.
+
+## Sources and verification
+
+The feature matrix is a consolidated summary of the following upstream projects. Their feature names, configuration options, and implementations can change between releases.
+
+| Code | Feature reference |
 |---|---|
-| SkyHanni | [Detailed feature list](https://github.com/SkyHanniStudios/SkyHanni/blob/beta/docs/FEATURES.md) |
-| Skyblocker | [README feature list](https://github.com/SkyblockerMod/Skyblocker/blob/main/README.md) |
-| NoammAddons | [Source tree](https://github.com/Noamm9/NoammAddons/tree/multiversion/src/main/kotlin/com/github/noamm9/features/impl) |
-| NoFrills | [README feature list](https://github.com/WhatYouThing/NoFrills/blob/main/README.md) |
-| Feesh | [README feature list](https://github.com/Sleepy-Panda/Feesh/blob/develop/README.md) |
-| Athen | [README feature list](https://github.com/skies-starred/Athen/blob/master/README.md) |
+| SH | [SkyHanni repository](https://github.com/SkyHanniStudios/SkyHanni/tree/beta) |
+| SB | [Skyblocker repository](https://github.com/SkyblockerMod/Skyblocker/tree/main) |
+| NA | [NoammAddons repository](https://github.com/Noamm9/NoammAddons/tree/multiversion) |
+| NF | [NoFrills repository](https://github.com/WhatYouThing/NoFrills/tree/main) |
+| FE | [Feesh repository](https://github.com/Sleepy-Panda/Feesh/tree/develop) |
+| AT | [Athen repository](https://github.com/skies-starred/Athen/tree/master) |
 
-## How to use this catalog
+For each feature selected for implementation, add exact upstream file links, relevant contributors, the license applying to those files, required assets/dependencies, and whether SE's implementation is independent, adapted, or copied. See [SOURCES.md](SOURCES.md) for the licensing and attribution checklist.
 
-1. Treat this as the candidate pool for SE, not a commitment to port every item.
-2. Before implementation, check whether SE already has an equivalent feature and whether the upstream implementation is technically compatible with Minecraft 26.2/26.3.
-3. Record the exact upstream source files, license, required attribution, and any asset/API dependencies for each selected feature.
-4. Implement features as native SE modules where practical; do not import an upstream framework or unrelated code just to obtain one feature.
-5. Update the catalog when a feature is selected, implemented, deferred, or ruled out. Use the status labels **Planned**, **In progress**, **Implemented**, **Deferred**, and **Not planned** in future tracking notes.
+## Automation / macro features
+
+Automation that performs gameplay actions on the player's behalf can violate Hypixel rules and put accounts at risk. Such features are **not included as normal QoL candidates** in the comparison above. Any macro/automation found during upstream review should be documented separately, reviewed against current server rules, and excluded from SE unless there is a clear, permitted use case.
