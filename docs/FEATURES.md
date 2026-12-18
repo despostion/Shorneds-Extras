@@ -36,7 +36,7 @@ This is a best-effort feature comparison, not a line-by-line audit of every sett
 | Inventory search | ● | ● | ● | ● |  |  | 4 |  |
 | Item / slot protection and slot binding | ● | ● | ● | ● |  |  | 4 |  |
 | Item value, craft cost, and tooltip information | ● | ● | ● | ● |  | ● | 5 |  |
-| Wardrobe / equipment / loadout keybinds | ● |  | ● | ● |  | ● | 4 |  |
+| Wardrobe / equipment / loadout keybinds | ● |  | ● | ● |  | ● | 4 | ✓ |
 | Sound replacement, muting, and custom alerts | ● |  | ● | ● | ● | ● | 5 |  |
 | Calendar, event timers, and reminders | ● |  |  | ● | ● |  | 3 |  |
 | Toggle sprint and movement/input tweaks |  | ● | ● | ● |  | ● | 4 |  |
@@ -154,7 +154,8 @@ Known existing equivalents marked in this initial pass include:
 - **Slayer timers** — SE's KillTimer module.
 - **Diana / Mythological Ritual helpers** — existing Diana-related modules.
 - **Chat filters / message customization** — SE's MessageHider module provides related chat filtering.
- 
+- **Wardrobe / equipment keybinds** — SE's WardrobeKeybinds module; supports armor and equipment wardrobe menus.
+
 Other existing modules, such as Legion, MagicFind, and SkyblockJoin, are not forced into a broad category when there is no directly matching row in this comparison.
 
 ## Sources and verification
