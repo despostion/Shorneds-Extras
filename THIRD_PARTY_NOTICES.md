@@ -10,13 +10,13 @@ A copy of the upstream license is included at [LICENSES/SkyblockOverhaul-Apache-
 
 ## WeaveUI
 
-SE bundles WeaveUI as a nested dependency (currently configured as version 0.14.1). WeaveUI releases after 0.12.20 are governed by the separate WeaveUI License, which permits an unmodified release to be bundled inside a mod and expressly states that the consuming mod may use any license. The WeaveUI code and its copyright remain separately licensed; this notice does not apply GPL-3.0-only to WeaveUI itself.
+SE bundles WeaveUI as a nested dependency (currently configured as version 0.14.1). WeaveUI releases after 0.12.20 are governed by the separate WeaveUI License, which permits an unmodified release to be bundled inside a mod and expressly states that the consuming mod may use any license. The WeaveUI code and its copyright remain separately licensed; this notice does not apply GPL-3.0-or-later to WeaveUI itself.
 
 The upstream license is included at [LICENSES/WeaveUI-LICENSE.txt](LICENSES/WeaveUI-LICENSE.txt). The bundled release must retain its own license and copyright notice. WeaveUI's own third-party components retain their respective licenses.
 
 ## Bundled fonts
 
-The following font files are separately licensed under the SIL Open Font License 1.1 (OFL-1.1), not GPL-3.0-only:
+The following font files are separately licensed under the SIL Open Font License 1.1 (OFL-1.1), not GPL-3.0-or-later:
 
 - JetBrains Mono — see [jetbrains-mono-license.txt](src/main/resources/assets/se/fonts/jetbrains-mono-license.txt).
 - Nunito — see [nunito-license.txt](src/main/resources/assets/se/fonts/nunito-license.txt).
@@ -35,4 +35,4 @@ For every future feature ported or adapted from another project, record at minim
 - Original license and any required notices.
 - Whether the implementation is a direct port, an adaptation, or an independent reimplementation.
 
-Only incorporate code whose license permits the intended GPL-3.0-only combination. Do not remove or overwrite upstream copyright or attribution headers.
+Only incorporate code whose license permits the intended GPL-3.0-or-later combination. Do not remove or overwrite upstream copyright or attribution headers.

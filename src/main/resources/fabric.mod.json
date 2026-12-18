@@ -12,7 +12,7 @@
     "sources": "https://github.com/despostion/Shorneds-Extras",
     "issues": "https://github.com/despostion/Shorneds-Extras/issues"
   },
-  "license": "GPL-3.0-only",
+  "license": "GPL-3.0-or-later",
   "icon": "assets/se/icon.png",
   "environment": "client",
   "entrypoints": {
