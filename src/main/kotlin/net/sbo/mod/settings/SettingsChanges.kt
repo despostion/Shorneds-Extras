@@ -75,7 +75,9 @@ object SettingsChanges {
         Triple("0.1.2", "GitHub Update Checker", "Shorned's Extras now checks GitHub for the latest stable release with a build for your Minecraft version and announces compatible updates in-game."),
         Triple("0.1.2", "SE Branding", "Updated in-game messages and command identity to Shorned's Extras, using the SE prefix."),
         Triple("0.1.3", "GitHub Releases", "Added automated release publishing with built Fabric jars for supported Minecraft versions."),
-        Triple("0.1.4", "Independent SE Identity", "Migrated the mod's Fabric ID, resources, and data/config handling to Shorned's Extras. Customizer and cloud-sync services now use the SE backend.")
+        Triple("0.1.4", "Independent SE Identity", "Migrated the mod's Fabric ID, resources, and data/config handling to Shorned's Extras. Customizer and cloud-sync services now use the SE backend."),
+        Triple("0.1.7", "Loadout Keybinds", "Equip configured loadouts and change pages directly from the Loadouts menu using configurable keyboard or mouse bindings. Locked and unconfigured loadouts are skipped."),
+        Triple("0.1.7", "Wardrobe Keybinds", "Equip armor and equipment wardrobe sets with configurable keybind styles. Includes an option to prevent accidentally activating the unequip button.")
     )
 
     /** The [NOTES] since the last update as name and description, newest first. Empty on a new install. */
