@@ -17,12 +17,11 @@ import net.sbo.mod.utils.data.DataManager
 import net.sbo.mod.utils.events.annotations.SboModule
 
 // The settings new to a player after updating, for What's New in the settings and the "Disable All New Settings" switch.
-// A beta lists what that beta added, a release everything its betas added; versions the player skipped are included too.
 @SboModule
 object SettingsChanges {
     private val current: ModVersion? by lazy { ModVersion.parse(SBO.version) }
 
-    // Settings with a "since" after this one are listed, null when there is nothing to list (a new installation)
+    // Settings and notes from the current minor release series; null when there is nothing to show.
     private var after: ModVersion? = null
 
     /** After the config and SboData are loaded, before the features read their settings. */
@@ -37,7 +36,6 @@ object SettingsChanges {
                 data.settingsPreviousVersion = SBO.version
             } else {
                 data.settingsPreviousVersion = data.settingsVersion
-                // Older configs without a recorded version start at SE 0.1.0.
                 // Only settings added after the previous version are affected by the master toggle.
                 if (General.disableNewSettings) turnOffNew(last ?: firstRelease, current)
             }
@@ -45,11 +43,9 @@ object SettingsChanges {
             data.save()
         }
         val previous = ModVersion.parse(data.settingsPreviousVersion)
-        after = when (previous) {
-            current -> null
-            null -> firstRelease
-            else -> minOf(previous, current.lineStart)
-        }
+        // Keep the whole 0.x release series visible after any update within it, not just changes
+        // newer than the user's previous patch version. A new minor series starts a fresh list.
+        after = if (previous == current) null else current.releaseSeriesStart
     }
 
     private fun turnOffNew(after: ModVersion, upTo: ModVersion) {
@@ -75,10 +71,12 @@ object SettingsChanges {
         Triple("0.1.2", "GitHub Update Checker", "Shorned's Extras now checks GitHub for the latest stable release with a build for your Minecraft version and announces compatible updates in-game."),
         Triple("0.1.2", "SE Branding", "Updated in-game messages and command identity to Shorned's Extras, using the SE prefix."),
         Triple("0.1.3", "GitHub Releases", "Added automated release publishing with built Fabric jars for supported Minecraft versions."),
-        Triple("0.1.4", "Independent SE Identity", "Migrated the mod's Fabric ID, resources, and data/config handling to Shorned's Extras. Customizer and cloud-sync services now use the SE backend.")
+        Triple("0.1.4", "Independent SE Identity", "Migrated the mod's Fabric ID, resources, and data/config handling to Shorned's Extras. Customizer and cloud-sync services now use the SE backend."),
+        Triple("0.1.7", "Loadout Keybinds", "Equip configured loadouts and change pages directly from the Loadouts menu using configurable keyboard or mouse bindings. Locked and unconfigured loadouts are skipped."),
+        Triple("0.1.7", "Wardrobe Keybinds", "Equip armor and equipment wardrobe sets with configurable keybind styles. Includes an option to prevent accidentally activating the unequip button.")
     )
 
-    /** The [NOTES] since the last update as name and description, newest first. Empty on a new install. */
+    /** The [NOTES] from the current minor release series, newest first. Empty on a new install. */
     fun releaseNotes(): List<Pair<String, String>> {
         val after = after ?: return emptyList()
         val upTo = current ?: return emptyList()
@@ -87,7 +85,7 @@ object SettingsChanges {
         }.sortedByDescending { it.first }.map { it.second }.toList()
     }
 
-    /** The settings new since the last update as name and description, newest first. Empty on a new install. */
+    /** The settings added during the current minor release series, newest first. */
     fun newSettings(): List<Pair<String, String>> = hits().mapNotNull { hit ->
         (hit.element as? ConfigEntry<*>)?.let { it.name.stripFormatting() to it.description.stripFormatting() }
     }
@@ -97,9 +95,10 @@ object SettingsChanges {
         val hits = hits()
         if (hits.isEmpty()) return null
         val data = DataManager.sboData
+        val series = current?.releaseSeriesLabel ?: SBO.version
         return WhatsNew(
             title = "What's New in ${SBO.version}",
-            text = "The settings added since your last update. Each one says what it does and can be switched right here, " +
+            text = "The settings added during the ${series} release series. Each setting says what it does and can be switched right here. " +
                 "Enable all and Disable all switch every new feature at once. Click where a setting is (under its name) to see it in its category.",
             hits = hits,
             openFirst = force || data.whatsNewOpenedVersion != SBO.version,
@@ -123,9 +122,9 @@ object SettingsChanges {
         val count = hits().size
         // Not needed once the settings were opened, they showed What's New already
         if (count == 0 || data.whatsNewOpenedVersion == SBO.version) return
-        val settings = if (count == 1) "1 new setting" else "$count new settings"
+        val entries = if (count == 1) "1 new setting" else "$count new settings"
         Chat.clickableChat(
-            "§6[SE] §e$settings in §a${SBO.version}§e, see what they do and switch them off if you like. §b[Click]",
+            "§6[SE] §e$entries in §a${SBO.version}§e, see what they do and switch them off if you like. §b[Click]",
             "§eOpen What's New in the SE settings"
         ) { mc.schedule { HubGui.openSettings(whatsNew = true) } }
     }
