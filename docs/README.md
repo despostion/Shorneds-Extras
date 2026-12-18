@@ -1,6 +1,6 @@
 # SE Documentation
 
-This folder contains the feature inventory and upstream research used to plan additions to Shorned's Extras (SE).
+This folder contains the upstream feature inventory, a source-checked snapshot of existing Shorned's Extras (SE) functionality, and research used to plan additions.
 
 ## Contents
 
@@ -9,6 +9,6 @@ This folder contains the feature inventory and upstream research used to plan ad
 
 ## Important distinction
 
-The feature catalog documents what the upstream projects offer. It does not mean those features are already part of SE, nor does it mean every feature will be ported. SE's existing implementation and release notes remain the source of truth for what SE currently supports.
+The feature catalog separates upstream feature coverage from SE's current implementation. In the SE column, `✓` means a known equivalent exists and `◐` means SE has related but incomplete functionality. The current-SE inventory is based on the repository source snapshot and is not a promise of complete upstream parity. Release notes remain the source of truth for what is shipped in a particular release.
 
 When a candidate is selected for implementation, add its exact upstream source file(s), author/attribution, license, and implementation status to the relevant tracking notes. Keep third-party notices and license texts accurate; this catalog does not replace them.
