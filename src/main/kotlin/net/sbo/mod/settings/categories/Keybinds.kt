@@ -44,12 +44,6 @@ object Keybinds : Category("Keybinds") {
         this.description = literal("Removes every rare mob and world waypoint.")
     }
 
-    var dianaGuideKey by keybind {
-        this.name = literal("Diana Guide")
-        this.since = "0.8.1-beta.1"
-        this.description = literal("Opens the Diana guide (/seguide) with your gear next to the guide, pet rules and tips.")
-    }
-
     init {
         sub {
             this.title = "Loadouts"
