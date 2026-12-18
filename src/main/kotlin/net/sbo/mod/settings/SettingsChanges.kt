@@ -93,12 +93,12 @@ object SettingsChanges {
     /** null while there is nothing new. [force] opens the settings on it even after it was seen once. */
     fun whatsNew(force: Boolean = false): WhatsNew? {
         val hits = hits()
-        if (hits.isEmpty() && releaseNotes().isEmpty()) return null
+        if (hits.isEmpty()) return null
         val data = DataManager.sboData
         val series = current?.releaseSeriesLabel ?: SBO.version
         return WhatsNew(
             title = "What's New in ${SBO.version}",
-            text = "The features and settings added during the ${series} release series. Each setting says what it does and can be switched right here. " +
+            text = "The settings added during the ${series} release series. Each setting says what it does and can be switched right here. " +
                 "Enable all and Disable all switch every new feature at once. Click where a setting is (under its name) to see it in its category.",
             hits = hits,
             openFirst = force || data.whatsNewOpenedVersion != SBO.version,
@@ -119,7 +119,7 @@ object SettingsChanges {
         if (data.whatsNewChatVersion == SBO.version) return
         data.whatsNewChatVersion = SBO.version
         data.save()
-        val count = hits().size + releaseNotes().size
+        val count = hits().size
         // Not needed once the settings were opened, they showed What's New already
         if (count == 0 || data.whatsNewOpenedVersion == SBO.version) return
         val entries = if (count == 1) "1 What's New entry" else "$count What's New entries"
