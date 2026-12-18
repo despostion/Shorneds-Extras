@@ -20,6 +20,14 @@ class ModVersion private constructor(private val numbers: List<Int>, val beta: I
      */
     val lineStart: ModVersion get() = ModVersion(numbers, (beta ?: 1) - 1)
 
+    /** The start of the minor release series, e.g. 0.1.0-beta.0 for every 0.1.x version. */
+    val releaseSeriesStart: ModVersion
+        get() = ModVersion(numbers.take(2).let { it + List((3 - it.size).coerceAtLeast(0)) { 0 } }, 0)
+
+    /** Human-readable minor release series, e.g. "0.1.x". */
+    val releaseSeriesLabel: String
+        get() = numbers.take(2).joinToString(".") + ".x"
+
     override fun compareTo(other: ModVersion): Int {
         for (i in 0..<maxOf(numbers.size, other.numbers.size)) {
             val diff = numbers.getOrElse(i) { 0 } - other.numbers.getOrElse(i) { 0 }
