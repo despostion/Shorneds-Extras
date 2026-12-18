@@ -103,7 +103,7 @@ This is a best-effort feature comparison, not a line-by-line audit of every sett
 | Slayer statistics, RNG, and drop tracking | ● |  |  |  |  | ● | 2 |  |
 | Damage indicators and combat HUD | ● | ● | ● |  |  |  | 3 |  |
 | Deployable / orb / flare timers | ● |  |  |  |  |  | 1 |  |
-| Diana / Mythological Ritual helpers | ● | ● |  | ● |  |  | 4 | ✓ |
+| Diana / Mythological Ritual helpers | ● | ● |  | ● |  |  | 3 | ✓ |
 
 ## Dungeons
 
