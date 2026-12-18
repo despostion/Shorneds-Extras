@@ -122,9 +122,9 @@ object SettingsChanges {
         val count = hits().size
         // Not needed once the settings were opened, they showed What's New already
         if (count == 0 || data.whatsNewOpenedVersion == SBO.version) return
-        val entries = if (count == 1) "1 What's New entry" else "$count What's New entries"
+        val entries = if (count == 1) "1 new setting" else "$count new settings"
         Chat.clickableChat(
-            "§6[SE] §e$entries in §a${SBO.version}§e, see what's been added in this release series. §b[Click]",
+            "§6[SE] §e$entries in §a${SBO.version}§e, see what they do and switch them off if you like. §b[Click]",
             "§eOpen What's New in the SE settings"
         ) { mc.schedule { HubGui.openSettings(whatsNew = true) } }
     }
