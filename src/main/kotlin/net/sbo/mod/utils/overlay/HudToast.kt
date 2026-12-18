@@ -61,7 +61,7 @@ object HudToast {
     /** Keeps drawing a moment longer so the toast can slide out. */
     private const val SLIDE_OUT_MS = 1000L
 
-    private val STYLES = listOf("sbo:ui/toast/toast.css", SboLook.STYLE)
+    private val STYLES = listOf("se:ui/toast/toast.css", SboLook.STYLE)
 
     internal val Look = component("HudToastLook") { useSboTheme("toast", showProblems = false) }
 

@@ -52,7 +52,7 @@ fun ComponentScope.useSboScale(own: Float? = null) = useScreenScale(UiScale.reso
 /**
  * Puts the theme and the font on the body, so modals, tooltips and toasts follow them too, and applies the background
  * blur setting. window names the window for players' CSS (`body.sbo-window-<window>`). ownId and ownFont are a theme
- * and a font picked for this window, null uses the global one. Needs `sbo:ui/themes/themes.css` in the window's styles.
+ * and a font picked for this window, null uses the global one. Needs `se:ui/themes/themes.css` in the window's styles.
  * showProblems = false leaves out the popup with the mistakes in the player's CSS, for what can't be clicked.
  */
 fun ComponentScope.useSboTheme(
@@ -128,7 +128,7 @@ private fun ComponentScope.cssProblems(problems: List<String>, texts: Pair<Strin
 
 @SboModule
 object SboLook {
-    const val STYLE = "sbo:ui/themes/themes.css"
+    const val STYLE = "se:ui/themes/themes.css"
 
     fun init() {
         moveTheme()

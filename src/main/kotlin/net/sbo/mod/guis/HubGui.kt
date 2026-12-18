@@ -42,7 +42,7 @@ import net.sbo.mod.guis.look.closeButton
 
 @SboModule
 object HubGui {
-    private val STYLES = listOf("sbo:ui/hub/hub.css", SboLook.STYLE)
+    private val STYLES = listOf("se:ui/hub/hub.css", SboLook.STYLE)
 
     fun open() {
         ScreenBack.open { WeaveUI.open(App, STYLES, title = "Shorned's Extras") }
@@ -192,7 +192,7 @@ object HubGui {
             div(className = "hub-hero") {
                 div(className = "hub-brand") {
                     div(className = "hub-emblem-badge") {
-                        img("sbo:ui/hub/emblem.png", className = "hub-emblem", alt = "Shorned's Extras")
+                        img("se:ui/hub/emblem.png", className = "hub-emblem", alt = "Shorned's Extras")
                     }
                     div(className = "hub-hero-text") {
                         h1(className = "hub-title") { +"Shorned's Extras" }

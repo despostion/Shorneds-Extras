@@ -141,7 +141,7 @@ internal object MenuGuidePanel {
             else -> lines.firstOrNull { !it.done }?.let { "Next: ${it.text}" }.orEmpty()
         }
         val key = "${path.name}|${lines.joinToString { "${it.text}:${it.done}" }}|$hint|${progress.complete}"
-        val hud = hud ?: WeaveUIHud(listOf("sbo:ui/dianaguide/menuguide.css")).also { hud = it }
+        val hud = hud ?: WeaveUIHud(listOf("se:ui/dianaguide/menuguide.css")).also { hud = it }
         if (key != shown) {
             shown = key
             hud.render { panel(path, lines, hint, progress.complete, noting) }

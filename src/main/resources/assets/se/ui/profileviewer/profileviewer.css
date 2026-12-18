@@ -258,7 +258,7 @@
     background-size: 7px 7px;
     background-position: right 2px center;
 }
-.pv-mode-ironman { background-image: url("sbo:ui/profileviewer/mode-ironman.svg"); }
-.pv-mode-island { background-image: url("sbo:ui/profileviewer/mode-island.svg"); }
-.pv-mode-bingo { background-image: url("sbo:ui/profileviewer/mode-bingo.svg"); }
+.pv-mode-ironman { background-image: url("se:ui/profileviewer/mode-ironman.svg"); }
+.pv-mode-island { background-image: url("se:ui/profileviewer/mode-island.svg"); }
+.pv-mode-bingo { background-image: url("se:ui/profileviewer/mode-bingo.svg"); }
 

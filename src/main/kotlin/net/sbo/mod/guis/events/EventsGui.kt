@@ -35,7 +35,7 @@ import net.sbo.mod.guis.ScreenBack
 /** All Diana events: the running one, the past ones and the total, each with details. */
 @SboModule
 object EventsGui {
-    private val STYLES = listOf("sbo:ui/events/events.css", SboLook.STYLE)
+    private val STYLES = listOf("se:ui/events/events.css", SboLook.STYLE)
     private val SORTS = linkedMapOf("year" to "Year", "profit" to "Profit", "profitPerHour" to "Profit/h", "chimeras" to "Chimeras")
     private const val TOTAL = "total"
     private const val CURRENT = "current"

@@ -48,7 +48,7 @@ import net.sbo.mod.guis.ScreenBack
 
 object ConfigGui {
     /** tracker.css draws the trackers in the preview of Tracker Look. */
-    private val STYLES = listOf("sbo:ui/config/config.css", "sbo:ui/tracker/tracker.css", SboLook.STYLE)
+    private val STYLES = listOf("se:ui/config/config.css", "se:ui/tracker/tracker.css", SboLook.STYLE)
 
     /**
      * @param onBack run by the back button, no back button when null
@@ -763,7 +763,7 @@ private val Row = component<RowProps>("ConfigRow") { (element, _, highlighted, h
             }
             (element as? ConfigEntry<*>)?.caution?.let { caution ->
                 div(className = "cfg-row-caution") {
-                    img(src = "sbo:ui/config/caution.svg", className = "cfg-row-caution-icon")
+                    img(src = "se:ui/config/caution.svg", className = "cfg-row-caution-icon")
                     span { +caution }
                 }
             }
@@ -823,7 +823,7 @@ private fun NodeBuilder.details(config: Config, element: ConfigElement?, revisio
         if (text.isNotEmpty()) description(text, "cfg-details-text")
         entry?.caution?.let { caution ->
             div(className = "cfg-row-caution") {
-                img(src = "sbo:ui/config/caution.svg", className = "cfg-row-caution-icon")
+                img(src = "se:ui/config/caution.svg", className = "cfg-row-caution-icon")
                 span { +caution }
             }
         }
@@ -1082,17 +1082,17 @@ private fun NodeBuilder.strings(entry: StringsEntry, ui: Ui, refresh: () -> Unit
         })
         div(className = "cfg-strings-actions") {
             button(className = "cfg-strings-action", title = "Edit in a bigger field", onClick = { ui.edit(entry) }) {
-                img("sbo:ui/config/expand.svg", className = "cfg-strings-icon")
+                img("se:ui/config/expand.svg", className = "cfg-strings-icon")
             }
             entry.template?.let { template ->
                 button(className = "cfg-strings-action", title = "Insert the template", onClick = {
                     entry.set(template.split("\n").toTypedArray())
                     refresh()
-                }) { img("sbo:ui/config/template.svg", className = "cfg-strings-icon") }
+                }) { img("se:ui/config/template.svg", className = "cfg-strings-icon") }
                 button(className = "cfg-strings-action", title = "Reset to default", onClick = {
                     entry.reset()
                     refresh()
-                }) { img("sbo:ui/config/reset.svg", className = "cfg-strings-icon") }
+                }) { img("se:ui/config/reset.svg", className = "cfg-strings-icon") }
             }
         }
     }
@@ -1141,7 +1141,7 @@ private val KeybindControl = component<KeybindProps>("ConfigKeybind") { (entry, 
                 listening = false
                 entry.reset()
                 changed()
-            }) { img("sbo:ui/config/reset.svg", className = "cfg-strings-icon") }
+            }) { img("se:ui/config/reset.svg", className = "cfg-strings-icon") }
         }
         val label = if (listening) "> Press a key <" else KeybindEntry.keyOf(value).displayName.string
         button(

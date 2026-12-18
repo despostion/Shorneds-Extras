@@ -43,7 +43,7 @@ import net.sbo.mod.utils.overlay.HudToast
 
 @SboModule
 object PartyFinderGui {
-    private val STYLES = listOf("sbo:ui/partyfinder/partyfinder.css", SboLook.STYLE)
+    private val STYLES = listOf("se:ui/partyfinder/partyfinder.css", SboLook.STYLE)
     private const val KOFI_URL = "https://ko-fi.com/skyblock_overhaul"
 
     // Set for the next window only, see openOn

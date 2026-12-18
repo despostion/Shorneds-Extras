@@ -172,7 +172,7 @@ internal object AttributeShopping {
             hovered = null
             dirty = true
         }
-        val hud = hud ?: WeaveUIHud(listOf("sbo:ui/dianaguide/shopping.css")).also { hud = it }
+        val hud = hud ?: WeaveUIHud(listOf("se:ui/dianaguide/shopping.css")).also { hud = it }
         val hover = if (drawnAt != null) idAt(hud, event.mouseX.toDouble() - x, event.mouseY.toDouble() - y) else null
         if (hover != hovered) {
             hovered = hover

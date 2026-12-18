@@ -31,7 +31,7 @@ import net.sbo.mod.guis.look.closeButton
 
 @SboModule
 object AchievementsGui {
-    private val STYLES = listOf("sbo:ui/achievements/achievements.css", SboLook.STYLE)
+    private val STYLES = listOf("se:ui/achievements/achievements.css", SboLook.STYLE)
     private val RARITIES = listOf("Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic", "Divine", "Celestial", "Impossible")
 
     /** Opens the window. Must run on the client thread. */
@@ -184,7 +184,7 @@ object AchievementsGui {
         div(className = classNames("ach-card", rarityClass(a.rarity), "unlocked" to entry.unlocked), key = a.id) {
             div(className = "ach-card-head") {
                 span(className = "ach-name") { +a.name }
-                if (entry.unlocked) img(src = "sbo:ui/achievements/check.svg", className = "ach-check", title = "Unlocked")
+                if (entry.unlocked) img(src = "se:ui/achievements/check.svg", className = "ach-check", title = "Unlocked")
             }
             div(className = "ach-desc") { +a.description }
             div(className = "ach-card-foot") {

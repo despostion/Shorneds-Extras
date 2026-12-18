@@ -73,7 +73,7 @@ import net.sbo.mod.utils.overlay.HudToast
 
 @SboModule
 object ProfileViewerGui {
-    private val STYLES = listOf("sbo:ui/partyfinder/partyfinder.css", "sbo:ui/profileviewer/profileviewer.css", SboLook.STYLE)
+    private val STYLES = listOf("se:ui/partyfinder/partyfinder.css", "se:ui/profileviewer/profileviewer.css", SboLook.STYLE)
     private const val KOFI_URL = "https://ko-fi.com/skyblock_overhaul"
     private val SKILLS = listOf(
         "Farming", "Mining", "Combat", "Foraging", "Fishing", "Enchanting", "Alchemy", "Taming", "Carpentry", "Hunting",

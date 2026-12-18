@@ -45,7 +45,7 @@ object CloudSyncGui {
     private const val PATREON_URL = "https://www.patreon.com/Skyblock_Overhaul"
     private const val KOFI_URL = "https://ko-fi.com/skyblock_overhaul"
 
-    private val STYLES = listOf("sbo:ui/cloud/cloud.css", SboLook.STYLE)
+    private val STYLES = listOf("se:ui/cloud/cloud.css", SboLook.STYLE)
     private val DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm").withZone(ZoneId.systemDefault())
 
     /** Opens the window. Must run on the client thread. */
@@ -182,7 +182,7 @@ object CloudSyncGui {
                         }) {
                             span(className = "cs-setting-title") {
                                 +"Auto Sync"
-                                img("sbo:ui/partyfinder/info.svg", className = "cs-info-icon")
+                                img("se:ui/partyfinder/info.svg", className = "cs-info-icon")
                             }
                         }
                         div(className = "cs-hint") { +"Saves and loads for you." }
@@ -199,7 +199,7 @@ object CloudSyncGui {
                     }) {
                         span(className = "cs-setting-title") {
                             +"Sign Key"
-                            img("sbo:ui/partyfinder/info.svg", className = "cs-info-icon")
+                            img("se:ui/partyfinder/info.svg", className = "cs-info-icon")
                         }
                     }
                     div(className = "cs-key-row") {
@@ -290,7 +290,7 @@ object CloudSyncGui {
                                 }) {
                                     span(className = "cs-setting-title") {
                                         +"Auto Merge"
-                                        img("sbo:ui/partyfinder/info.svg", className = "cs-info-icon")
+                                        img("se:ui/partyfinder/info.svg", className = "cs-info-icon")
                                     }
                                 }
                                 div(className = "cs-hint") { +"Combines both sides for you when SBO can decide." }
@@ -565,7 +565,7 @@ object CloudSyncGui {
                 disabled = refreshing || refreshWait > 0,
                 title = if (refreshWait > 0) "Check again in ${(refreshWait + 999) / 1000} s" else "Checks your cloud save again, e.g. after you uploaded on another PC",
                 onClick = { onRefresh() }
-            ) { img("sbo:ui/cloud/refresh.svg", className = "cs-refresh-icon") }
+            ) { img("se:ui/cloud/refresh.svg", className = "cs-refresh-icon") }
         }
     }
 

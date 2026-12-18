@@ -15,7 +15,7 @@ import net.sbo.mod.guis.look.useSboTheme
 
 /** A small window that asks before doing something, e.g. resetting data, with a confirm and a reject button. */
 object ConfirmGui {
-    private val STYLES = listOf("sbo:ui/confirm/confirm.css", SboLook.STYLE)
+    private val STYLES = listOf("se:ui/confirm/confirm.css", SboLook.STYLE)
 
     /**
      * Opens the window, must run on the client thread. Confirm or reject goes back to the screen that was open before

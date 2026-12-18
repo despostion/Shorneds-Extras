@@ -19,7 +19,7 @@ import net.sbo.mod.utils.overlay.onlyInHub
 import java.util.function.BooleanSupplier
 
 /**
- * A Diana overlay with two looks: the new one built with WeaveUI (sbo:ui/tracker/tracker.css) and, when picked in
+ * A Diana overlay with two looks: the new one built with WeaveUI (se:ui/tracker/tracker.css) and, when picked in
  * "Tracker Legacy Look", Minecraft text lines from [generateLines]. Both share one name, so they share the saved
  * position; only the chosen one is shown.
  * The new look is only laid out again when its [view] changed. With "Tracker Compact Look" both show [compactLines]
@@ -40,7 +40,7 @@ abstract class DianaOverlay<V : Any>(
     final override val overlay = Overlay(name, x, y, allowedScreens = allowedScreens, exampleView = exampleLines)
         .setCondition { shown.asBoolean && Trackers.isLegacy(look) }
 
-    private val modern = WeaveUIOverlay(name, x, y, allowedScreens = allowedScreens, stylesheets = listOf("sbo:ui/tracker/tracker.css"))
+    private val modern = WeaveUIOverlay(name, x, y, allowedScreens = allowedScreens, stylesheets = listOf("se:ui/tracker/tracker.css"))
         .setCondition { shown.asBoolean && !Trackers.isLegacy(look) }
 
     init {

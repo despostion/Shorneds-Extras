@@ -277,8 +277,8 @@ abstract class HudElement(
         private val POSITION_LABEL_COLOR = Color(255, 255, 255, 200).rgb
         private const val EYE_SIZE = 8f
         private const val COLLAPSED_HEIGHT = 10f
-        private const val EYE_OPEN = "sbo:ui/overlay/eye.svg"
-        private const val EYE_CLOSED = "sbo:ui/overlay/eye-off.svg"
+        private const val EYE_OPEN = "se:ui/overlay/eye.svg"
+        private const val EYE_CLOSED = "se:ui/overlay/eye-off.svg"
         private val camelCaseBoundary = Regex("([a-z])([A-Z])")
 
         // "bobberOverlay" -> "Bobber"
