@@ -78,6 +78,7 @@ This is a best-effort feature comparison, not a line-by-line audit of every sett
 | Composter status and cost/profit helpers | ● | ● |  |  |  |  | 2 |  |
 | Foraging progress / tree-breaking helpers | ● | ● |  | ● |  |  | 3 |  |
 | Hunting, wildlife, and lasso helpers |  | ● |  | ● |  |  | 2 |  |
+| Invisibug / subtle critter highlighting | ● | ● |  |  |  |  | 2 |  |
 
 ## Fishing
 
@@ -161,6 +162,34 @@ Known existing equivalents marked in this initial pass include:
 - **Dungeons** — Dungeon Run Splits is present; this is not a claim that SE has a full dungeon solver suite.
 
 The `◐` marker is intentional: it prevents existing partial functionality from being mistaken for full feature parity. The inventory above is based on source modules and their settings, not only on folder names.
+
+## Recommended additions for SE
+
+These are recommendations, not implemented features. Priority reflects player impact, usefulness outside a single niche activity, and how well the work fits SE's current architecture. The list deliberately favors general SkyBlock and Hunting/Galatea quality of life over a large Dungeons feature set.
+
+| Priority | Candidate | Why it matters | Suggested first version |
+|---|---|---|---|
+| High | **Invisibug / subtle critter highlighter** | Invisibugs are particle-based critters that are unusually easy to miss. Both SkyHanni and Skyblocker already have dedicated highlighters, making this a proven Hunting QoL feature rather than a speculative idea. | Detect the relevant particle/entity pattern, maintain short-lived candidate positions, merge nearby detections as the bug moves, and render a configurable outline/marker. Add an enable toggle and color setting. Keep it visual-only: no automatic lasso use or catch automation. |
+| High | **General chat waypoints** | SE can already send coordinates and receive certain shared waypoint formats, but players still lack a universal, convenient way to turn coordinate messages into markers. | Recognize common coordinate formats in supported chat channels, make valid coordinates clickable, create a named waypoint, and provide a configurable share-coordinates command/keybind. Add duplicate suppression and expiry settings. |
+| High | **Item / slot protection** | Accidental drops, sales, salvages, or menu actions can destroy valuable items. This is broadly useful regardless of the activity a player is doing. | Let players protect selected items or inventory slots and block or confirm risky actions. Make the protection visible and easy to bypass deliberately; do not silently intercept unrelated clicks. |
+| High | **Inventory search** | Finding an item across a full inventory or storage screen is a frequent friction point and a strong everyday QoL improvement. | Add a lightweight search field that highlights matching items in the open inventory/storage UI, with clear matching and no automatic item movement. |
+| Medium | **Hunting session tracker and critter helpers** | Hunting has several distinct critters and shard goals. A small tracker would complement an Invisibug highlighter and give SE a useful Galatea feature set. | Track catches, shard counts, Hunting XP, and session rate from confirmed game messages; consider additional visual critter highlights only where detection is reliable. |
+| Medium | **Custom sound and alert controls** | Important events can be missed in busy chat or while focused on another part of the screen. | Per-event sound toggles and volume controls for selected SkyBlock events, with sensible defaults and no excessive notification spam. |
+| Medium | **Item value / tooltip improvements** | Quick value context helps players evaluate drops, inventory items, and rewards without repeatedly opening external tools. | Add optional, clearly sourced price/value lines to relevant tooltips; distinguish Bazaar, NPC, and estimated values and handle stale data gracefully. |
+| Later | **Broader Garden / farming helpers** | Visitor requirements, pest activity, and farming progress are useful areas to expand once the core general-QoL items are covered. | Start with one focused helper (for example, visitor requirement summaries or pest status) rather than a large all-in-one farming suite. |
+| Lower priority | **Expanded Dungeons solver suite** | It is a large area with substantial maintenance and parity expectations. | Keep it behind general QoL and Hunting work unless there is a specific dungeon feature SE users are asking for. |
+
+### Invisibug implementation notes
+
+The Hypixel SkyBlock Wiki describes Invisibugs as particle-based critters found in Moonglade Marsh, with the visible particle effect being easy to overlook. Catching them is a player action performed with a lasso; SE's helper should only improve visibility and tracking.
+
+Existing reference implementations:
+- [SkyHanni — InvisibugHighlighter.kt](https://github.com/SkyHanniStudios/SkyHanni/blob/beta/src/main/java/at/hannibal2/skyhanni/features/hunting/InvisibugHighlighter.kt)
+- [SkyHanni — Invisibug highlight settings](https://github.com/SkyHanniStudios/SkyHanni/blob/beta/src/main/java/at/hannibal2/skyhanni/config/features/hunting/InvisibugHighlightConfig.kt)
+- [Skyblocker — InvisibugHighlighter.java](https://github.com/SkyblockerMod/Skyblocker/blob/main/src/main/java/de/hysky/skyblocker/skyblock/foraging/galatea/InvisibugHighlighter.java)
+- [Hypixel SkyBlock Wiki — Invisibug](https://hypixelskyblock.minecraft.wiki/w/Invisibug)
+
+Use these links to understand expected behavior, not as permission to copy code. Check the exact source-file license and notices before adapting anything; an independent SE implementation is the cleanest starting point.
 
 ## Sources and verification
 
