@@ -120,6 +120,6 @@ For security-sensitive reports, follow [SECURITY.md](.github/SECURITY.md) instea
 
 ## License and contributions
 
-The repository's current top-level license is Apache-2.0. The project is evaluating a possible GPL-3.0-or-later transition, but that transition is **not effective unless and until it is formally adopted in the repository**.
+SE's project-owned code is licensed under the **GNU General Public License, version 3 only (GPL-3.0-only)**. Contributions submitted for inclusion after this licensing change is merged are accepted under GPL-3.0-only, unless a separate written agreement says otherwise.
 
-By submitting a contribution, you confirm that you have the right to submit it and that you are willing for it to be distributed under the project's applicable license terms. If you need a different arrangement, discuss it with the maintainer before submitting. Existing third-party code and assets remain subject to their own licenses and notices.
+The project license does not replace the licenses of third-party code, libraries, fonts, or assets. Preserve all upstream copyright, attribution, and license notices. Before porting or adapting external code, verify that its license is compatible with GPL-3.0-only and record the original project, author, license, and exact source files in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Do not assume that a repository's top-level license covers every asset or dependency.
