@@ -435,10 +435,10 @@ internal object GuideData {
     private fun saved(): Loaded? = saved.read()?.let(::parse)
 
     private fun bundled(): Loaded {
-        val looks = runCatching { read<Map<String, GuideItemLook>>("/assets/sbo/guide/items.json") }
+        val looks = runCatching { read<Map<String, GuideItemLook>>("/assets/se/guide/items.json") }
             .onFailure { SBO.logger.warn("[SBO] Could not read the Diana guide icons", it) }
             .getOrDefault(emptyMap())
-        return Loaded(read("/assets/sbo/guide/diana.json"), looks, null)
+        return Loaded(read("/assets/se/guide/diana.json"), looks, null)
     }
 
     /** The guide from an answer of GET /guide. Null when this mod can not read it. */
@@ -449,7 +449,9 @@ internal object GuideData {
     }.onFailure { SBO.logger.warn("[SBO] Could not read the Diana guide data from the backend", it) }.getOrNull()
 
     private inline fun <reified T> read(path: String): T {
-        val text = GuideData::class.java.getResourceAsStream(path)!!.use { it.readBytes().decodeToString() }
+        val stream = GuideData::class.java.getResourceAsStream(path)
+            ?: error("Missing bundled Diana guide resource: $path")
+        val text = stream.use { it.readBytes().decodeToString() }
         return PartyFinderApi.json.decodeFromString<T>(text)
     }
 }
