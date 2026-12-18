@@ -1,207 +1,125 @@
 # Contributing to Shorned's Extras
 
-Thanks for your interest in contributing! This document will help you get started with development.
+Thanks for considering a contribution to Shorned's Extras (SE)! Issues, bug reports, documentation improvements, and code contributions are welcome.
 
-## Prerequisites
+Before participating, please read the [Code of Conduct](.github/CODE_OF_CONDUCT.md).
 
-- **JDK 27** (the CI builds with Oracle JDK 27)
-- **Gradle** (included via Gradle Wrapper)
-- **IntelliJ IDEA** (recommended) with Kotlin plugin
-- **Git**
+## Development requirements
 
-## Getting Started
+- **JDK 25** (the project targets Java 25 for Minecraft 26.2 and 26.3).
+- **Git**.
+- **IntelliJ IDEA** with the Kotlin plugin is recommended.
+- Use the included Gradle Wrapper; installing Gradle globally is unnecessary.
 
-### 1. Clone the Repository
+## Get the source
 
 ```bash
 git clone https://github.com/despostion/Shorneds-Extras.git
 cd Shorneds-Extras
 ```
 
-### 2. Open in IntelliJ IDEA
+Open the project in IntelliJ IDEA and allow Gradle to sync and download the Minecraft and mod dependencies.
 
-1. Open the project in IntelliJ IDEA
-2. Wait for Gradle to sync and download dependencies
+## Run and build
 
-### 3. Run the Mod
+Run a development client:
 
 ```bash
 ./gradlew :26.2-fabric:runClient
 ```
 
-Each Minecraft version has its own project (`:26.2-fabric`, `:26.3-fabric`). Shared sources in `src/` target 26.2. IntelliJ also gets a **Minecraft Client** run configuration per version.
-
-### 4. Build the Mod
+Build both supported targets:
 
 ```bash
-# Build all versions
-./gradlew build
+./gradlew :26.2-fabric:build :26.3-fabric:build
+```
 
-# Build one version
+Or build one target:
+
+```bash
 ./gradlew :26.2-fabric:build
 ./gradlew :26.3-fabric:build
+```
 
-# Run detekt
+Run the configured Detekt checks:
+
+```bash
 ./gradlew detektMain detektTest -PenableDetekt=true
 ```
 
-Built JARs will be in `build/versions/`.
+Built JARs are placed in `build/versions/`. The project has separate Gradle subprojects for `:26.2-fabric` and `:26.3-fabric`; shared code and version-specific source overlays are managed by the repository's preprocessing setup.
 
-## Project Structure
+## Repository map
 
-```
-Shorneds-Extras/
-├── src/
-│   └── main/
-│       └── kotlin/
-│           └── net/sbo/mod/
-│       ├── java/net/sbo/mod/mixin/        # Mixins (Java)
-│       └── kotlin/
-│           └── net/sbo/mod/
-│               ├── SBO.kt                # Main mod entry point
-│               ├── config/                # Config framework and settings GUI
-│               ├── customizer/            # Name customizer
-│               ├── diana/                 # Diana event logic
-│               │   ├── burrows/           # Burrow detection
-│               │   ├── guesses/           # Spade and arrow guesses
-│               │   ├── guide/             # Diana guide
-│               │   ├── tracker/           # Diana trackers
-│               │   ├── achievements/      # Achievement system
-│               │   └── ...
-│               ├── general/               # General commands
-│               ├── guis/                  # GUI screens
-│               ├── overlays/              # On-screen overlays
-│               ├── partyfinder/           # Party finder feature
-│               ├── profileviewer/         # Profile viewer
-│               ├── qol/                   # QOL features
-│               ├── settings/              # Settings
-│               │   └── categories/        # Setting categories
-│               └── utils/                 # Utilities
-│                   ├── waypoint/          # Waypoint management
-│                   ├── render/            # Rendering helpers
-│                   ├── chat/              # Chat utilities
-│                   └── ...
-├── versions/                              # One project per Minecraft version, plus common/
-├── event-processor/                       # KSP processor for @SboEvent and @SboModule
-├── detekt-rules/                          # Own detekt rules
-├── build.gradle                           # Build configuration
-└── gradle.properties                      # Version and dependency versions
-```
+- `src/main/`: primary shared Java/Kotlin sources and resources.
+- `versions/common/`: source shared through the common-code module.
+- `versions/26.3-fabric/`: Minecraft 26.3-specific source overrides.
+- `versions/mainProject`: identifies the source project used as the baseline.
+- `event-processor/`: KSP processor for the project's event/module annotations.
+- `detekt-rules/`: project-specific Detekt rules.
+- `build-logic/`: shared Gradle build logic.
+- `server/`: SE service Worker and database migrations.
+- `DOCS.md`: developer notes for events, settings, utilities, and architecture.
 
-## Adding New Features
+The codebase retains some historical package names such as `net.sbo.mod`; do not rename packages or public identifiers as part of an unrelated change.
 
-### 1. Add a Setting
+## Contribution workflow
 
-Settings are defined in `src/main/kotlin/net/sbo/mod/settings/categories/`. Create or extend a category:
+1. Check existing issues and pull requests before starting substantial work.
+2. For a significant change, open an issue or discussion first so the intended behavior can be agreed on.
+3. Create a focused branch from `main`, using a descriptive name such as `feature/overlay-filter`, `fix/diana-tracker`, or `docs/readme-update`.
+4. Keep each pull request focused. Avoid bundling unrelated refactors or formatting changes.
+5. Explain the user-facing behavior, implementation approach, and any compatibility implications in the pull-request description.
+6. Target **`main`** unless a maintainer explicitly requests another base branch.
 
-```kotlin
-object MyCategory : Category("My Category") {
-    var mySetting by boolean(true) {
-        this.name = literal("My Setting")
-        this.since = "0.8.1"
-        this.description = literal("Description of my setting")
-    }
-}
-```
+## Code guidelines
 
-Set `since` to the version the setting first ships in, so What's New lists it. See [DOCS.md](DOCS.md#settings) for all setting types.
+- Follow the existing Kotlin and Java patterns in the surrounding code.
+- Use four spaces for indentation and preserve a file's existing line-ending convention.
+- Prefer clear names and small, focused changes.
+- Use camelCase for variables/functions, PascalCase for types, and SCREAMING_SNAKE_CASE for constants.
+- Give new settings a clear name, description, and `since` version where the settings framework expects one.
+- Keep user-facing text understandable and avoid relying on color alone to communicate meaning.
+- Do not add credentials, API keys, access tokens, private user data, or local machine configuration to commits.
+- Preserve copyright, attribution, and license notices in code or assets derived from other projects.
 
-Don't forget to register the category in `Settings.kt`:
+## Testing checklist
 
-```kotlin
-category(MyCategory)
-```
+Before opening a pull request, run the relevant checks:
 
-### 2. Add a Command
+- [ ] Build the affected Minecraft target(s).
+- [ ] Build both supported targets if shared code or resources changed.
+- [ ] Run relevant tests and static analysis.
+- [ ] Launch the development client and exercise the changed behavior when practical.
+- [ ] Check logs for new warnings, exceptions, or crashes.
+- [ ] Verify settings, keybinds, and overlays behave correctly at more than one GUI scale when UI is affected.
+- [ ] Update documentation when commands, settings, features, or setup steps change.
 
-Use the `Register.command()` helper:
+If a check cannot be run locally, say so in the pull-request description and include what you did verify.
 
-```kotlin
-Register.command("mycommand", "myalias") { args ->
-    // Handle command
-    // args contains any arguments passed after the command
-}
-```
+## Pull requests and review
 
-### 3. Add Keybinds
+- Use a concise title that describes the change.
+- Link related issues.
+- Include screenshots or a short recording for visual/UI changes when useful.
+- Call out breaking changes, migration requirements, new dependencies, and known limitations.
+- Be receptive to review feedback; follow-up commits are preferable to force-pushing away review context unless coordinated with reviewers.
 
-Keybinds are settings in `settings/categories/Keybinds.kt`:
+A pull request is not considered accepted until a maintainer reviews and merges it.
 
-```kotlin
-var myKey by keybind {
-    this.name = literal("My Key")
-    this.description = literal("What the key does.")
-}
-```
+## Reporting bugs
 
-Then add an action to the list in `utils/input/SboKeyBinds.kt`:
+Use the issue tracker and include, where relevant:
 
-```kotlin
-Action({ Keybinds.myKey }) { /* action */ },
-```
+- SE version and Minecraft version.
+- Fabric Loader and relevant dependency versions.
+- Steps to reproduce and expected versus actual behavior.
+- A crash report or relevant log excerpt with personal tokens and private information removed.
 
-### 4. Add Overlay
+For security-sensitive reports, follow [SECURITY.md](.github/SECURITY.md) instead of opening a public issue.
 
-1. Create a new file in `overlays/`
-2. Create an `Overlay` (`utils/overlay/Overlay.kt`), it registers itself with `OverlayManager`
+## License and contributions
 
-### 5. Using the Event System
+The repository's current top-level license is Apache-2.0. The project is evaluating a possible GPL-3.0-or-later transition, but that transition is **not effective unless and until it is formally adopted in the repository**.
 
-The mod uses a custom event system. For detailed documentation on:
-- `@SboEvent` annotation
-- Creating and emitting custom events
-- Event priorities
-- Helper functions
-
-See [DOCS.md](DOCS.md).
-
-## Code Style
-
-- **Language**: Kotlin
-- **Indentation**: 4 spaces (not tabs)
-- **Line endings**: keep the line endings a file already has
-- **Max line length**: 120 characters (soft guideline)
-- **Detekt**: CI runs detekt on every push and PR, fix its findings
-
-### Naming Conventions
-
-- Use camelCase for variables and functions
-- Use PascalCase for classes and types
-- Use SCREAMING_SNAKE_CASE for constants
-- Prefix boolean variables with `is`, `has`, `should`, etc.
-
-## Pull Request Guidelines
-
-1. **Target Branch**: Submit PRs to the `dev` branch. All development happens on `dev`. The `stable` branch holds the released code and only gets `dev` merged in for a release.
-2. **Branch naming**: Use descriptive branch names like `feature/new-tracker` or `fix/burrow-detection`
-3. **Commit messages**: Use clear, concise messages describing what changed
-4. **Testing**: Test your changes in-game before submitting
-5. **PR Description**: Explain what your change does and why it's needed
-
-### Before Submitting
-
-- [ ] Code compiles without errors
-- [ ] Mod runs without crashes
-- [ ] New settings have a description and `since`
-- [ ] New Features are documented in the [README.md](README.md)
-- [ ] No debug print statements left in code
-
-## Common Issues
-
-### "Gradle sync failed"
-Try:
-```bash
-./gradlew --refresh-dependencies
-```
-
-### "Missing Minecraft"
-Make sure you've opened the project in IntelliJ so Gradle can download Minecraft.
-
-## Resources
-
-- [Fabric Docs](https://fabricmc.net/wiki/documentation:fabric_mod_json)
-- [WeaveUI Docs](https://skyblockoverhaul.github.io/maven/weaveui/)
-
-## License
-
-By contributing, you agree that your code will be licensed under the license in the repository.
+By submitting a contribution, you confirm that you have the right to submit it and that you are willing for it to be distributed under the project's applicable license terms. If you need a different arrangement, discuss it with the maintainer before submitting. Existing third-party code and assets remain subject to their own licenses and notices.
