@@ -107,7 +107,7 @@ Which classes exist?
     README. They are not loaded, they are only there to look things up and copy rules from.
 Not styled: the HUD overlays (trackers, Crown of Avarice), only the windows.
 
-Images and fonts in url() only come from Minecraft resources (e.g. "sbo:fonts/nunito-400.ttf" or a
+Images and fonts in url() only come from Minecraft resources (e.g. "se:fonts/nunito-400.ttf" or a
 resource pack), not from your disk or the internet.
 
 
