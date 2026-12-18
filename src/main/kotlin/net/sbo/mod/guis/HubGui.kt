@@ -25,7 +25,6 @@ import net.sbo.mod.customizer.SboCustomizer
 import net.sbo.mod.utils.data.cloud.CloudSync
 import net.sbo.mod.general.HelpCommand
 import net.sbo.mod.customizer.gui.CustomizerGui
-import net.sbo.mod.diana.guide.GuideGui
 import net.sbo.mod.guis.events.EventsGui
 import net.sbo.mod.guis.look.SboLook
 import net.sbo.mod.guis.look.useFitScale

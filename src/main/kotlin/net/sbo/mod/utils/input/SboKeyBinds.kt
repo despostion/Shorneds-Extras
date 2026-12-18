@@ -8,7 +8,6 @@ import net.minecraft.client.gui.components.Tooltip
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.network.chat.Component
 import net.sbo.mod.SBO.mc
-import net.sbo.mod.diana.guide.GuideGui
 import net.sbo.mod.diana.sphinx.SphinxSolver
 import net.sbo.mod.guis.HubGui
 import net.sbo.mod.utils.Player
@@ -46,7 +45,6 @@ object SboKeyBinds {
         },
         Action({ Keybinds.sphinxSolverKey }) { SphinxSolver.solve() },
         Action({ Keybinds.clearRareMobWorldWaypointsKey }) { WaypointManager.removeRareMobAndWorldWaypoints() },
-        Action({ Keybinds.dianaGuideKey }) { if (mc.gui.screen() == null) GuideGui.open() },
     )
 
     @SboEvent
