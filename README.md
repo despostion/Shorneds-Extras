@@ -1,36 +1,80 @@
 # Shorned's Extras
 
-Shorned's Extras (SE) is a Fabric client mod for Minecraft 26.2 and 26.3. It brings together SkyBlock quality-of-life tools, Diana features, optional trackers, overlays, and a shared name customizer.
+**Shorned's Extras (SE)** is an independent, client-side Fabric mod for Minecraft **26.2 and 26.3**. It brings together SkyBlock-focused quality-of-life features, Diana event helpers, configurable overlays, trackers, and a name customizer.
+
+- **Mod loader:** Fabric
+- **Environment:** Client
+- **Minecraft:** 26.2 and 26.3
+- **Java:** 25
+- **Source:** [GitHub repository](https://github.com/despostion/Shorneds-Extras)
 
 ## Features
 
-- Diana burrow helpers, rare mob highlighting, and event tools.
-- Optional trackers, disabled by default where applicable.
-- Searchable settings and movable overlays.
-- A name customizer with gradients, effects, styles, owner options, and a live preview.
-- Cloud sync and account settings.
+SE is modular: features can be configured independently, and optional tools can generally be disabled when not needed. Current feature areas include:
+
+- **Diana helpers:** burrow-related tools, guesses, rare-mob highlighting, and event utilities.
+- **Trackers and event tools:** optional tracking and quality-of-life information for supported activities.
+- **Settings and overlays:** searchable settings, configurable options, and movable/resizable HUD elements.
+- **Name customizer:** styles, gradients, effects, owner options, and a live preview.
+- **Account and cloud features:** account settings and supported configuration/cloud services.
+
+The exact feature set can change between releases. Check the release notes for version-specific changes.
+
+## Installation
+
+1. Install [Fabric Loader](https://fabricmc.net/use/installer/) for Minecraft 26.2 or 26.3.
+2. Install the dependencies listed on the relevant release page.
+3. Download the SE JAR for your Minecraft version from [GitHub Releases](https://github.com/despostion/Shorneds-Extras/releases).
+4. Place the JAR in your Minecraft `mods` folder and launch the Fabric profile.
+
+SE is a client mod; it is not intended to be installed on a dedicated server.
 
 ## Commands
 
-- `/se` opens the mod hub. `/se settings` opens settings.
-- `/sesettings` opens the searchable settings screen.
-- `/seguis` moves and resizes overlays.
-- `/secustomizer` opens the name customizer.
-- `/secloud` opens cloud sync.
-- `/sehelp` lists available commands.
+The current command entry points include:
 
-## Build
+| Command | Purpose |
+|---|---|
+| `/se` | Open the mod hub; `/se settings` opens settings. |
+| `/sesettings` | Open searchable settings. |
+| `/seguis` | Open overlay positioning and sizing. |
+| `/secustomizer` | Open the name customizer. |
+| `/secloud` | Open cloud features. |
+| `/sehelp` | List available commands. |
 
-Build both supported Minecraft versions from the repository root:
+Some commands or features may require their relevant dependency or account state.
+
+## Building from source
+
+You need **JDK 25**. Gradle is included through the wrapper; a separate Gradle installation is not required.
+
+Build both supported Minecraft targets from the repository root:
+
+```bash
+./gradlew :26.2-fabric:build :26.3-fabric:build
+```
+
+On Windows PowerShell:
 
 ```powershell
 .\gradlew :26.2-fabric:build :26.3-fabric:build
 ```
 
-The Fabric jars are written to `build/versions/`.
+The resulting Fabric JARs are written to `build/versions/`.
 
-## Credits and license
+For the development setup, project layout, code conventions, and pull-request process, see [CONTRIBUTING.md](CONTRIBUTING.md). For internal APIs and architecture notes, see [DOCS.md](DOCS.md).
 
-Shorned's Extras is an independent mod. It reuses selected publicly available assets from [SkyblockOverhaul](https://github.com/SkyblockOverhaul/SBO) and uses [WeaveUI](https://github.com/SkyblockOverhaul/SBO-WeaveUI) as a separate UI library dependency. SkyblockOverhaul and its contributors retain credit for those assets; the included asset notices and the original projects' licenses remain applicable. See [LICENSE](LICENSE) for this repository's license.
+## Reporting issues and security problems
 
-Shorned's Extras is maintained by Shorned and contributors. The source is available at [despostion/Shorneds-Extras](https://github.com/despostion/Shorneds-Extras).
+- **Bugs and feature requests:** [Open an issue](https://github.com/despostion/Shorneds-Extras/issues).
+- **Security vulnerabilities:** please do not publish exploit details in a public issue. Follow [SECURITY.md](.github/SECURITY.md).
+- **Accessibility barriers:** see [ACCESSIBILITY.md](.github/ACCESSIBILITY.md).
+- **Community expectations:** see the [Code of Conduct](.github/CODE_OF_CONDUCT.md).
+
+## Credits and licensing
+
+Shorned's Extras is an independent project. It reuses selected publicly available assets from [SkyblockOverhaul](https://github.com/SkyblockOverhaul/SBO) and uses [WeaveUI](https://github.com/SkyblockOverhaul/SBO-WeaveUI) as a separate UI library dependency. The original authors retain their copyright and attribution for their work; applicable upstream notices and licenses continue to apply.
+
+The repository's current top-level license is **Apache-2.0**. A proposed move to GPL-3.0-or-later is being evaluated separately; do not treat that future change as effective until the repository's LICENSE and packaged metadata are updated in a reviewed change. Third-party code, fonts, assets, and dependencies may carry separate terms. See [LICENSE](LICENSE) and [LICENSE-REVIEW.md](LICENSE-REVIEW.md) for the current status.
+
+Maintained by [Shorned](https://github.com/despostion) and contributors.
