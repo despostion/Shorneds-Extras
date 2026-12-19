@@ -17,7 +17,6 @@ import net.sbo.weaveui.core.dsl.span
 import net.sbo.weaveui.core.dsl.tabs
 import net.sbo.weaveui.core.dsl.useToast
 import net.sbo.weaveui.fabric.WeaveUI
-import net.sbo.mod.SBO
 import net.sbo.mod.SBO.mc
 import net.sbo.mod.guis.look.SboLook
 import net.sbo.mod.guis.look.UiScale
