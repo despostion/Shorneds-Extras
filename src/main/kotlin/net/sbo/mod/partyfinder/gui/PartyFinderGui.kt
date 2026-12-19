@@ -17,7 +17,6 @@ import net.sbo.weaveui.core.dsl.span
 import net.sbo.weaveui.core.dsl.tabs
 import net.sbo.weaveui.core.dsl.useToast
 import net.sbo.weaveui.fabric.WeaveUI
-import net.sbo.mod.SBO
 import net.sbo.mod.SBO.mc
 import net.sbo.mod.guis.look.SboLook
 import net.sbo.mod.guis.look.UiScale
@@ -33,18 +32,14 @@ import net.sbo.mod.partyfinder.api.MemberView
 import net.sbo.mod.partyfinder.api.PartyFinderApi
 import net.sbo.mod.utils.data.DataManager
 import net.sbo.mod.utils.data.save
-import net.sbo.mod.utils.events.Register
 import net.sbo.mod.utils.game.World
 import net.sbo.mod.utils.time.TimeUtil
-import net.sbo.mod.utils.events.annotations.SboModule
 import net.sbo.mod.guis.look.closeButton
 import net.sbo.mod.guis.ScreenBack
 import net.sbo.mod.utils.overlay.HudToast
 
-@SboModule
 object PartyFinderGui {
     private val STYLES = listOf("se:ui/partyfinder/partyfinder.css", SboLook.STYLE)
-    private const val KOFI_URL = "https://ko-fi.com/skyblock_overhaul"
 
     // Set for the next window only, see openOn
     private var nextKey: String? = null
@@ -74,10 +69,6 @@ object PartyFinderGui {
             prefill = start
         }
         open()
-    }
-
-    fun init() {
-        Register.command("sepf") { mc.schedule { open() } }
     }
 
     /** "kuudra/infernal" or "diana" to its target; a category with subcategories alone means all of them. */
@@ -270,15 +261,6 @@ object PartyFinderGui {
                                     id = "pf-cat-${category.id}"
                                 )
                             }
-                        }
-                        // Stays below the scrolling list, so it shows on every page
-                        div(
-                            className = "pf-side-item pf-support",
-                            title = "Opens Ko-fi in your browser. Donations help keep SBO running.",
-                            onClick = { SBO.openInBrowser(KOFI_URL) }
-                        ) {
-                            img(src = "${StatView.ICONS}/heart.svg", className = "pf-icon pf-heart")
-                            span(className = "pf-side-label") { +"Support SBO" }
                         }
                     }
 

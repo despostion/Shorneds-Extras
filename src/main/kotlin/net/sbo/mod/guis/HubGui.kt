@@ -30,8 +30,6 @@ import net.sbo.mod.guis.look.SboLook
 import net.sbo.mod.guis.look.useFitScale
 import net.sbo.mod.guis.look.useSboScale
 import net.sbo.mod.guis.look.useSboTheme
-import net.sbo.mod.partyfinder.api.PartyFinderApi
-import net.sbo.mod.partyfinder.gui.PartyFinderGui
 import net.sbo.mod.settings.Settings
 import net.sbo.mod.settings.SettingsChanges
 import net.sbo.mod.utils.overlay.OverlayEditScreen
@@ -158,27 +156,10 @@ object HubGui {
 
     private var openCommandsOnNextOpen = false
 
-    /**
-     * The open parties from the last time the hub loaded them. The hub starts with it, so the Party Finder tile has its
-     * final text in the first frame. Its description takes two lines and the count one, so the window would shrink.
-     */
-    private var lastOpenParties: Int? = null
-
     private val App = component("Hub") {
         val settingsCount = useMemo { countEntries(Settings) }
         var showCommands by useState(openCommandsOnNextOpen)
         var showCredits by useState(false)
-        var openParties by useState(lastOpenParties)
-        useEffect {
-            val failed = {
-                lastOpenParties = null
-                openParties = null
-            }
-            PartyFinderApi.counts(onError = { failed() }) {
-                lastOpenParties = totalParties(it)
-                openParties = lastOpenParties
-            }
-        }
         // Keep the hub's What's New card in sync with the same versioned notes and settings as the Settings screen.
         val notes = SettingsChanges.releaseNotes()
         val news = SettingsChanges.newSettings()
@@ -209,7 +190,6 @@ object HubGui {
                         main.forEach { tile ->
                             val description = when (tile.title) {
                                 "Settings" -> "Search all $settingsCount settings"
-                                "Party Finder" -> openParties?.let { if (it == 1) "1 party open now" else "$it parties open now" } ?: tile.description
                                 else -> tile.description
                             }
                             val className = if (tile.title == "Settings") "hub-tile hub-featured" else "hub-tile hub-big"
@@ -218,8 +198,7 @@ object HubGui {
                                 tileIcon(tile)
                                 div(className = "hub-tile-text") {
                                     div(className = "hub-tile-title") { +tile.title }
-                                    val parties = tile.title == "Party Finder" && openParties != null
-                                    div(className = if (parties) "hub-tile-description hub-parties" else "hub-tile-description") { +description }
+                                    div(className = "hub-tile-description") { +description }
                                     if (tile.command != null) div(className = "hub-tile-command") { +tile.command }
                                 }
                                 span(className = "hub-featured-arrow") { +"→" }
@@ -281,9 +260,6 @@ object HubGui {
             }
         }
     }
-
-    /** The parties of every party type. Keys with a "/" are subtypes and already counted in their type. */
-    private fun totalParties(counts: Map<String, Int>): Int = counts.filterKeys { '/' !in it }.values.sum()
 
     /**
      * The card next to the tools with the [notes] and the new settings of this update, as name and description. The

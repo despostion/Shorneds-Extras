@@ -12,7 +12,7 @@ import net.sbo.mod.profileviewer.DisplayItemStacks
 internal data class StatItem(val item: String, val model: String? = null, val texture: String? = null, val glint: Boolean = false)
 
 /**
- * An item as icon for each stat, skill, slayer boss and general value, from assets/sbo/ui/stats/items.json.
+ * An item as icon for each stat, skill, slayer boss and general value, from assets/se/ui/stats/items.json.
  *
  * Where the looks come from: SBO ships no textures for these. Minecraft draws the items itself with the player's
  * resource packs. Head skins come from Hypixel's item list (api.hypixel.net/v2/resources/skyblock/items) and from the
@@ -22,7 +22,7 @@ internal data class StatItem(val item: String, val model: String? = null, val te
 internal object StatItems {
     private val defs: Map<String, StatItem> by lazy {
         runCatching {
-            val text = StatItems::class.java.getResourceAsStream("/assets/sbo/ui/stats/items.json")!!.use { it.readBytes().decodeToString() }
+            val text = StatItems::class.java.getResourceAsStream("/assets/se/ui/stats/items.json")!!.use { it.readBytes().decodeToString() }
             PartyFinderApi.json.decodeFromString<Map<String, StatItem>>(text)
         }.getOrDefault(emptyMap())
     }

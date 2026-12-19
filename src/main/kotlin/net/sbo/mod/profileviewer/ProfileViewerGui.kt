@@ -74,7 +74,7 @@ import net.sbo.mod.utils.overlay.HudToast
 @SboModule
 object ProfileViewerGui {
     private val STYLES = listOf("se:ui/partyfinder/partyfinder.css", "se:ui/profileviewer/profileviewer.css", SboLook.STYLE)
-    private const val KOFI_URL = "https://ko-fi.com/skyblock_overhaul"
+    private const val SOCIALS_URL = "https://reallysilly.lol/shorned"
     private val SKILLS = listOf(
         "Farming", "Mining", "Combat", "Foraging", "Fishing", "Enchanting", "Alchemy", "Taming", "Carpentry", "Hunting",
         "Runecrafting", "Social"
@@ -412,11 +412,11 @@ object ProfileViewerGui {
                         }
                         div(
                             className = "pf-side-item pf-support",
-                            title = "Opens Ko-fi in your browser. Donations help keep SBO running.",
-                            onClick = { SBO.openInBrowser(KOFI_URL) }
+                            title = "Opens Shorned's social links in your browser.",
+                            onClick = { SBO.openInBrowser(SOCIALS_URL) }
                         ) {
                             img(src = "${StatView.ICONS}/heart.svg", className = "pf-icon pf-heart")
-                            span(className = "pf-side-label") { +"Support SBO" }
+                            span(className = "pf-side-label") { +"Shorned's Socials" }
                         }
                     }
 
