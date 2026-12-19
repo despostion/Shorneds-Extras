@@ -36,15 +36,12 @@ import net.sbo.mod.utils.data.save
 import net.sbo.mod.utils.events.Register
 import net.sbo.mod.utils.game.World
 import net.sbo.mod.utils.time.TimeUtil
-import net.sbo.mod.utils.events.annotations.SboModule
 import net.sbo.mod.guis.look.closeButton
 import net.sbo.mod.guis.ScreenBack
 import net.sbo.mod.utils.overlay.HudToast
 
-@SboModule
 object PartyFinderGui {
     private val STYLES = listOf("se:ui/partyfinder/partyfinder.css", SboLook.STYLE)
-    private const val SOCIALS_URL = "https://reallysilly.lol/shorned"
 
     // Set for the next window only, see openOn
     private var nextKey: String? = null
@@ -77,7 +74,6 @@ object PartyFinderGui {
     }
 
     fun init() {
-        Register.command("sepf") { mc.schedule { open() } }
     }
 
     /** "kuudra/infernal" or "diana" to its target; a category with subcategories alone means all of them. */
