@@ -12,10 +12,4 @@ object Mining : Category("Mining") {
         this.since = "0.9.0"
         this.description = literal("Tracks Mithril and Gemstone Powder gains confirmed in chat and displays session totals. Only observed powder messages are counted.")
     }
-
-    var commissionHud by boolean(false) {
-        this.name = literal("Commission HUD")
-        this.since = "0.9.0"
-        this.description = literal("Shows your active Mining commissions and progress when supported commission data is available.")
-    }
 }
