@@ -27,6 +27,10 @@ object MiningPowderTracker {
 
     fun init() {
         overlay.init()
+        // A session starts with each client launch; lifetime totals remain intact.
+        DataManager.miningPowderData.mithrilSession = 0L
+        DataManager.miningPowderData.gemstoneSession = 0L
+        DataManager.save(DataManager::miningPowderData)
         overlay.setCondition { Mining.powderTracker }
         Register.onChatMessage(
             Regex("""(?:You (?:received|gained)|\+)\s*([\d,]+)\s+(Mithril|Gemstone) Powder!?"""),
