@@ -26,6 +26,7 @@ import net.sbo.mod.utils.events.annotations.SboEvent
 import net.sbo.mod.utils.events.impl.game.GameCloseEvent
 import net.sbo.mod.utils.data.configs.achievements.AchievementsData
 import net.sbo.mod.utils.data.configs.diana.*
+import net.sbo.mod.utils.data.configs.mining.MiningPowderData
 import net.sbo.mod.utils.data.configs.overlay.OverlayData
 import net.sbo.mod.utils.data.configs.partyfinder.PartyFinderConfigState
 import net.sbo.mod.utils.data.configs.sbo.SboData
@@ -68,6 +69,9 @@ object DataManager {
 
     @JvmField @DataField("archfiendHelmet.json")
     var archfiendHelmetData: ArchfiendHelmetData = ArchfiendHelmetData()
+
+    @JvmField @DataField("miningPowder.json")
+    var miningPowderData: MiningPowderData = MiningPowderData()
 
     @JvmField @DataField("partyFinderConfigState.json")
     var partyFinderConfigState: PartyFinderConfigState = PartyFinderConfigState()
