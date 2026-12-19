@@ -26,7 +26,6 @@ object HelpCommand {
         mapOf("cmd" to "sboresetachievements", "desc" to "Resets all achievements (asks first)"),
         mapOf("cmd" to "sboevents", "desc" to "Opens the Diana Events GUI (also /sepde)"),
         mapOf("cmd" to "sboactiveuser", "desc" to "Shows the active user of the mod"), // todo: add sboactiveuser command
-        mapOf("cmd" to "sbopf", "desc" to "Opens the PartyFinder GUI"),
         mapOf("cmd" to "sbopv [name]", "desc" to "Shows the stats of a player, or of your party with /sepv party"),
         mapOf("cmd" to "sbopartycommands", "desc" to "Displays all diana partycommands"), // todo: add sbopartycommands command
         mapOf("cmd" to "sboresetmftracker", "desc" to "Resets the Magic Find tracker (asks first)"),
@@ -45,7 +44,7 @@ object HelpCommand {
         mapOf("cmd" to "sboresetcoaevent", "desc" to "Resets only the CoA event tracker"),
         mapOf("cmd" to "sboresetarchfiendsession", "desc" to "Resets the Archfiend Helmet session tracker (asks first)"),
         mapOf("cmd" to "sboresetarchfiendyear", "desc" to "Resets the Archfiend Helmet year tracker (asks first)")
-    ).filterNot { it["cmd"] in setOf("sbopartycommands", "sbopv [name]", "sboactiveuser", "sboevents", "sboachievements", "sboresetachievements", "sbobacktrackachievements", "sbosc", "sbodc <mf> <griffinrarity>", "sboimporttrackerundo", "sboimporttracker <profilename>", "sbopf", "sbosounds", "sboguide") }.map { entry ->
+    ).filterNot { it["cmd"] in setOf("sbopartycommands", "sbopv [name]", "sboactiveuser", "sboevents", "sboachievements", "sboresetachievements", "sbobacktrackachievements", "sbosc", "sbodc <mf> <griffinrarity>", "sboimporttrackerundo", "sboimporttracker <profilename>", "sbosounds", "sboguide") }.map { entry ->
         entry + ("cmd" to entry.getValue("cmd").replaceFirst(Regex("^sbo"), "se")) + ("desc" to entry.getValue("desc").replace("SBO", "Shorned's Extras").replace("sbo", "se"))
     }.toTypedArray()
 
