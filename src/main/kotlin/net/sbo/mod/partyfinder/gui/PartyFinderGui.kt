@@ -33,7 +33,6 @@ import net.sbo.mod.partyfinder.api.MemberView
 import net.sbo.mod.partyfinder.api.PartyFinderApi
 import net.sbo.mod.utils.data.DataManager
 import net.sbo.mod.utils.data.save
-import net.sbo.mod.utils.events.Register
 import net.sbo.mod.utils.game.World
 import net.sbo.mod.utils.time.TimeUtil
 import net.sbo.mod.guis.look.closeButton
@@ -71,9 +70,6 @@ object PartyFinderGui {
             prefill = start
         }
         open()
-    }
-
-    fun init() {
     }
 
     /** "kuudra/infernal" or "diana" to its target; a category with subcategories alone means all of them. */
@@ -266,15 +262,6 @@ object PartyFinderGui {
                                     id = "pf-cat-${category.id}"
                                 )
                             }
-                        }
-                        // Stays below the scrolling list, so it shows on every page
-                        div(
-                            className = "pf-side-item pf-support",
-                            title = "Opens Shorned's social links in your browser.",
-                            onClick = { SBO.openInBrowser(SOCIALS_URL) }
-                        ) {
-                            img(src = "${StatView.ICONS}/heart.svg", className = "pf-icon pf-heart")
-                            span(className = "pf-side-label") { +"Shorned's Socials" }
                         }
                     }
 
